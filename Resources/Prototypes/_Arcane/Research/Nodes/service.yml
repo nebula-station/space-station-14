@@ -12,82 +12,14 @@
   - type: General
     amount: 500
   recipeUnlocks:
-  - HandLabeler
   - ParcelWrap
-  - CutterMachineCircuitboard
   - RadioHandheld
-  - ClothingHeadset # Without keys!!!
-  - TapeRecorder
-  - CassetteTape
+  - ClothingHeadset
   - PetCarrier
-  - Bucket
-  - MopItem
   - Broomstick
-  - TrashBag
-  - WireBrush
-  - FlashlightLantern
   - Flare
-  - StationRadioCircuitboard
-  - HandheldStationMap
-  - ClothingHeadHatCone
-  - WeaponHammer
-  - AppraisalTool
-  - LedLightTube
-  - SodiumLightTube
-  - ExteriorLightTube
-  - LedLightBulb
-  - DimLightBulb
-  - WarmLightBulb
-  - DrinkMug
-  - DrinkMugMetal
-  - CustomDrinkJug
-  - FoodKebabSkewer
-  - WetFloorSign
-  - IntercomElectronics
-  - StationMapElectronics
-  - Pen
-  - CrewCassette
   - ConfettiGrenade
-  - FoodShakerSaltEmpty
-  - FoodShakerPepperEmpty
-  - VinylPlayerCircuitboard
-  - TapeDeckCircuitboard
-  - StationRadioServerCircuitboard
-  - StationRadioRigCircuitboard
-  - BoxFolderClipboardEmpty
-  - BoxFolderPlasticClipboardEmpty
-  - TowelColorWhite
-  position: 8,-4
-
-- type: technology
-  id: Sanitation
-  name: research-technology-sanitation-name
-  description: research-technology-sanitation-desc
-  icon:
-    sprite: Objects/Specific/Janitorial/advmop.rsi
-    state: advmop
-  discipline: Service
-  tier: 2
-  announceChannels:
-  - Service
-  pointCosts:
-  - type: General
-    amount: 5000
-  technologyPrerequisites:
-  - OfficeEquipment
-  discountExperiments:
-  - ScanningRandomJanitorTrash
-  discountExperimentCosts:
-    ScanningRandomJanitorTrash: 5000
-  recipeUnlocks:
-  - AdvMopItem
-  - LightReplacer
-  - SprayBottle
-  - WeaponSprayNozzle
-  - ClothingBackpackWaterTank
-  - MegaSprayBottle
-  - TrashBagHolding
-  position: 8,-2
+  position: 27,-4
 
 - type: technology
   id: Consoles
@@ -108,11 +40,8 @@
   recipeUnlocks:
   - CommsComputerCircuitboard
   - CargoRequestComputerCircuitboard
-  - MedicalRecordsComputerCircuitboard
-  - CrewMonitoringComputerCircuitboard
   - CargoBountyComputerCircuitboard
-  - ScreenTimerElectronics
-  position: 9,-4
+  position: 28,-4
 
 - type: technology
   id: Gaming
@@ -135,7 +64,7 @@
   recipeUnlocks:
   - BlockGameArcadeComputerCircuitboard
   - SpaceVillainArcadeComputerCircuitboard
-  position: 10,-4
+  position: 29,-4
 
 - type: technology
   id: CafeteriaEquipment
@@ -151,16 +80,7 @@
   - type: General
     amount: 500
   recipeUnlocks:
-  - ElectricGrillMachineCircuitboard
-  - MicrowaveMachineCircuitboard
-  - FoodBowlBig
   - CandyBowl
-  - FoodPlate
-  - FoodPlateSmall
-  - FoodPlatePlastic
-  - FoodPlateSmallPlastic
-  - FoodPlateMuffinTin
-  - FoodPlateTin
   - BarSpoon
   - Spoon
   - SpoonPlastic
@@ -169,17 +89,7 @@
   - KitchenKnife
   - KnifePlastic
   - DrinkShaker
-  - DrinkGlass
-  - DrinkGlassCoupeShaped
-  - DrinkShotGlass
-  - Ashtray
-  - FatExtractorMachineCircuitboard
-  - EnergyFoodSynthesizerMachineCircuitboard
-  - EnergyBoozeDispenserMachineCircuitboard
-  - EnergySodaDispenserMachineCircuitboard
-  - DeepFryerCircuitboard
-  - SmartFridgeCircuitboard
-  position: 8,-3
+  position: 27,-3
 
 - type: technology
   id: FoodProcessing
@@ -198,15 +108,8 @@
   technologyPrerequisites:
   - CafeteriaEquipment
   recipeUnlocks:
-#  - DeepFryer
-#  - Oven
-#  - Stove
-  - SlimeGrinderMachineCircuitboard
-  - ReagentGrinderMachineCircuitboard
-  - SheetifierMachineCircuitboard
-  - FatExtractorMachineCircuitboard
   - PairedChopsticks
-  position: 7,-4
+  position: 26,-4
 
 - type: technology
   id: MusicalInstruments
@@ -226,8 +129,7 @@
   - OfficeEquipment
   recipeUnlocks:
   - SynthesizerInstrument
-  - PushHorn
-  position: 7,-3
+  position: 26,-3
 
 - type: technology
   id: FishingEquip
@@ -244,7 +146,7 @@
     amount: 500
   recipeUnlocks:
   - FishingRod
-  position: 11,-2
+  position: 30,-2
 
 - type: technology
   id: FishingEquipAdv
@@ -263,7 +165,7 @@
   requiredExperiments:
   - ScanningFish
   # TODO
-  position: 11,-3
+  position: 30,-3
 
 - type: technology
   id: MarineUtility
@@ -284,4 +186,4 @@
   discountExperimentCosts:
     ScanningFishSecond: 7500
   # TODO
-  position: 12,-3
+  position: 31,-3

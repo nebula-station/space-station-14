@@ -12,21 +12,8 @@
   - type: General
     amount: 500
   recipeUnlocks:
-  - ExosuitFabricatorMachineCircuitboard
   - PersonalAI
-  - SciFlash
-  - ED209Endoskeleton
-  - EDShell
-  - EDLegR
-  - EDLegL
-  - EDHead
-  - EDAiCoreElectronics
-  - EDIFFElectronics
-  - EDWeaponControlsElectronics
-  - BorgModuleArtistry
-  - BorgModuleInflatable
-  - TorsoIPC
-  position: -4,4
+  position: 15,4
 
 - type: technology
   id: ArtificialIntelligence
@@ -44,7 +31,6 @@
   - Robotics
   recipeUnlocks:
   - StationAiUploadCircuitboard
-  - PinpointerBorg
   - CorporateCircuitBoard
   - NTDefaultCircuitBoard
 #  - DroneLaws
@@ -55,7 +41,7 @@
 #  - QuarantineLaws
   - RobocopCircuitBoard
 #  - SafeguardLaws
-  position: -3,5
+  position: 16,5
 
 - type: technology
   id: ArtificialIntelligenceLaws
@@ -87,27 +73,4 @@
 #  - ThinkermovLaws
 #  - TyrantLaws
 #  - YesmanLaws
-  position: -3,6
-
-- type: technology
-  id: ModularSuit
-  name: research-technology-modular-suit-name
-  description: research-technology-modular-suit-desc
-  icon:
-    sprite: _Goobstation/Objects/Specific/Robotics/modsuit_parts.rsi
-    state: chestplate
-  discipline: ArcaneRobotics
-  tier: 1
-  pointCosts:
-  - type: General
-    amount: 7500
-  technologyPrerequisites:
-  - Robotics
-  recipeUnlocks:
-  - ModsuitChestplate
-  - ModsuitBoots
-  - ModsuitHelmet
-  - ModsuitGauntlets
-  - ModsuitShell
-  - ModsuitPlatingExternal
-  position: -5,6
+  position: 16,6

@@ -1357,6 +1357,7 @@ PollBooth: null
 # PowerCellBluespaceReactor: PowerCellMicroreactor # Nebula edit
 PowerCellMicroreactor: PowerCellBluespaceReactor # Nebula edit
 PowerCellMicroreactorPrinted: PowerCellBluespaceReactorPrinted # Nebula edit
+PowerCellAntiqueProto: PowerCellBluespaceReactor # Nebula edit
 ResearchDestructiveAnalyzer: null
 ResearchExperimentalDestructiveScanner: null
 RightFootSkeleton: OrganSkeletonPersonFootRight

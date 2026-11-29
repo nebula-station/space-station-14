@@ -35,6 +35,8 @@
   targetNode: easel
   category: construction-category-furniture
   objectType: Structure
+  theory:
+    FurnitureKnowledge: 0
   placementMode: SnapgridCenter
   canBuildInImpassable: false
   conditions:

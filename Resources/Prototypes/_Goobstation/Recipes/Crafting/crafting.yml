@@ -35,6 +35,8 @@
   targetNode: canvas
   category: construction-category-misc
   objectType: Item
+  theory:
+    FabricationKnowledge: 0
 
 - type: construction
   id: PaintCanvasLandscape
@@ -43,6 +45,8 @@
   targetNode: landscape
   category: construction-category-misc
   objectType: Item
+  theory:
+    FabricationKnowledge: 0
 
 - type: construction
   id: PaintCanvasSmall
@@ -51,6 +55,8 @@
   targetNode: small
   category: construction-category-misc
   objectType: Item
+  theory:
+    FabricationKnowledge: 0
 
 - type: construction
   id: PaintingFrameWood

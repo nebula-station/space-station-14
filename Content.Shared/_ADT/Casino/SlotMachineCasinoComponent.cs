@@ -115,7 +115,7 @@ public sealed partial class SlotMachineCasinoComponent : Component
 
     /// <summary>Possible multipliers rolled when the bonus triggers.</summary>
     [DataField]
-    public List<int> BonusMultipliers = [2, 2, 2, 3, 3, 5];
+    public List<int> BonusMultipliers = new() { 2, 2, 2, 3, 3, 5 };
 
     /// <summary>Free spins awarded for a 3-in-row (rolled between min and max, times bonus).</summary>
     [DataField] public int FreeSpinsMin = 1;

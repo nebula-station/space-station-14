@@ -13,7 +13,7 @@
     amount: 12500
   technologyPrerequisites:
   - ExperimentalTools
-  - ExoticAmmo
+  - Explosives
   requiredItemsToUnlock:
   - EnergySword
   - EnergyDagger
@@ -46,28 +46,4 @@
   - FoamCrossbow
   - SyndicateBodyBag
   - SyndicatePersonalAI
-  position: -4,11
-
-- type: technology
-  id: UnregulatedBluespaceResearch
-  name: research-technology-unregulated-bluespace-research-name
-  description: research-technology-unregulated-bluespace-research-desc
-  icon:
-    sprite: Objects/Devices/desynchronizer.rsi
-    state: icon
-  discipline: Syndicate
-  tier: 1
-  hidden: true
-  pointCosts:
-  - type: General
-    amount: 2500
-  revealRequirements:
-  - !type:RevealedTechnologyRevealRequirement
-    id: illegal-technology-revealed
-    technology: IllegalTechnology
-  technologyPrerequisites:
-  - IllegalTechnology
-  recipeUnlocks:
-  - DeviceDesynchronizer
-  - MedicalBeamGunSyndicate
-  position: -4,10
+  position: 15,11

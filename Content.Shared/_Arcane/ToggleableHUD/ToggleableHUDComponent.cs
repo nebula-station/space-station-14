@@ -32,13 +32,13 @@ public sealed partial class ToggleableHUDComponent : Component
     /// Damage containers whose health bars the toggled HUD shows.
     /// </summary>
     [DataField]
-    public List<ProtoId<DamageContainerPrototype>> DamageContainers =
-    [
+    public List<ProtoId<DamageContainerPrototype>> DamageContainers = new()
+    {
         "Biological",
         "Inorganic",
         "Silicon",
         "SiliconRadiation",
-    ];
+    };
 
     [DataField]
     public LocId PopupToggleOn = "ghost-gui-toggle-hud-popup-on";

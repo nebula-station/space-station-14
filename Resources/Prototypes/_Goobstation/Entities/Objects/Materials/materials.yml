@@ -69,6 +69,7 @@
   - type: Solution
     id: bluespace
     solution:
+      maxVol: 20
       reagents:
       - ReagentId: Bluespace
         Quantity: 20
