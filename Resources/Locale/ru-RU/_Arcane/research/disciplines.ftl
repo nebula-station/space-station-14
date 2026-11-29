@@ -1,0 +1,9 @@
+research-discipline-engineering = Инженерия
+research-discipline-security = Безопасность
+research-discipline-cargo = Снабжение
+research-discipline-shaft = Шахтёрство
+research-discipline-scientific = Наука
+research-discipline-robotics = Робототехника
+research-discipline-medical = Медицина
+research-discipline-service = Сервис
+research-discipline-syndicate = Синдикат

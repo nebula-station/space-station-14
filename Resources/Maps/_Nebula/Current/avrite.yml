@@ -276643,12 +276643,6 @@ entities:
       parent: 2
       pos: 33.5,-18.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SciFlash
   entities:
   - uid: 38566
@@ -276832,12 +276826,6 @@ entities:
       parent: 2
       pos: -48.5,-22.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SecurityWhistle
   entities:
   - uid: 38588
@@ -276911,12 +276899,6 @@ entities:
       parent: 2
       pos: -16.5,19.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlass
   entities:
   - uid: 38594
@@ -302615,12 +302597,6 @@ entities:
       parent: 2
       pos: -18.5,-4.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniformShortsRed
   entities:
   - uid: 42460

@@ -26,18 +26,13 @@
   - type: ResearchServerControlStatus # Nebula edit
   - type: TechnologyDatabase
     supportedDisciplines:
-    - Industrial
-    - Arsenal
-    - Experimental
-    - Robotics # Trauma
-    - CivilianServices
     # Nebula start
     - Engineering
     - Security
     - Cargo
     - Shaft
     - Scientific
-    - ArcaneRobotics
+    - Robotics
     - Medical
     - Service
     - Syndicate

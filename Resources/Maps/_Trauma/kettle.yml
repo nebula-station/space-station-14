@@ -64451,12 +64451,6 @@ entities:
       parent: 2
       pos: 29.5,66.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ComputerRoboticsControl
   entities:
   - uid: 10304
@@ -74933,12 +74927,6 @@ entities:
       parent: 2
       pos: -35.5,41.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ExtendedEmergencyOxygenTankFilled
   entities:
   - uid: 12073
@@ -117454,12 +117442,6 @@ entities:
       parent: 2
       pos: -25.5,47.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: NuclearReactorCrewRunning
   entities:
   - uid: 8566
@@ -132560,12 +132542,6 @@ entities:
       parent: 2
       pos: 23.5,61.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: Screen
   entities:
   - uid: 21127
@@ -132638,24 +132614,12 @@ entities:
       parent: 2
       pos: 54.5,-2.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
   - uid: 21142
     components:
     - type: Transform
       parent: 2
       pos: 50.5,-20.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 21143
@@ -132676,12 +132640,6 @@ entities:
       parent: 2
       pos: -35.5,-7.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlass
   entities:
   - uid: 21146
@@ -145704,12 +145662,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: -4.5,3.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniformScrubsColorPurple
   entities:
   - uid: 23167

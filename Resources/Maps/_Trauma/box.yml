@@ -78265,12 +78265,6 @@ entities:
       parent: 2
       pos: -16.5,-64.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ExtendedEmergencyOxygenTankFilled
   entities:
   - uid: 12596
@@ -121812,12 +121806,6 @@ entities:
       parent: 2
       pos: -4.5,-72.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: NuclearReactorCrewRunning
   entities:
   - uid: 18882
@@ -136147,12 +136135,6 @@ entities:
       parent: 2
       pos: 69.5,-19.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: Screen
   entities:
   - uid: 21310
@@ -136301,12 +136283,6 @@ entities:
       parent: 2
       pos: -1.5,39.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 21338
@@ -136327,12 +136303,6 @@ entities:
       parent: 2
       pos: -28.5,-6.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlass
   entities:
   - uid: 21341
@@ -149390,12 +149360,6 @@ entities:
       parent: 2
       pos: -11.5,-24.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniqueLockerNanorepFilled
   entities:
   - uid: 23372

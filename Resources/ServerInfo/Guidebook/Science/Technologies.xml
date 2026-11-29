@@ -13,16 +13,31 @@ All technologies have a cost and a tier requirement in order to be researched. U
 
 The different technologies and their respective discipline are listed below.
 
-## Industrial
-<GuideTechDisciplineEmbed Discipline="Industrial"/>
+## Engineering
+<GuideTechDisciplineEmbed Discipline="Engineering"/>
 
-## Arsenal
-<GuideTechDisciplineEmbed Discipline="Arsenal"/>
+## Security
+<GuideTechDisciplineEmbed Discipline="Security"/>
 
-## Experimental
-<GuideTechDisciplineEmbed Discipline="Experimental"/>
+## Cargo
+<GuideTechDisciplineEmbed Discipline="Cargo"/>
 
-## Civilian Services
-<GuideTechDisciplineEmbed Discipline="CivilianServices"/>
+## Mining
+<GuideTechDisciplineEmbed Discipline="Shaft"/>
+
+## Science
+<GuideTechDisciplineEmbed Discipline="Scientific"/>
+
+## Robotics
+<GuideTechDisciplineEmbed Discipline="Robotics"/>
+
+## Medical
+<GuideTechDisciplineEmbed Discipline="Medical"/>
+
+## Service
+<GuideTechDisciplineEmbed Discipline="Service"/>
+
+## Syndicate
+<GuideTechDisciplineEmbed Discipline="Syndicate"/>
 
 </Document>

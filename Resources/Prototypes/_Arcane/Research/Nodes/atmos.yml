@@ -13,11 +13,17 @@
     amount: 500
   recipeUnlocks:
   - AlertsComputerCircuitboard
+  - ThermomachineFreezerMachineCircuitBoard
+  - SpaceHeaterMachineCircuitBoard
+  - PortableScrubberMachineCircuitBoard
   - OxygenTank
   - PlasmaTank
   - FireExtinguisher
   - FireExtinguisherMini
-  position: 31,3
+  - GasAnalyzer
+  - AirTank
+  - EnvirosuitExtinguisherRefill
+  position: 12,3
 
 - type: technology
   id: GasCompression
@@ -40,7 +46,41 @@
   - OrdnanceGaseousNitrousOxide
   - OrdnanceGaseousBz
   - OrdnanceGaseousFrezon
-  position: 30,2
+  recipeUnlocks:
+  - GasRecyclerMachineCircuitboard
+  # Nebula start
+  - HellfireFreezerMachineCircuitBoard
+  # Nebula end
+  position: 11,2
+
+- type: technology
+  id: PlasmaControl
+  name: research-technology-plasma-control-name
+  description: research-technology-plasma-control-desc
+  icon:
+    sprite: Structures/Power/Generation/portable_generator.rsi
+    state: portgen0
+  discipline: Engineering
+  tier: 2
+  announceChannels:
+  - Engineering
+  pointCosts:
+  - type: General
+    amount: 5000
+  technologyPrerequisites:
+  - GasCompression
+  - EnergyManipulation
+  discountExperiments:
+  - OrdnanceGaseousPlasma
+  discountExperimentCosts:
+    OrdnanceGaseousPlasma: 5000
+  recipeUnlocks:
+  - PortableGeneratorPacmanMachineCircuitboard
+  - PortableGeneratorSuperPacmanMachineCircuitboard
+  - PortableGeneratorJrPacmanMachineCircuitboard
+  - SMESAdvancedMachineCircuitboard
+  # TODO: No turbine :(
+  position: 13,2
 
 - type: technology
   id: Fusion
@@ -57,14 +97,13 @@
   - type: General
     amount: 7500
   technologyPrerequisites:
-  - GasCompression
-  - EnergyManipulation
+  - PlasmaControl
   discountExperiments:
   - OrdnanceGaseousNitrousOxide
   discountExperimentCosts:
     OrdnanceGaseousNitrousOxide: 7500
   # TODO: No fusion :(
-  position: 32,1
+  position: 13,1
 
 - type: technology
   id: ExperimentalTools
@@ -87,10 +126,12 @@
   discountExperimentCosts:
     OrdnanceGaseousBz: 10000
   recipeUnlocks:
+  - FlatpackerMachineCircuitboard
   - PowerDrill
   - WelderExperimental
   - JawsOfLife
-  position: 33,1
+  - ClothingHeadHatWelding
+  position: 14,1
 
 - type: technology
   id: RapidConstructionDeviceUpgrade
@@ -108,9 +149,10 @@
     amount: 12500
   technologyPrerequisites:
   - ExperimentalTools
+  - PartsBluespace
   discountExperiments:
   - OrdnanceGaseousFrezon
   discountExperimentCosts:
     OrdnanceGaseousFrezon: 12500
   # TODO
-  position: 34,2
+  position: 15,2

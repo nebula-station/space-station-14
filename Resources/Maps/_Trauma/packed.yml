@@ -39688,12 +39688,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: 62.5,8.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ComputerRoboticsControl
   entities:
   - uid: 6133
@@ -44736,12 +44730,6 @@ entities:
       parent: 2
       pos: 58.5,-25.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ExplosivesSignMed
   entities:
   - uid: 6942
@@ -78186,12 +78174,6 @@ entities:
       parent: 2
       pos: 52.5,17.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ScrapCamera
   entities:
   - uid: 11877
@@ -78292,12 +78274,6 @@ entities:
       parent: 2
       pos: 38.5,21.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 11894
@@ -78318,12 +78294,6 @@ entities:
       parent: 2
       pos: 17.5,5.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlass
   entities:
   - uid: 11897
@@ -86114,12 +86084,6 @@ entities:
       parent: 2
       pos: 20.5,-4.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniqueLockerNanorepFilled
   entities:
   - uid: 13035

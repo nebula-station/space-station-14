@@ -62452,12 +62452,6 @@ entities:
       parent: 2
       pos: -42.5,9.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
   - uid: 9905
     components:
     - type: Transform
@@ -70455,12 +70449,6 @@ entities:
       parent: 2
       pos: -6.5,22.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ExtinguisherCabinetFilled
   entities:
   - uid: 11234
@@ -112438,12 +112426,6 @@ entities:
       parent: 2
       pos: 7.5,40.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: NuclearReactorCrewRunning
   entities:
   - uid: 17423
@@ -125355,12 +125337,6 @@ entities:
       parent: 2
       pos: -42.5,-10.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ScrapCamera
   entities:
   - uid: 19653
@@ -125539,12 +125515,6 @@ entities:
       parent: 2
       pos: -26.5,2.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 19686
@@ -125575,12 +125545,6 @@ entities:
       parent: 2
       pos: -4.5,-35.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlass
   entities:
   - uid: 19691
@@ -138309,12 +138273,6 @@ entities:
       parent: 2
       pos: 4.5,-27.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniqueLockerNanorepFilled
   entities:
   - uid: 21685

@@ -5,15 +5,66 @@
   icon:
     sprite: Structures/Machines/exosuit_fabricator.rsi
     state: fab-idle
-  discipline: ArcaneRobotics
+  discipline: Robotics
   tier: 1
   startingTechnology: true
   pointCosts:
   - type: General
     amount: 500
   recipeUnlocks:
+  - ExosuitFabricatorMachineCircuitboard
   - PersonalAI
-  position: 15,4
+  - SciFlash
+  - ED209Endoskeleton
+  - EDShell
+  - EDLegR
+  - EDLegL
+  - EDHead
+  - EDAiCoreElectronics
+  - EDIFFElectronics
+  - EDWeaponControlsElectronics
+  - BorgModuleArtistry
+  - BorgModuleInflatable
+  - TorsoIPC
+  # - AiRemoteBrain # Nebula edit
+  position: -4,4
+
+- type: technology
+  id: SecurityCyborg
+  name: research-technology-sec-cyborg-name
+  description: research-technology-sec-cyborg-desc
+  icon:
+    sprite: Mobs/Silicon/chassis.rsi # Nebula edit
+    state: robot # Nebula edit
+  discipline: Robotics
+  tier: 3
+  pointCosts:
+  - type: General
+    amount: 20000
+  technologyPrerequisites:
+  - ArtificialIntelligence
+  - RiotSuppression
+  # recipeUnlocks: # Nebula edit
+  # - SecEndoskeleton # Nebula edit
+  position: -4,6
+
+- type: technology
+  id: ExplorationDrone
+  name: research-technology-exploration-drone-name
+  description: research-technology-exploration-drone-desc
+  icon:
+    sprite: Mobs/Silicon/drone.rsi # Nebula edit
+    state: shell # Nebula edit
+  discipline: Robotics
+  tier: 1
+  pointCosts:
+  - type: General
+    amount: 2500
+  technologyPrerequisites:
+  - Robotics
+  # recipeUnlocks: # Nebula edit
+  # - Drone # Nebula edit
+  position: -5,5
 
 - type: technology
   id: ArtificialIntelligence
@@ -22,7 +73,7 @@
   icon:
     sprite: Objects/Devices/ai_card.rsi
     state: base
-  discipline: ArcaneRobotics
+  discipline: Robotics
   tier: 1
   pointCosts:
   - type: General
@@ -31,6 +82,7 @@
   - Robotics
   recipeUnlocks:
   - StationAiUploadCircuitboard
+  - PinpointerBorg
   - CorporateCircuitBoard
   - NTDefaultCircuitBoard
 #  - DroneLaws
@@ -41,7 +93,7 @@
 #  - QuarantineLaws
   - RobocopCircuitBoard
 #  - SafeguardLaws
-  position: 16,5
+  position: -3,5
 
 - type: technology
   id: ArtificialIntelligenceLaws
@@ -50,7 +102,7 @@
   icon:
     sprite: Objects/Misc/module.rsi
     state: std_mod
-  discipline: ArcaneRobotics
+  discipline: Robotics
   tier: 3
   announceChannels:
   - Science
@@ -73,4 +125,27 @@
 #  - ThinkermovLaws
 #  - TyrantLaws
 #  - YesmanLaws
-  position: 16,6
+  position: -3,6
+
+- type: technology
+  id: ModularSuit
+  name: research-technology-modular-suit-name
+  description: research-technology-modular-suit-desc
+  icon:
+    sprite: _Goobstation/Objects/Specific/Robotics/modsuit_parts.rsi
+    state: chestplate
+  discipline: Robotics
+  tier: 1
+  pointCosts:
+  - type: General
+    amount: 7500
+  technologyPrerequisites:
+  - Robotics
+  recipeUnlocks:
+  - ModsuitChestplate
+  - ModsuitBoots
+  - ModsuitHelmet
+  - ModsuitGauntlets
+  - ModsuitShell
+  - ModsuitPlatingExternal
+  position: -5,6

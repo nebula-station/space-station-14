@@ -227486,12 +227486,6 @@ entities:
       parent: 2
       pos: -20.5,43.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SecurityWhistle
   entities:
   - uid: 12312
@@ -246210,12 +246204,6 @@ entities:
       parent: 2
       pos: 6.5,30.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniformShortsRed
   entities:
   - uid: 3472

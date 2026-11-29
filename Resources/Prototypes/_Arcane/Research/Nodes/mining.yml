@@ -1,4 +1,32 @@
 - type: technology
+  id: MaterialProcessing
+  name: research-technology-material-processing-name
+  description: research-technology-material-processing-desc
+  icon:
+    sprite: Structures/Machines/autolathe.rsi
+    state: icon
+  discipline: Shaft
+  tier: 1
+  startingTechnology: true
+  pointCosts:
+  - type: General
+    amount: 500
+  recipeUnlocks:
+  - Pickaxe
+  - Shovel
+  - ConveyorBeltAssembly
+  - AutolatheMachineCircuitboard
+  - SheetRGlass
+  - OreProcessorMachineCircuitboard
+  - SalvageMagnetMachineCircuitboard
+  - SheetifierMachineCircuitboard
+  # - MaterialDurathread # Nebula edit
+  # Nebula start
+  - OreProcessorIndustrialMachineCircuitboard
+  # Nebula end
+  position: 5,6
+
+- type: technology
   id: Mining
   name: research-technology-mining-name
   description: research-technology-mining-desc
@@ -12,10 +40,91 @@
   pointCosts:
   - type: General
     amount: 2500
+  technologyPrerequisites:
+  - MaterialProcessing
   recipeUnlocks:
+  - MineralScannerEmpty
+  - MiningDrill
   - WeaponMechMeleeDrill
   - MarkerBeacon
-  position: 24,5
+  - HandheldGPSBasic
+  - HandHeldMassScanner
+  - Fulton
+  - FultonBeacon
+  - OreBag
+  - RadarConsoleCircuitboard
+  - DrillHead
+  - ClothingHandsGlovesDolphin
+  position: 5,5
+
+- type: technology
+  id: ProtoKineticAccelerators
+  name: research-technology-proto-kinetic-accelerators-name
+  description: research-technology-proto-kinetic-accelerators-desc
+  icon:
+    sprite: _Lavaland/Objects/Weapons/Guns/Basic/kinetic_shotgun.rsi
+    state: icon
+  discipline: Shaft
+  tier: 2
+  announceChannels:
+  - Supply
+  pointCosts:
+  - type: General
+    amount: 5000
+  technologyPrerequisites:
+  - Mining
+  - GasCompression
+  recipeUnlocks:
+  - WeaponProtoKineticAccelerator
+  - WeaponProtoKineticShotgun
+  - WeaponProtoKineticRepeater
+  - WeaponProtoKineticPistol
+  position: 6,6
+
+- type: technology
+  id: LowPressureExcavation
+  name: research-technology-low-pressure-excavation-name
+  description: research-technology-low-pressure-excavation-desc
+  icon:
+    sprite: _Lavaland/Objects/Weapons/upgrade.rsi
+    state: base
+  discipline: Shaft
+  tier: 2
+  announceChannels:
+  - Supply
+  pointCosts:
+  - type: General
+    amount: 5000
+  technologyPrerequisites:
+  - ProtoKineticAccelerators
+  - GasCompression
+  recipeUnlocks:
+  - PKAUpgradeDamage
+  - PKAUpgradeRange
+  - PKAUpgradeFireRate
+  - PKAUpgradeSpace
+  position: 6,7
+
+- type: technology
+  id: PlasmaMining
+  name: research-technology-plasma-mining-name
+  description: research-technology-plasma-mining-desc
+  icon:
+    sprite: _Goobstation/Objects/Weapons/Guns/Battery/cutter.rsi
+    state: icon
+  discipline: Shaft
+  tier: 3
+  announceChannels:
+  - Supply
+  pointCosts:
+  - type: General
+    amount: 7500
+  technologyPrerequisites:
+  - LowPressureExcavation
+  - PlasmaControl
+  recipeUnlocks:
+  - WeaponPlasmaCutter
+  position: 5,7
 
 - type: technology
   id: Bitrunning
@@ -34,8 +143,12 @@
   technologyPrerequisites:
   - Gaming
   - AppliedBluespace
-  # TODO
-  position: 23,6
+  recipeUnlocks:
+  - QuantumConsoleCircuitboard
+  - QuantumServerMachineCircuitboard
+  - NetpodMachineCircuitboard
+  - ByteforgeMachineCircuitboard
+  position: 4,6
 
 - type: technology
   id: AdvancedMining
@@ -52,10 +165,31 @@
   - type: General
     amount: 10000
   technologyPrerequisites:
-  - Mining
-  - GasCompression
-  - EnergyManipulation
+  - PlasmaMining
   recipeUnlocks:
   - AdvancedMineralScannerEmpty
   - MiningDrillDiamond
-  position: 24,8
+  - MechEquipmentDrillDiamond
+  # - PickaxeDiamond # Nebula edit
+  position: 5,8
+
+- type: technology
+  id: SuperSalvageEquipment
+  name: research-technology-super-salvage-name
+  description: research-technology-super-salvage-desc
+  icon:
+    sprite: Objects/Tools/handdrilldiamond.rsi
+    state: handdrill
+  discipline: Shaft
+  tier: 5
+  announceChannels:
+  - Supply
+  pointCosts:
+  - type: General
+    amount: 15000
+  technologyPrerequisites:
+  - AdvancedMining
+  # recipeUnlocks: # Nebula edit
+  # - MiningDrillSuper # Nebula edit
+  # - WeaponSuperPlasmaCutter # Nebula edit
+  position: 6,8

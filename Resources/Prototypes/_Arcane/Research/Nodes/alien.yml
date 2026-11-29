@@ -12,7 +12,7 @@
   - type: General
     amount: 5000
   technologyPrerequisites:
-  - AppliedBluespace
+  - BluespaceTravel
   requiredItemsToUnlock:
   - CrowbarAbductor
   - WeaponAlien
@@ -26,7 +26,7 @@
   - WelderAbductor
   - WirecutterAbductor
   - WrenchAbductor
-  position: 18,11
+  position: -1,11
 
 - type: technology
   id: AlienEngineering
@@ -61,7 +61,7 @@
   - WelderAbductor
   - WirecutterAbductor
   - WrenchAbductor
-  position: 19,11
+  position: 0,11
 
 - type: technology
   id: AlienSurgery
@@ -80,7 +80,7 @@
     amount: 12500
   technologyPrerequisites:
   - AlienTechnology
-  - ExperimentalSurgery
+  - SurgeryTools
   discountExperiments:
   - ScanningPointsSlimeHard
   discountExperimentCosts:
@@ -97,4 +97,4 @@
   - SearingToolAbductor
   - MechanicalPinchesAbductor
   - BoneManipulatorAbductor
-  position: 17,11
+  position: -2,11

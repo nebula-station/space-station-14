@@ -5,7 +5,7 @@
   icon:
     sprite: Mobs/Silicon/chassis.rsi
     state: robot
-  discipline: ArcaneRobotics
+  discipline: Robotics
   tier: 1
   startingTechnology: true
   pointCosts:
@@ -16,9 +16,95 @@
   unlockedExperiments:
   - ScanningPeopleAndroid
   recipeUnlocks:
+  - CyborgEndoskeleton
+  - LightHeadBorg
+  - LeftArmBorg
+  - RightArmBorg
+  - LeftLegBorg
+  - RightLegBorg
+  - TorsoBorg
   - ClothingHeadHatCardborg
   - ClothingOuterCardborg
-  position: 15,3
+  - BasicCyberneticEyes
+  - BasicCyberneticLungs
+  position: -4,3
+
+- type: technology
+  id: Cybernetics
+  name: research-technology-cybernetics-name
+  description: research-technology-cybernetics-desc
+  icon:
+    sprite: Objects/Specific/Robotics/mmi.rsi
+    state: posibrain
+  discipline: Robotics
+  tier: 1
+  announceChannels:
+  - Science
+  pointCosts:
+  - type: General
+    amount: 2500
+  technologyPrerequisites:
+  - Augmentation
+  recipeUnlocks:
+  - BorgChargerCircuitboard
+  - PositronicBrain
+  - MMI
+  - LeftArmCybernetic
+  - LeftHandCybernetic
+  - RightArmCybernetic
+  - RightHandCybernetic
+  - LeftLegCybernetic
+  - LeftFootCybernetic
+  - RightLegCybernetic
+  - RightFootCybernetic
+  - LeftArmIPC
+  - RightArmIPC
+  - LeftLegIPC
+  - RightLegIPC
+  - HeadIPC
+  - LeftHandIPC
+  - RightHandIPC
+  - LeftFootIPC
+  - RightFootIPC
+  - OrganIPCEyes
+  - OrganIPCPump
+  - HypoportSecure
+  # Nebula start
+  - OrganCyberArmScribeLeft
+  - OrganCyberArmScribeRight
+  - OrganCyberArmPersephoneLeft
+  - OrganCyberArmPersephoneRight
+  - OrganCyberArmInvestigatorLeft
+  - OrganCyberArmInvestigatorRight
+  - OrganCyberArmSpacerLeft
+  - OrganCyberArmSpacerRight
+  - OrganCyberArmRipletLeft
+  - OrganCyberArmRipletRight
+  - OrganCyberArmMechwrightLeft
+  - OrganCyberArmMechwrightRight
+  # Nebula end
+  position: -3,2
+
+- type: technology
+  id: BorgServices
+  name: research-technology-borg-services-name
+  description: research-technology-borg-services-desc
+  icon:
+    sprite: Objects/Specific/Robotics/borgmodule.rsi
+    state: generic
+  discipline: Robotics
+  tier: 2
+  announceChannels:
+  - Science
+  pointCosts:
+  - type: General
+    amount: 5000
+  technologyPrerequisites:
+  - Cybernetics
+  recipeUnlocks:
+  - BorgModuleAdvancedCleaning
+  - BorgModuleAdvancedClowning
+  position: -5,2
 
 - type: technology
   id: BorgMining
@@ -27,7 +113,7 @@
   icon:
     sprite: Objects/Specific/Robotics/borgmodule.rsi
     state: generic
-  discipline: ArcaneRobotics
+  discipline: Robotics
   tier: 2
   announceChannels:
   - Science
@@ -35,10 +121,32 @@
   - type: General
     amount: 5000
   technologyPrerequisites:
-  - Augmentation
+  - Cybernetics
   recipeUnlocks:
   - BorgModuleAdvancedMining
-  position: 14,1
+  position: -5,1
+
+- type: technology
+  id: BorgMedical
+  name: research-technology-borg-medical-name
+  description: research-technology-borg-medical-desc
+  icon:
+    sprite: Objects/Specific/Robotics/borgmodule.rsi
+    state: generic
+  discipline: Robotics
+  tier: 3
+  announceChannels:
+  - Science
+  pointCosts:
+  - type: General
+    amount: 7500
+  technologyPrerequisites:
+  - BorgServices
+  - AdvancedSurgery
+  recipeUnlocks:
+  - BorgModuleAdvancedSurgery
+  - BorgModuleAdvancedOmniSurgery
+  position: -5,0
 
 - type: technology
   id: BorgUtility
@@ -47,7 +155,7 @@
   icon:
     sprite: Objects/Specific/Robotics/borgmodule.rsi
     state: generic
-  discipline: ArcaneRobotics
+  discipline: Robotics
   tier: 3
   announceChannels:
   - Science
@@ -55,11 +163,14 @@
   - type: General
     amount: 7500
   technologyPrerequisites:
-  - Augmentation
-  - OfficeEquipment
+  - BorgServices
+  - Sanitation
   recipeUnlocks:
   - BorgModuleLollypop
-  position: 14,-1
+  - BorgModuleTool
+  - BorgModuleCable
+  - BorgModuleFireExtinguisher
+  position: -5,-1
 
 - type: technology
   id: BorgEngineering
@@ -68,7 +179,7 @@
   icon:
     sprite: Objects/Specific/Robotics/borgmodule.rsi
     state: generic
-  discipline: ArcaneRobotics
+  discipline: Robotics
   tier: 3
   announceChannels:
   - Science
@@ -77,9 +188,11 @@
     amount: 7500
   technologyPrerequisites:
   - BorgMining
+  - UpgradedParts
   recipeUnlocks:
   - BorgModuleAdvancedTool
-  position: 14,-2
+  # - BorgModuleRPED # Nebula edit
+  position: -5,-2
 
 - type: technology
   id: PassiveImplants
@@ -88,7 +201,7 @@
   icon:
     sprite: Objects/Specific/Medical/implanter.rsi
     state: implanter0
-  discipline: ArcaneRobotics
+  discipline: Robotics
   tier: 1
   announceChannels:
   - Security
@@ -101,36 +214,23 @@
   recipeUnlocks:
   - SadTromboneImplanter
   - TrackingImplanter
-  position: 13,3
+  - Implanter
+  # Nebula start
+  - BrainImplantComms
+  - NoseImplantOlfactory
+  - ThroatImplantBreathingTube
+  - HandImplantAntiDrop
+  # Nebula end
+  position: -6,3
 
 - type: technology
-  id: IntegratedToolsets
-  name: research-technology-integrated-toolsets-name
-  description: research-technology-integrated-toolsets-desc
+  id: CyberImplants
+  name: research-technology-cyber-implants-name
+  description: research-technology-cyber-implants-desc
   icon:
     sprite: _Shitmed/Objects/Augments/arm.rsi
     state: base
-  discipline: ArcaneRobotics
-  tier: 5
-  announceChannels:
-  - Science
-  - Medical
-  pointCosts:
-  - type: General
-    amount: 12500
-  technologyPrerequisites:
-  - PassiveImplants
-  - ExperimentalTools
-  position: 11,2
-
-- type: technology
-  id: CyberOrgansUpgraded
-  name: research-technology-cyber-organs-upgraded-name
-  description: research-technology-cyber-organs-upgraded-desc
-  icon:
-    sprite: Interface/Misc/research_disciplines.rsi
-    state: experimental
-  discipline: ArcaneRobotics
+  discipline: Robotics
   tier: 3
   announceChannels:
   - Science
@@ -139,11 +239,142 @@
   - type: General
     amount: 7500
   technologyPrerequisites:
-  - Augmentation
+  - PassiveImplants
+  - Cybernetics
+  recipeUnlocks:
+  - SpeedLeftLeg
+  - SpeedRightLeg
+  - DexLeftHand
+  - DexRightHand
+  - AugmentPowerCellSlotCasing
+  - AugmentRechargerCasing
+  # - AugmentBotanyPanelElectronics # Nebula edit
+  # - AugmentSurgeryPanelElectronics # Nebula edit
+  - AugmentStrengthCasing
+  - AugmentStrengthElectronics
+  # Nebula start
+  - OrganCyberArmEngineerLeft
+  - OrganCyberArmEngineerRight
+  - OrganCyberArmReaperLeft
+  - OrganCyberArmReaperRight
+  - OrganCyberArmAngelLeft
+  - OrganCyberArmAngelRight
+  - HandImplantInsulated
+  - HandImplantThrusters
+  - HandImplantForensics
+  # Nebula end
+  position: -7,3
+
+- type: technology
+  id: CombatImplants
+  name: research-technology-combat-implants-name
+  description: research-technology-combat-implants-desc
+  icon:
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter1
+  discipline: Robotics
+  tier: 4
+  announceChannels:
+  - Science
+  - Medical
+  pointCosts:
+  - type: General
+    amount: 10000
+  technologyPrerequisites:
+  - CyberImplants
+  recipeUnlocks:
+  - JawsOfLifeLeftArm
+  - JawsOfLifeRightArm
+  # Nebula start
+  - OrganCyberArmHeraklesLeft
+  - OrganCyberArmHeraklesRight
+  - OrganCyberArmGorillaLeft
+  - OrganCyberArmGorillaRight
+  - HandImplantClaws
+  - ArmImplantRiotShield
+  - OrganDermalArmor
+  - OrganDermalArmorReflective
+  - OrganDermalArmorHeavyUSSP
+  # Nebula end
+  position: -8,3
+
+- type: technology
+  id: IntegratedToolsets
+  name: research-technology-integrated-toolsets-name
+  description: research-technology-integrated-toolsets-desc
+  icon:
+    sprite: _Shitmed/Objects/Augments/arm.rsi
+    state: base
+  discipline: Robotics
+  tier: 5
+  announceChannels:
+  - Science
+  - Medical
+  pointCosts:
+  - type: General
+    amount: 12500
+  technologyPrerequisites:
+  - CombatImplants
+  - ExperimentalTools
+  # recipeUnlocks: # Nebula edit
+  # - AugmentToolPanelCasing # Nebula edit
+  # - AugmentUtilityPanelElectronics # Nebula edit
+  position: -8,2
+
+- type: technology
+  id: CyberOrgans
+  name: research-technology-cyber-organs-name
+  description: research-technology-cyber-organs-desc
+  icon:
+    sprite: _Shitmed/Mobs/Species/Misc/Cybernetics/organs.rsi
+    state: lung-u-l
+  discipline: Robotics
+  tier: 2
+  announceChannels:
+  - Science
+  - Medical
+  pointCosts:
+  - type: General
+    amount: 5000
+  technologyPrerequisites:
+  - Cybernetics
+  recipeUnlocks:
+  - UpgradedCyberneticLungs
+  # Nebula start
+  - ChestImplantInternalAnalyzer
+  # Nebula end
+  position: -2,3
+
+- type: technology
+  id: CyberOrgansUpgraded
+  name: research-technology-cyber-organs-upgraded-name
+  description: research-technology-cyber-organs-upgraded-desc
+  icon:
+    sprite: _Nebula/Objects/Specific/Medical/bm_implants.rsi # Nebula edit
+    state: chest_implant # Nebula edit
+  discipline: Robotics
+  tier: 3
+  announceChannels:
+  - Science
+  - Medical
+  pointCosts:
+  - type: General
+    amount: 7500
+  technologyPrerequisites:
+  - CyberOrgans
   requiredExperiments:
   - ScanningPeopleAugmentedOrgans
   # TODO
-  position: 17,4
+  # Nebula start
+  recipeUnlocks:
+  - HeartImplantReviver
+  - CnsImplantRebooter
+  - OrganHumanityChipMk1
+  - ChestImplantThermal
+  - ChestImplantHemostatic
+  - AutosurgeonPlateletFactoriesPDV
+  # Nebula end
+  position: -2,4
 
 - type: technology
   id: AdvancedCyberOrgans
@@ -152,7 +383,7 @@
   icon:
     sprite: Interface/Misc/research_disciplines.rsi
     state: experimental
-  discipline: ArcaneRobotics
+  discipline: Robotics
   tier: 5
   announceChannels:
   - Science
@@ -162,10 +393,10 @@
     amount: 12500
   technologyPrerequisites:
   - CyberOrgansUpgraded
-  # - NightVision # Nebula edit
+  - NightVision
   discountExperiments:
   - ScanningPeopleAndroid
   discountExperimentCosts:
     ScanningPeopleAndroid: 12500
   # TODO
-  position: 17,5
+  position: -2,5

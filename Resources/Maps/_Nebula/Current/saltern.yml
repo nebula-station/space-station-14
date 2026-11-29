@@ -59796,12 +59796,6 @@ entities:
       parent: 2
       pos: -14.5,-22.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: Screwdriver
   entities:
   - uid: 9410
@@ -59830,12 +59824,6 @@ entities:
       parent: 2
       pos: -11.5,16.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 9414
@@ -59851,12 +59839,6 @@ entities:
       parent: 2
       pos: -15.5,-8.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlass
   entities:
   - uid: 9416
@@ -66243,12 +66225,6 @@ entities:
       parent: 2
       pos: 8.5,21.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
     - type: MaterialStorage
       materialWhiteList:
       - Cloth

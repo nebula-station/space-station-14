@@ -13,7 +13,7 @@
   technologyPrerequisites:
   - MedicalEquipment
   # There should be surgery operations
-  position: 23,10
+  position: 4,10
 
 - type: technology
   id: Surgery
@@ -32,7 +32,7 @@
   technologyPrerequisites:
   - MedicalEquipment
   # There should be surgery operations
-  position: 23,11
+  position: 4,11
 
 - type: technology
   id: AdvancedSurgery
@@ -51,7 +51,7 @@
   technologyPrerequisites:
   - Surgery
   # There should be surgery operations
-  position: 23,12
+  position: 4,12
 
 - type: technology
   id: ExperimentalSurgery
@@ -70,4 +70,47 @@
   technologyPrerequisites:
   - AdvancedSurgery
   # There should be surgery operations
-  position: 23,13
+  position: 4,13
+
+- type: technology
+  id: SurgeryTools
+  name: research-technology-surgery-tools-name
+  description: research-technology-surgery-tools-desc
+  icon:
+    sprite: _Shitmed/Objects/Specific/Medical/Surgery/e-scalpel.rsi
+    state: e-scalpel-on
+  discipline: Medical
+  tier: 4
+  announceChannels:
+  - Medical
+  pointCosts:
+  - type: General
+    amount: 10000
+  technologyPrerequisites:
+  - ExperimentalSurgery
+  recipeUnlocks:
+  - EnergyScalpel
+  - EnergyCautery
+  - AdvancedRetractor
+  - AutodocCircuitboard
+  position: 4,14
+
+- type: technology
+  id: SurgeryToolsAdvanced
+  name: research-technology-surgery-tools-advanced-name
+  description: research-technology-surgery-tools-advanced-desc
+  icon:
+    sprite: _Shitmed/Objects/Specific/Medical/Surgery/omnimed.rsi
+    state: omnimed
+  discipline: Medical
+  tier: 4
+  announceChannels:
+  - Medical
+  pointCosts:
+  - type: General
+    amount: 10000
+  technologyPrerequisites:
+  - SurgeryTools
+  recipeUnlocks:
+  - OmnimedTool
+  position: 4,15

@@ -9,16 +9,31 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Ниже перечислены различные технологии и соответствующие им дисциплины.
 
-## Промышленность
-<GuideTechDisciplineEmbed Discipline="Industrial"/>
+## Инженерия
+<GuideTechDisciplineEmbed Discipline="Engineering"/>
 
-## Арсенал
-<GuideTechDisciplineEmbed Discipline="Arsenal"/>
+## Безопасность
+<GuideTechDisciplineEmbed Discipline="Security"/>
 
-## Экспериментальное
-<GuideTechDisciplineEmbed Discipline="Experimental"/>
+## Снабжение
+<GuideTechDisciplineEmbed Discipline="Cargo"/>
 
-## Гражданские службы
-<GuideTechDisciplineEmbed Discipline="CivilianServices"/>
+## Шахтёрство
+<GuideTechDisciplineEmbed Discipline="Shaft"/>
+
+## Наука
+<GuideTechDisciplineEmbed Discipline="Scientific"/>
+
+## Робототехника
+<GuideTechDisciplineEmbed Discipline="Robotics"/>
+
+## Медицина
+<GuideTechDisciplineEmbed Discipline="Medical"/>
+
+## Сервис
+<GuideTechDisciplineEmbed Discipline="Service"/>
+
+## Синдикат
+<GuideTechDisciplineEmbed Discipline="Syndicate"/>
 
 </Document>

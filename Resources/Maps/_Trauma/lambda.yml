@@ -193936,12 +193936,6 @@ entities:
       parent: 2
       pos: 56.5,85.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SecurityWhistle
   entities:
   - uid: 29147

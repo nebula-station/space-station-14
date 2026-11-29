@@ -111926,12 +111926,6 @@ entities:
       parent: 2
       pos: 93.5,6.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ExplosivesSignMed
   entities:
   - uid: 17859
@@ -168829,12 +168823,6 @@ entities:
       parent: 2
       pos: 112.5,2.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: NuclearReactorCrewRunning
   entities:
   - uid: 15694
@@ -187223,12 +187211,6 @@ entities:
       parent: 2
       pos: 52.5,-16.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ScrapAirlock1
   entities:
   - uid: 29064
@@ -187426,12 +187408,6 @@ entities:
       parent: 2
       pos: 21.5,15.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 29099
@@ -187457,12 +187433,6 @@ entities:
       parent: 2
       pos: -8.5,11.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlass
   entities:
   - uid: 29103
@@ -204795,12 +204765,6 @@ entities:
       parent: 2
       pos: 64.5,48.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniformScrubsColorBlue
   entities:
   - uid: 31909
