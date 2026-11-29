@@ -1,0 +1,116 @@
+- type: technology
+  id: Atmospherics
+  name: research-technology-atmospherics-name
+  description: research-technology-atmospherics-desc
+  icon:
+    sprite: Objects/Tanks/oxygen.rsi
+    state: icon
+  discipline: Engineering
+  tier: 1
+  startingTechnology: true
+  pointCosts:
+  - type: General
+    amount: 500
+  recipeUnlocks:
+  - AlertsComputerCircuitboard
+  - OxygenTank
+  - PlasmaTank
+  - FireExtinguisher
+  - FireExtinguisherMini
+  position: 31,3
+
+- type: technology
+  id: GasCompression
+  name: research-technology-gas-compression-name
+  description: research-technology-gas-compression-desc
+  icon:
+    sprite: Structures/Machines/gasrecycler.rsi
+    state: icon
+  discipline: Engineering
+  tier: 1
+  announceChannels:
+  - Engineering
+  pointCosts:
+  - type: General
+    amount: 2500
+  technologyPrerequisites:
+  - Atmospherics
+  unlockedExperiments:
+  - OrdnanceGaseousPlasma
+  - OrdnanceGaseousNitrousOxide
+  - OrdnanceGaseousBz
+  - OrdnanceGaseousFrezon
+  position: 30,2
+
+- type: technology
+  id: Fusion
+  name: research-technology-fusion-name
+  description: research-technology-fusion-desc
+  icon:
+    sprite: Interface/Misc/research_disciplines.rsi
+    state: experimental
+  discipline: Engineering
+  tier: 3
+  announceChannels:
+  - Engineering
+  pointCosts:
+  - type: General
+    amount: 7500
+  technologyPrerequisites:
+  - GasCompression
+  - EnergyManipulation
+  discountExperiments:
+  - OrdnanceGaseousNitrousOxide
+  discountExperimentCosts:
+    OrdnanceGaseousNitrousOxide: 7500
+  # TODO: No fusion :(
+  position: 32,1
+
+- type: technology
+  id: ExperimentalTools
+  name: research-technology-experimental-tools-name
+  description: research-technology-experimental-tools-desc
+  icon:
+    sprite: Objects/Tools/jaws_of_life.rsi
+    state: jaws_pry
+  discipline: Engineering
+  tier: 4
+  announceChannels:
+  - Engineering
+  pointCosts:
+  - type: General
+    amount: 10000
+  technologyPrerequisites:
+  - Fusion
+  discountExperiments:
+  - OrdnanceGaseousBz
+  discountExperimentCosts:
+    OrdnanceGaseousBz: 10000
+  recipeUnlocks:
+  - PowerDrill
+  - WelderExperimental
+  - JawsOfLife
+  position: 33,1
+
+- type: technology
+  id: RapidConstructionDeviceUpgrade
+  name: research-technology-rapid-construction-device-upgrade-name
+  description: research-technology-rapid-construction-device-upgrade-desc
+  icon:
+    sprite: Interface/Misc/research_disciplines.rsi
+    state: experimental
+  discipline: Engineering
+  tier: 5
+  announceChannels:
+  - Engineering
+  pointCosts:
+  - type: General
+    amount: 12500
+  technologyPrerequisites:
+  - ExperimentalTools
+  discountExperiments:
+  - OrdnanceGaseousFrezon
+  discountExperimentCosts:
+    OrdnanceGaseousFrezon: 12500
+  # TODO
+  position: 34,2

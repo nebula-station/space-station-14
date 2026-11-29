@@ -1,0 +1,44 @@
+- type: technology
+  id: BotanyEquipment
+  name: research-technology-botany-equipment-name
+  description: research-technology-botany-equipment-desc
+  icon:
+    sprite: Objects/Tools/Hydroponics/spade.rsi
+    state: icon
+  discipline: Service
+  tier: 1
+  startingTechnology: true
+  pointCosts:
+  - type: General
+    amount: 500
+  recipeUnlocks:
+  - HydroponicsToolSpade
+  - HydroponicsToolMiniHoe
+  - HydroponicsToolClippers
+  - HydroponicsToolHatchet
+  position: 26,-5
+
+- type: technology
+  id: ArtificialSelection
+  name: research-technology-artificial-selection-name
+  description: research-technology-artificial-selection-desc
+  icon:
+    sprite: Interface/Misc/research_disciplines.rsi
+    state: experimental
+  discipline: Service
+  tier: 3
+  announceChannels:
+  - Service
+  pointCosts:
+  - type: General
+    amount: 7500
+  technologyPrerequisites:
+  - Hydroponics
+  requiredExperiments:
+  - ScanningRandomPlantsWild
+  discountExperiments:
+  - ScanningRandomPlantsTraits
+  discountExperimentCosts:
+    ScanningRandomPlantsTraits: 7500
+  # TODO
+  position: 25,-4

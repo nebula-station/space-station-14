@@ -1,0 +1,17 @@
+- type: technology
+  id: MedicalEquipment
+  name: research-technology-medical-equipment-name
+  description: research-technology-medical-equipment-desc
+  icon:
+    sprite: Objects/Specific/Medical/defib.rsi
+    state: icon
+  discipline: Medical
+  tier: 1
+  startingTechnology: true
+  pointCosts:
+  - type: General
+    amount: 500
+  unlockedExperiments:
+  - ScanningReagentHaloperidol
+  - ScanningReagentCryostylane
+  position: 26,10

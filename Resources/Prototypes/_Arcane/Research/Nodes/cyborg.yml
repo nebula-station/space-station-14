@@ -1,0 +1,171 @@
+- type: technology
+  id: Augmentation
+  name: research-technology-augmentation-name
+  description: research-technology-augmentation-desc
+  icon:
+    sprite: Mobs/Silicon/chassis.rsi
+    state: robot
+  discipline: ArcaneRobotics
+  tier: 1
+  startingTechnology: true
+  pointCosts:
+  - type: General
+    amount: 500
+  technologyPrerequisites:
+  - Robotics
+  unlockedExperiments:
+  - ScanningPeopleAndroid
+  recipeUnlocks:
+  - ClothingHeadHatCardborg
+  - ClothingOuterCardborg
+  position: 15,3
+
+- type: technology
+  id: BorgMining
+  name: research-technology-borg-mining-name
+  description: research-technology-borg-mining-desc
+  icon:
+    sprite: Objects/Specific/Robotics/borgmodule.rsi
+    state: generic
+  discipline: ArcaneRobotics
+  tier: 2
+  announceChannels:
+  - Science
+  pointCosts:
+  - type: General
+    amount: 5000
+  technologyPrerequisites:
+  - Augmentation
+  recipeUnlocks:
+  - BorgModuleAdvancedMining
+  position: 14,1
+
+- type: technology
+  id: BorgUtility
+  name: research-technology-borg-utility-name
+  description: research-technology-borg-utility-desc
+  icon:
+    sprite: Objects/Specific/Robotics/borgmodule.rsi
+    state: generic
+  discipline: ArcaneRobotics
+  tier: 3
+  announceChannels:
+  - Science
+  pointCosts:
+  - type: General
+    amount: 7500
+  technologyPrerequisites:
+  - Augmentation
+  - OfficeEquipment
+  recipeUnlocks:
+  - BorgModuleLollypop
+  position: 14,-1
+
+- type: technology
+  id: BorgEngineering
+  name: research-technology-borg-engineering-name
+  description: research-technology-borg-engineering-desc
+  icon:
+    sprite: Objects/Specific/Robotics/borgmodule.rsi
+    state: generic
+  discipline: ArcaneRobotics
+  tier: 3
+  announceChannels:
+  - Science
+  pointCosts:
+  - type: General
+    amount: 7500
+  technologyPrerequisites:
+  - BorgMining
+  recipeUnlocks:
+  - BorgModuleAdvancedTool
+  position: 14,-2
+
+- type: technology
+  id: PassiveImplants
+  name: research-technology-passive-implants-name
+  description: research-technology-passive-implants-desc
+  icon:
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+  discipline: ArcaneRobotics
+  tier: 1
+  announceChannels:
+  - Security
+  - Medical
+  pointCosts:
+  - type: General
+    amount: 2500
+  technologyPrerequisites:
+  - Augmentation
+  recipeUnlocks:
+  - SadTromboneImplanter
+  - TrackingImplanter
+  position: 13,3
+
+- type: technology
+  id: IntegratedToolsets
+  name: research-technology-integrated-toolsets-name
+  description: research-technology-integrated-toolsets-desc
+  icon:
+    sprite: _Shitmed/Objects/Augments/arm.rsi
+    state: base
+  discipline: ArcaneRobotics
+  tier: 5
+  announceChannels:
+  - Science
+  - Medical
+  pointCosts:
+  - type: General
+    amount: 12500
+  technologyPrerequisites:
+  - PassiveImplants
+  - ExperimentalTools
+  position: 11,2
+
+- type: technology
+  id: CyberOrgansUpgraded
+  name: research-technology-cyber-organs-upgraded-name
+  description: research-technology-cyber-organs-upgraded-desc
+  icon:
+    sprite: Interface/Misc/research_disciplines.rsi
+    state: experimental
+  discipline: ArcaneRobotics
+  tier: 3
+  announceChannels:
+  - Science
+  - Medical
+  pointCosts:
+  - type: General
+    amount: 7500
+  technologyPrerequisites:
+  - Augmentation
+  requiredExperiments:
+  - ScanningPeopleAugmentedOrgans
+  # TODO
+  position: 17,4
+
+- type: technology
+  id: AdvancedCyberOrgans
+  name: research-technology-advanced-cyber-organs-name
+  description: research-technology-advanced-cyber-organs-desc
+  icon:
+    sprite: Interface/Misc/research_disciplines.rsi
+    state: experimental
+  discipline: ArcaneRobotics
+  tier: 5
+  announceChannels:
+  - Science
+  - Medical
+  pointCosts:
+  - type: General
+    amount: 12500
+  technologyPrerequisites:
+  - CyberOrgansUpgraded
+  # - NightVision # Nebula edit
+  discountExperiments:
+  - ScanningPeopleAndroid
+  discountExperimentCosts:
+    ScanningPeopleAndroid: 12500
+  # TODO
+  position: 17,5

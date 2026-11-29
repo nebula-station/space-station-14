@@ -1,0 +1,79 @@
+- type: technology
+  id: FundamentalScience
+  name: research-technology-fundamental-science-name
+  description: research-technology-fundamental-science-desc
+  icon:
+    sprite: _Arcane/Structures/Machines/destructive_analyzer.rsi
+    state: icon
+  discipline: Scientific
+  tier: 1
+  startingTechnology: true
+  pointCosts:
+  - type: General
+    amount: 500
+  recipeUnlocks:
+  - ExperiScanner
+  - ResearchAndDevelopmentServerMachineCircuitboard
+  - ResearchServerControlConsoleCircuitboard
+  - ResearchComputerCircuitboard
+  - ResearchDestructiveAnalyzerMachineCircuitboard
+  - ResearchExperimentalDestructiveScannerMachineCircuitboard
+  - ResearchDataDisk
+  position: 19,4
+
+- type: technology
+  id: AppliedBluespace
+  name: research-technology-applied-bluespace-name
+  description: research-technology-applied-bluespace-desc
+  icon:
+    sprite: _Goobstation/Structures/Machines/silo.rsi
+    state: ore_silo
+  discipline: Scientific
+  tier: 2
+  announceChannels:
+  - Science
+  - Medical
+  - Service
+  - Supply
+  pointCosts:
+  - type: General
+    amount: 5000
+  - type: Experimental
+    amount: 550
+  technologyPrerequisites:
+  - BluespaceTheory
+  discountExperiments:
+  - ScanningPointsBluespaceCrystal
+  discountExperimentCosts:
+    ScanningPointsBluespaceCrystal: 5000
+  recipeUnlocks:
+  - MaterialSiloMachineCircuitboard
+  - OreBagOfHolding
+  position: 19,6
+
+- type: technology
+  id: AnomalyShells
+  name: research-technology-anomaly-shells-name
+  description: research-technology-anomaly-shells-desc
+  icon:
+    sprite: Clothing/Back/Duffels/holding.rsi
+    state: icon
+  discipline: Scientific
+  tier: 5
+  announceChannels:
+  - Science
+  pointCosts:
+  - type: General
+    amount: 12500
+  - type: Experimental
+    amount: 1500
+  technologyPrerequisites:
+  - AppliedBluespace
+  discountExperiments:
+  - ScanningPointsAnomalies
+  discountExperimentCosts:
+    ScanningPointsAnomalies: 12500
+  recipeUnlocks:
+  - WeaponTetherGun
+  - WeaponForceGun
+  position: 20,8

@@ -1,0 +1,83 @@
+- type: technology
+  id: SecurityEquipment
+  name: research-technology-security-equipment-name
+  description: research-technology-security-equipment-desc
+  icon:
+    sprite: Objects/Tools/seclite.rsi
+    state: seclite
+  discipline: Security
+  tier: 1
+  announceChannels:
+  - Security
+  pointCosts:
+  - type: General
+    amount: 2500
+  recipeUnlocks:
+  - SurveillanceWirelessCameraBodySecurity
+  - PepperSpray
+  - FlashlightSeclite
+  position: 18,1
+
+- type: technology
+  id: CombatHUD
+  name: research-technology-combat-hud-name
+  description: research-technology-combat-hud-desc
+  icon:
+    sprite: _White/Clothing/Eyes/Goggles/thermal.rsi
+    state: icon
+  discipline: Security
+  tier: 4
+  announceChannels:
+  - Security
+  pointCosts:
+  - type: General
+    amount: 17500
+  technologyPrerequisites:
+  - RiotSuppression
+  - AnomalyShells
+  # - NightVision # Nebula edit
+  position: 17,1
+
+- type: technology
+  id: RiotSuppression
+  name: research-technology-riot-suppression-name
+  description: research-technology-riot-suppression-desc
+  icon:
+    sprite: _Goobstation/Objects/Weapons/Throwable/energy_bola.rsi
+    state: icon
+  discipline: Security
+  tier: 2
+  announceChannels:
+  - Security
+  pointCosts:
+  - type: General
+    amount: 5000
+  technologyPrerequisites:
+  - SecurityEquipment
+  recipeUnlocks:
+  - RiotBulletShield
+  position: 20,1
+
+- type: technology
+  id: Explosives
+  name: research-technology-explosives-name
+  description: research-technology-explosives-desc
+  icon:
+    sprite: Objects/Weapons/Grenades/smoke.rsi
+    state: icon
+  discipline: Security
+  tier: 3
+  announceChannels:
+  - Security
+  - Medical
+  pointCosts:
+  - type: General
+    amount: 7500
+  technologyPrerequisites:
+  - RiotSuppression
+  requiredExperiments:
+  - OrdnanceExplosiveLowyieldbomb
+  recipeUnlocks:
+  - ModularGrenade
+  - SmokeGrenade
+  position: 20,0

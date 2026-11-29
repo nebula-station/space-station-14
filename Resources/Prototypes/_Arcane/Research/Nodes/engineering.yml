@@ -1,0 +1,86 @@
+- type: technology
+  id: Construction
+  name: research-technology-construction-name
+  description: research-technology-construction-desc
+  icon:
+    sprite: Structures/Machines/circuit_imprinter.rsi
+    state: icon
+  discipline: Engineering
+  tier: 1
+  startingTechnology: true
+  pointCosts:
+  - type: General
+    amount: 500
+  recipeUnlocks:
+  - ComputerTelevisionCircuitboard
+  - MassMediaCircuitboard
+  - JukeboxCircuitBoard
+  - DawInstrumentMachineCircuitboard
+  position: 30,4
+
+- type: technology
+  id: EnergyManipulation
+  name: research-technology-energy-manipulation-name
+  description: research-technology-energy-manipulation-desc
+  icon:
+    sprite: Structures/Power/smes.rsi
+    state: smes
+  discipline: Engineering
+  tier: 1
+  announceChannels:
+  - Engineering
+  pointCosts:
+  - type: General
+    amount: 2500
+  technologyPrerequisites:
+  - Construction
+  recipeUnlocks:
+  - TeslaGroundingRod
+  - InducerEngineering
+  position: 29,4
+
+- type: technology
+  id: HUD
+  name: research-technology-hud-name
+  description: research-technology-hud-desc
+  icon:
+    sprite: _Shitmed/Mobs/Species/Misc/Cybernetics/organs.rsi
+    state: eyes-diagnostic
+  discipline: Engineering
+  tier: 3
+  announceChannels:
+  - Engineering
+  - Security
+  - Science
+  - Medical
+  pointCosts:
+  - type: General
+    amount: 7500
+  technologyPrerequisites:
+  - EnergyManipulation
+  - PassiveImplants
+  recipeUnlocks:
+  - ClothingEyesHudMedical
+  - ClothingEyesHudDiagnostic
+  position: 29,1
+
+- type: technology
+  id: LocalizedMagnetism
+  name: research-technology-localized-magnetism-name
+  description: research-technology-localized-magnetism-desc
+  icon:
+    sprite: Clothing/Shoes/Boots/magboots.rsi
+    state: icon
+  discipline: Engineering
+  tier: 4
+  announceChannels:
+  - Engineering
+  - Science
+  pointCosts:
+  - type: General
+    amount: 10000
+  technologyPrerequisites:
+  - ExperimentalTools
+  recipeUnlocks:
+  - ClothingShoesBootsMag
+  position: 33,0

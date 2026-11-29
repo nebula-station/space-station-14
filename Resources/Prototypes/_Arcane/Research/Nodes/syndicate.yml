@@ -1,0 +1,49 @@
+- type: technology
+  id: IllegalTechnology
+  name: research-technology-illegal-technology-name
+  description: research-technology-illegal-technology-desc
+  icon:
+    sprite: Objects/Fun/Foam/foam_crossbow.rsi
+    state: icon
+  discipline: Syndicate
+  tier: 5
+  hidden: true
+  pointCosts:
+  - type: General
+    amount: 12500
+  technologyPrerequisites:
+  - ExperimentalTools
+  - Explosives
+  requiredItemsToUnlock:
+  - EnergySword
+  - EnergyDagger
+  - ClothingHandsGlovesNorthStar
+  - EnergyShield
+  - WeaponSubMachineGunC20r
+  - WeaponLightMachineGunL6
+  - SyndieMiniBomb
+  - SyndicateBomb
+  - Hypopen
+  - AgentIDCard
+  - ChameleonProjector
+  - EncryptionKeySyndie
+  - AccessBreaker
+  - Emag
+  - RadioJammer
+  - BorgModuleSyndicateWeapon
+  - BorgModuleMartyr
+  - ClothingEyesHudSyndicate
+  - ContractorBaton
+  - MiniatureEnergyCrossbow
+  - BowHardlight
+  - CQCManual
+  - CapoeiraManual
+  - SleepingCarpScroll
+  - ClothingModsuitContractor
+  recipeUnlocks:
+  - BorgModuleMartyr
+  - BorgModuleSyndicateWeapon
+  - FoamCrossbow
+  - SyndicateBodyBag
+  - SyndicatePersonalAI
+  position: 15,11

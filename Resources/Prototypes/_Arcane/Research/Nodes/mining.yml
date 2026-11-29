@@ -1,0 +1,61 @@
+- type: technology
+  id: Mining
+  name: research-technology-mining-name
+  description: research-technology-mining-desc
+  icon:
+    sprite: Objects/Specific/Mining/mineral_scanner.rsi
+    state: icon
+  discipline: Shaft
+  tier: 1
+  announceChannels:
+  - Supply
+  pointCosts:
+  - type: General
+    amount: 2500
+  recipeUnlocks:
+  - WeaponMechMeleeDrill
+  - MarkerBeacon
+  position: 24,5
+
+- type: technology
+  id: Bitrunning
+  name: research-technology-bitrunning-name
+  description: research-technology-bitrunning-desc
+  icon:
+    sprite: Interface/Misc/research_disciplines.rsi
+    state: experimental
+  discipline: Shaft
+  tier: 3
+  announceChannels:
+  - Supply
+  pointCosts:
+  - type: General
+    amount: 7500
+  technologyPrerequisites:
+  - Gaming
+  - AppliedBluespace
+  # TODO
+  position: 23,6
+
+- type: technology
+  id: AdvancedMining
+  name: research-technology-advanced-mining-name
+  description: research-technology-advanced-mining-desc
+  icon:
+    sprite: Objects/Tools/handdrilldiamond.rsi
+    state: handdrill
+  discipline: Shaft
+  tier: 4
+  announceChannels:
+  - Supply
+  pointCosts:
+  - type: General
+    amount: 10000
+  technologyPrerequisites:
+  - Mining
+  - GasCompression
+  - EnergyManipulation
+  recipeUnlocks:
+  - AdvancedMineralScannerEmpty
+  - MiningDrillDiamond
+  position: 24,8

@@ -50,6 +50,10 @@
   recipeUnlocks:
   - SlimeGrinderMachineCircuitboard
   - ClothingBackpackXenoBioTank
+  # Nebula start
+  - SlimeScannerXenobio
+  - XenobiologyBountyComputerCircuitboard
+  # Nebula end
   position: -6,-2
   technologyPrerequisites:
   - BasicXenoArcheology
