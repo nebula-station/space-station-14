@@ -130,6 +130,8 @@ async def test_it_listens_beside_the_sidecar_and_stops_with_it(desk):
     with socket.socket() as free:
         free.bind(("127.0.0.1", 0))
         port = free.getsockname()[1]
+    await run_beside(desk, port)
+    desk.server_id = 1
     token = await desk.tokens.add(ADMIN, "boss")
     task = asyncio.ensure_future(run_beside(desk, port))
     headers = {"Accept": "application/json, text/event-stream", "Authorization": f"Bearer {token}"}

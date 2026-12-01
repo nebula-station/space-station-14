@@ -91,10 +91,10 @@ def leaks(draft: str, internal: Iterable[str], known: Iterable[str] = ()) -> boo
         secret = _norm(secret)
         if len(secret) < LEAK_RUN:
             continue
-        match = SequenceMatcher(None, said, secret, autojunk=False).find_longest_match()
-        run = said[match.a : match.a + match.size]
-        if match.size >= LEAK_RUN and run.strip() not in public:
-            return True
+        for match in SequenceMatcher(None, said, secret, autojunk=False).get_matching_blocks():
+            run = said[match.a : match.a + match.size]
+            if match.size >= LEAK_RUN and run.strip() not in public:
+                return True
     return False
 
 

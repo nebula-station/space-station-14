@@ -83,3 +83,11 @@ def test_unreadable_server_config_is_a_config_error(tmp_path):
     bad.write_text("[admin_assist\n", encoding="utf-8")
     with pytest.raises(ConfigError, match="not valid TOML"):
         read_cvars(bad)
+
+
+def test_bad_switches_and_call_limits_are_rejected():
+    assert load_config({"admin_assist.agent": "false"}).agent is False
+    with pytest.raises(ConfigError, match="admin_assist.agent="):
+        load_config({"admin_assist.agent": "ture"})
+    with pytest.raises(ConfigError, match="agent_calls_question"):
+        load_config({"admin_assist.agent_calls_question": -3})

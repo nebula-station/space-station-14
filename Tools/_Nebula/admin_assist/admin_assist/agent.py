@@ -128,7 +128,7 @@ def citation_problems(text: str, box: Toolbox) -> list[str]:
     if unknown := [n for n in _L_CITE.findall(text) if int(n) not in box.log_lines]:
         problems.append("ссылки на логи, которых нет: " + ", ".join(f"L{n}" for n in dict.fromkeys(unknown)))
     seen = "\n".join(box.seen_text)
-    if unknown := [f"{p}:{n}" for p, n in _PATH_CITE.findall(text) if f"{p}:{n}" not in seen]:
+    if unknown := [f"{p}:{n}" for p, n in _PATH_CITE.findall(text) if not re.search(re.escape(f"{p}:{n}") + r"(?!\d)", seen)]:
         problems.append("ссылки на код, которого не читали: " + ", ".join(dict.fromkeys(unknown)))
     return problems
 
@@ -211,8 +211,8 @@ async def loop(
     last_text = ""
 
     for _ in range(limits.calls + 3):
-        left = deadline - time.monotonic()
         news = await inbox()
+        left = deadline - time.monotonic()
         if news.stopped:
             raise AgentFailed("остановлено админом")
         if news.messages or news.hints:
@@ -237,7 +237,8 @@ async def loop(
 
         pairs: list[tuple[str, Call]] = []
         bad: list[str] = []
-        if native and result.tool_calls:
+        via_native = native and bool(result.tool_calls)
+        if via_native:
             pairs, bad = native_calls(result.tool_calls)
             messages.append({"role": "assistant", "content": result.text, "tool_calls": list(result.tool_calls)})
         else:
@@ -258,7 +259,7 @@ async def loop(
                 messages.append({"role": "user", "content": f"{e}. Вызови инструмент или пришли результат. " + "; ".join(bad)})
                 continue
             value, problems = parse(raw)
-            if best is None or len(policy.hard(problems)) < len(policy.hard(best[1])):
+            if best is None or (len(policy.hard(problems)), len(problems)) < (len(policy.hard(best[1])), len(best[1])):
                 best = (value, problems)
             if not problems or asked_again or left <= 8:
                 break
@@ -271,7 +272,7 @@ async def loop(
             await progress(describe(call))
         outcomes = await asyncio.gather(*(box.run(c) for _, c in batch))
         calls_left -= len(batch)
-        if native:
+        if via_native:
             results = {i: o.text for (i, _), o in zip(batch, outcomes)}
             for call_id, _ in pairs:
                 messages.append({"role": "tool", "tool_call_id": call_id, "content": results.get(call_id, "вызов не выполнен: лимит")})
@@ -322,9 +323,9 @@ async def ask(llm: Chat, user: str, box: Toolbox, limits: Limits, *, progress: P
         problems = [] if text else ["нет ответа"]
         if policy.has_replacement_chars(text):
             problems.append("битые символы в тексте")
-        problems += citation_problems(text, box)
         if general := policy.plain(text_of(raw.get("general"))):
             text += f"\nОбщее SS14, по сборке не проверено: {policy.cut_at_sentence(general, 300)}"
+        problems += citation_problems(text, box)
         return text, problems
 
     done = await loop(

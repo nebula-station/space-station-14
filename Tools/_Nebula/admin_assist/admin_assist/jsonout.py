@@ -32,7 +32,7 @@ def text_of(value: object) -> str:
     if isinstance(value, list):
         return "; ".join(t for t in (text_of(v) for v in value) if t)
     if isinstance(value, dict):
-        return "; ".join(f"{k}: {text_of(v)}" for k, v in value.items() if text_of(v))
+        return "; ".join(f"{k}: {t}" for k, t in ((k, text_of(v)) for k, v in value.items()) if t)
     return str(value)
 
 

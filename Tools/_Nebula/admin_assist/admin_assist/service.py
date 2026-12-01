@@ -26,11 +26,11 @@ from .knowledge import Knowledge
 from .knowledge.sources import file_cards
 from .modelwatch import ModelWatch
 from .notes import read_notes, read_playbooks
-from .pipeline import Outcome, Pipeline
+from .pipeline import Outcome, Pipeline, Prepared
 from .policy import edit_distance
 from .proposals import NEW, QUEUED, TESTCASE, Proposal, entry_card
 from .roster import RoundState, fetch_round_state
-from .router import BUG, COMPLAINTS, IDLE, QUESTIONS, URGENT, Chat
+from .router import BUG, COMPLAINTS, IDLE, QUESTIONS, URGENT, Chat, Route
 from .store import Store
 from .ticket import TicketMessage
 from .tracker import Action, Ticket, Tracker
@@ -378,23 +378,31 @@ class Service:
         for ticket in self._tracker.tickets:
             if ticket.first_staff_reply_at is None or ticket.owner in self._jobs or self._proposed.get(ticket.owner) == ticket.last_message_id:
                 continue
-            rows = await self._game.ahelp_messages(ticket.owner, ticket.round_id)
+            rows = await self._game.ahelp_messages(ticket.owner, ticket.round_id, server_id=ticket.server_id)
             conversation = conversations.build(ticket.owner, ticket.round_id, rows)
             current = conversation.current
-            if current is not None and now - current.messages[-1].at >= quiet:
-                self._proposed[ticket.owner] = ticket.last_message_id
+            failed = False
             for episode in proposals.finished(conversation, now, quiet):
-                await self.propose(episode, ticket.owner, ticket.round_id, ticket.server_id)
+                try:
+                    await self._propose(episode, ticket.owner, ticket.round_id, ticket.server_id)
+                except KidMeshError as e:
+                    log.info("proposal drafter unavailable: %s", e)
+                    failed = True
+            if current is not None and now - current.messages[-1].at >= quiet and not failed:
+                self._proposed[ticket.owner] = ticket.last_message_id
 
     async def propose(self, episode: Episode, owner: UUID, round_id: int | None, server_id: int | None, *, state: str = NEW) -> Proposal | None:
-        last = episode.messages[-1].id
-        if await self._store.proposal_seen(owner, episode.messages[0].id, last):
-            return None
         try:
-            found = await proposals.draft(self._llm, episode, self._pipeline.kb, lambda at: f"{at:%H:%M:%S}")
+            return await self._propose(episode, owner, round_id, server_id, state=state)
         except KidMeshError as e:
             log.info("proposal drafter unavailable: %s", e)
             return None
+
+    async def _propose(self, episode: Episode, owner: UUID, round_id: int | None, server_id: int | None, *, state: str = NEW) -> Proposal | None:
+        last = episode.messages[-1].id
+        if await self._store.proposal_seen(owner, episode.messages[0].id, last):
+            return None
+        found = await proposals.draft(self._llm, episode, self._pipeline.kb, lambda at: f"{at:%H:%M:%S}")
         await self._store.add_proposal(
             found, owner=owner, round_id=round_id, server_id=server_id, admin=proposals.answered_by(episode), last_message_id=last,
             state=state if found.kind != "none" else "dropped",
@@ -478,21 +486,23 @@ class Service:
             if settled and (not job.player_typing or last["ahelp_message_id"] > first_id):
                 return
 
-    async def _brief(self, job: Job, *, outcome: Outcome | None = None) -> int | None:
+    async def _brief(self, job: Job) -> int | None:
         rows = await self._rows(job.owner, job.round_id)
         if not any(not r["sender_is_admin"] for r in rows):
             await self._state(job, jobs.EMPTY, jobs.ONLY_STAFF if rows else jobs.NOTHING)
             return None
-        if outcome is None:
-            outcome, rows = await self._run(job, rows)
+        outcome, rows = await self._run(job, rows)
         return await self._save(job, outcome, rows)
 
     async def _roster(self) -> RoundState | None:
         return await fetch_round_state(self._config, self._http)
 
-    async def _run(self, job: Job, rows: list[Mapping]) -> tuple[Outcome, list[Mapping]]:
-        previous = await self._store.last_briefing(job.owner, job.round_id)
-        prepared = await self._pipeline.prepare(job.owner, job.round_id, rows, roster=await self._roster(), previous=previous)
+    async def _run(
+        self, job: Job, rows: list[Mapping], *, prepared: Prepared | None = None, found: Route | None = None
+    ) -> tuple[Outcome, list[Mapping]]:
+        if prepared is None:
+            previous = await self._store.last_briefing(job.owner, job.round_id, job.server_id)
+            prepared = await self._pipeline.prepare(job.owner, job.round_id, rows, roster=await self._roster(), previous=previous)
         job.seen_through = prepared.conversation.last_id
         arrived: list[Mapping] = []
 
@@ -512,7 +522,7 @@ class Service:
             return Inbox(messages, hints, job.stopped)
 
         outcome = await self._pipeline.run(
-            prepared, rows, background=job.trigger == jobs.AUTO, progress=progress, inbox=inbox
+            prepared, rows, found=found, background=job.trigger == jobs.AUTO, progress=progress, inbox=inbox
         )
         return outcome, [*rows, *arrived]
 
@@ -605,7 +615,7 @@ class Service:
         if not any(not r["sender_is_admin"] for r in rows):
             ticket.handled_through_id = through
             return
-        previous = await self._store.last_briefing(ticket.owner, ticket.round_id)
+        previous = await self._store.last_briefing(ticket.owner, ticket.round_id, ticket.server_id)
         prepared = await self._pipeline.prepare(ticket.owner, ticket.round_id, rows, roster=roster, previous=previous)
         found = await self._pipeline.triage(prepared)
         if found.kind == URGENT:
@@ -616,22 +626,32 @@ class Service:
         job_id = await self._store.add_job(
             ticket.owner, ticket.round_id, ticket.server_id, jobs.AUTO, jobs.TRIAGED, detail=detail, kind=kind
         )
-        ticket.handled_through_id = through
-        ticket.failures, ticket.retry_at, ticket.detector_calls = 0, None, 0
         full = (
             mode == "all"
             or (mode in ("prepare", "urgent") and found.kind in COMPLAINTS)
             or (mode == "prepare" and (found.kind == BUG or found.kind in QUESTIONS))
         )
         if not full or found.kind in IDLE or found.answered:
+            ticket.handled_through_id = through
+            ticket.failures, ticket.retry_at, ticket.detector_calls = 0, None, 0
             await self._store.save_tickets([ticket])
+            return
+        if ticket.owner in self._jobs:
             return
         job = Job(job_id, ticket.owner, ticket.round_id, ticket.server_id, jobs.AUTO, self._now())
         self._jobs[ticket.owner] = job
         try:
             await self._state(job, jobs.GENERATING, kind=found.kind)
-            outcome = await self._pipeline.run(prepared, rows, found=found, background=True)
-            await self._brief(job, outcome=outcome)
+            outcome, rows = await self._run(job, rows, prepared=prepared, found=found)
+            await self._save(job, outcome, rows)
+        except AgentFailed:
+            if not job.stopped:
+                await self._state(job, jobs.FAILED, jobs.NO_MODEL)
+                raise
+            await self._state(job, jobs.FAILED, jobs.STOPPED)
+            ticket.handled_through_id = through
+            ticket.failures, ticket.retry_at, ticket.detector_calls = 0, None, 0
+            await self._store.save_tickets([ticket])
         except Exception:
             await self._state(job, jobs.FAILED, jobs.NO_MODEL)
             raise
@@ -640,7 +660,7 @@ class Service:
                 del self._jobs[ticket.owner]
 
     async def _detect(self, ticket: Ticket) -> None:
-        rows = await self._game.ahelp_messages(ticket.owner, ticket.round_id, since=ticket.opened_at)
+        rows = await self._game.ahelp_messages(ticket.owner, ticket.round_id, since=ticket.opened_at, server_id=ticket.server_id)
         rows = [r for r in rows if not r["sender_is_admin"]]
         if not rows:
             return

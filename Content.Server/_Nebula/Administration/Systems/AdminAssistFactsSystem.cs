@@ -150,8 +150,8 @@ public sealed partial class AdminAssistFactsSystem : EntitySystem
             if (mind.OwnedEntity is { } body && Exists(body))
             {
                 ssd = TryComp(body, out SSDIndicatorComponent? indicator) && indicator.IsSSD;
-                if (withBeacon && state != "ghost")
-                    beacon = FormattedMessage.RemoveMarkupOrThrow(_navMap.GetNearestBeaconString(body));
+                if (withBeacon && state != "ghost" && FormattedMessage.TryFromMarkup(_navMap.GetNearestBeaconString(body), out var nearest))
+                    beacon = nearest.ToString();
             }
         }
 

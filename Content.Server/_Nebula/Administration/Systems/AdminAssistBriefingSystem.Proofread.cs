@@ -28,9 +28,14 @@ public sealed partial class AdminAssistBriefingSystem
             || _admin.GetAdminData(session) is not { } data
             || !data.HasFlag(AdminFlags.Adminhelp)
             || string.IsNullOrWhiteSpace(msg.Text)
-            || msg.Text.Length > MaxProofreadLength
-            || !TakeClick(session))
+            || msg.Text.Length > MaxProofreadLength)
             return;
+
+        if (!TakeClick(session))
+        {
+            RaiseNetworkEvent(new AdminAssistProofreadResultEvent(msg.Channel, msg.Text, null, 0, 0, false, null), session);
+            return;
+        }
 
         var answer = await AskProofread(session.UserId.ToString(), Punctuate(msg.Text));
         if (answer?.Text is { } fixedText)

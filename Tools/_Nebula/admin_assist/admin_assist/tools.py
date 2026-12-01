@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import re
 import shutil
 import time
@@ -28,6 +29,8 @@ from .render import STATE_RU, load_prompt, safe
 from .roster import RosterPlayer, RoundState
 from .router import BUG, COMPLAINT, MECHANICS, REQUEST, ROUND_INFO, RULES, URGENT
 from .stems import stem, words
+
+log = logging.getLogger(__name__)
 
 PUBLIC, ROUND, STAFF = "public", "round", "staff"
 MAX_RESULT = 2000
@@ -236,7 +239,7 @@ class Toolbox:
     log_lines: dict[int, str] = field(default_factory=dict)
     seen_text: list[str] = field(default_factory=list)
     audit: list[dict[str, Any]] = field(default_factory=list)
-    _cache: dict[str, str] = field(default_factory=dict)
+    _cache: dict[str, tuple[str, bool]] = field(default_factory=dict)
     _filters: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     @property
@@ -265,7 +268,8 @@ class Toolbox:
         repeated = call.key in self._cache
         ok = True
         if repeated:
-            text = "(этот вызов уже был, результат тот же)\n" + self._cache[call.key]
+            text, ok = self._cache[call.key]
+            text = "(этот вызов уже был, результат тот же)\n" + text
         elif call.name not in allowed:
             ok, text = False, f"инструмент {call.name!r} недоступен для этого вида тикета"
         else:
@@ -282,11 +286,14 @@ class Toolbox:
                         text = self.recorded[call.key]
                     else:
                         text = await getattr(self, f"_{call.name}")(**call.args)
-                    self._cache[call.key] = text
+                    self._cache[call.key] = (text, True)
                     self.seen_text.append(text)
                 except ToolError as e:
                     ok, text = False, f"{e}. Повтор с теми же аргументами даст то же самое"
-                    self._cache[call.key] = text
+                    self._cache[call.key] = (text, False)
+                except (KidMeshError, TypeError, ValueError, AttributeError) as e:
+                    log.warning("tool %s failed on %r: %s", call.name, call.args, e)
+                    ok, text = False, "инструмент упал на этих аргументах, проверь их типы"
         self.audit.append(
             {"tool": call.name, "args": call.args, "ok": ok, "repeated": repeated, "size": len(text),
              "ms": round((time.monotonic() - started) * 1000), "result": text, "filter": self._filters.get(call.key)}
@@ -375,6 +382,8 @@ class Toolbox:
             last = int(to_line) or first + MAX_CODE_LINES - 1
         except ValueError:
             raise ToolError("номера строк должны быть числами") from None
+        if last < first:
+            raise ToolError("to_line меньше from_line")
         last = min(last, first + MAX_CODE_LINES - 1)
         lines = full.read_text(encoding="utf-8-sig", errors="replace").splitlines()[first - 1 : last]
         return cap([f"{path}:{n} {line.rstrip()}" for n, line in enumerate(lines, first)], 8000)

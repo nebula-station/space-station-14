@@ -85,7 +85,7 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
         Guid[] Participants,
         Dictionary<string, CitedLog> Citations);
 
-    private sealed record StepFilter(List<NetUserId> Players, DateTime? Since, DateTime? Until);
+    private sealed record StepFilter(List<NetUserId>? Players, DateTime? Since, DateTime? Until);
 
     private sealed record CitedLog(string Text, HashSet<int> LogIds, DateTime First, DateTime Last);
 
@@ -306,11 +306,15 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
 
     private static StepFilter? ReadFilter(FieldStep step)
     {
-        if (step.Link != "logs" || step.Players.Count == 0)
+        if (step.Link != "logs")
             return null;
 
+        var players = step.Players
+            .Where(p => Guid.TryParse(p, out _))
+            .Select(p => new NetUserId(Guid.Parse(p)))
+            .ToList();
         return new StepFilter(
-            step.Players.Where(p => Guid.TryParse(p, out _)).Select(p => new NetUserId(Guid.Parse(p))).ToList(),
+            players.Count > 0 ? players : null,
             step.Since?.UtcDateTime,
             step.Until?.UtcDateTime);
     }

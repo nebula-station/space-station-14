@@ -179,7 +179,7 @@ async def test_summary_is_stored_with_its_citations_and_the_ticket_state(admin_c
     assert row["participants"] == [owner, other]
     assert (row["owner_user_id"], row["logs_round_id"], row["window_to"], row["input_until"]) == (owner, ROUND, sec(5), sec(6))
     assert json.loads(row["fields"])["lines"] == [{"label": "Логи", "text": "petya ударил [L1]", "mark": "logs"}]
-    previous = await store.last_briefing(owner, ROUND)
+    previous = await store.last_briefing(owner, ROUND, None)
     assert (previous.summary_id, previous.through_message_id) == (summary_id, 4)
 
     (restored,) = await store.open_tickets(sec(-10))

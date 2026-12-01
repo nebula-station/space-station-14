@@ -24,7 +24,7 @@ public sealed partial class AdminAssistBriefingSystem
     private readonly Dictionary<NetUserId, AdminAssistFactsEvent> _facts = new();
     private readonly Dictionary<NetUserId, TimeSpan> _waiting = new();
     private readonly Dictionary<long, List<AdminAssistAskEvent>> _asks = new();
-    private readonly Queue<AdminAssistProposalEvent> _cards = new();
+    private readonly List<AdminAssistProposalEvent> _cards = new();
     private List<(string Title, string Text)> _quickReplies = new();
     private AdminAssistProposalCard? _card;
     private TimeSpan _cardUntil;
@@ -179,16 +179,27 @@ public sealed partial class AdminAssistBriefingSystem
     private void OnProposal(AdminAssistProposalEvent msg)
     {
         if (_cfg.GetCVar(NCCVars.AdminAssistProposalCards) == "cards")
-            _cards.Enqueue(msg);
+            _cards.Add(msg);
     }
 
     private void ShowCard(AdminAHelpUIHandler? helper)
     {
+        if (_cfg.GetCVar(NCCVars.AdminAssistProposalCards) != "cards")
+        {
+            _cards.Clear();
+            return;
+        }
+
         if (helper == null
             || _jobs.Values.Any(j => j.Job.Kind == "urgent" && AdminAssistJobLine.IsRunning(j.Job.State)))
             return;
 
-        var card = new AdminAssistProposalCard(_cards.Dequeue());
+        var index = _cards.FindIndex(c => c.Channel == _selected);
+        if (index < 0)
+            return;
+
+        var card = new AdminAssistProposalCard(_cards[index]);
+        _cards.RemoveAt(index);
         card.OnSave += (id, question, answer) => DecideCard(AdminAssistQueueAction.ProposalSave, id, question, answer);
         card.OnSkip += id => DecideCard(AdminAssistQueueAction.ProposalSkip, id, null, null);
         helper.EnsurePanel(card.Proposal.Channel).AdminAssistArea.AddChild(card);

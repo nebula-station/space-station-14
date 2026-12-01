@@ -288,9 +288,11 @@ def guide_cards(root: Path) -> list[Card]:
                 flush()
                 heading = f"{path.stem}: {line.lstrip('# ')}"
             elif line:
-                if len(chunk) + len(line) > MAX_CHUNK:
-                    flush()
-                chunk += line[:MAX_CHUNK] + "\n"
+                for at in range(0, len(line), MAX_CHUNK):
+                    piece = line[at : at + MAX_CHUNK]
+                    if len(chunk) + len(piece) > MAX_CHUNK:
+                        flush()
+                    chunk += piece + "\n"
         flush()
     return cards
 

@@ -210,15 +210,16 @@ class Store:
             job_id, summary_id, route, prompts, roster, audit,
         )  # fmt: skip
 
-    async def last_briefing(self, owner: UUID, round_id: int | None) -> PreviousBriefing | None:
+    async def last_briefing(self, owner: UUID, round_id: int | None, server_id: int | None) -> PreviousBriefing | None:
         row = await self._pool.fetchrow(
             """
             SELECT summary_id, through_message_id, text, fields FROM admin_assist.ahelp_summary
-            WHERE owner_user_id = $1 AND round_id IS NOT DISTINCT FROM $2
+            WHERE owner_user_id = $1 AND round_id IS NOT DISTINCT FROM $2 AND ($3::int IS NULL OR server_id = $3)
             ORDER BY summary_id DESC LIMIT 1
             """,
             owner,
             round_id,
+            server_id,
         )
         if row is None:
             return None
@@ -321,8 +322,8 @@ class Store:
             if row["report"]:
                 citations = await conn.fetchval(
                     "SELECT citations FROM admin_assist.ahelp_summary WHERE owner_user_id = $1 AND round_id IS NOT DISTINCT FROM $2"
-                    " ORDER BY summary_id DESC LIMIT 1",
-                    row["owner_user_id"], row["round_id"],
+                    " AND server_id IS NOT DISTINCT FROM $3 AND through_message_id <= $4 ORDER BY summary_id DESC LIMIT 1",
+                    row["owner_user_id"], row["round_id"], row["server_id"], row["last_message_id"],
                 )  # fmt: skip
                 logs = sorted({n for ids in (citations or {}).values() for n in ids})
                 await conn.execute(

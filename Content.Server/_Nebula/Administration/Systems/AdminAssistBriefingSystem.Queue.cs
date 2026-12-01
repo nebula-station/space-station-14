@@ -30,6 +30,7 @@ public sealed partial class AdminAssistBriefingSystem
             || _admin.GetAdminData(session) is not { } data
             || !data.HasFlag(AdminFlags.Adminhelp)
             || !_latest.TryGetValue(msg.Channel, out var summaryId)
+            || msg.Take && _closed.ContainsKey(msg.Channel)
             || !TakeClick(session))
             return;
 

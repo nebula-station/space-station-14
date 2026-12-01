@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import json
 import time
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -12,7 +13,7 @@ from .evalset import EVAL_DIR, RULES_FILE, EvalCase, check, load_cases
 from .kidmesh import KidMesh, KidMeshError
 from .ledger import MemoryLedger
 from .branches import Task, answer, bug, complaint, idle, request
-from .render import PROMPT_VERSION
+from .render import COMPLAINT_VERSION, PROMPT_VERSION
 from .result import Briefing
 from .router import BUG, COMPLAINTS, IDLE, REQUEST, route
 
@@ -23,14 +24,16 @@ async def brief(llm: KidMesh, rules: str, case: EvalCase, max_tokens: int) -> Br
     found = await route(llm, case.context)
     task = Task(case.context, None, found, rules=rules)
     if found.kind in IDLE:
-        return idle(task)
-    if found.kind in COMPLAINTS:
-        return await complaint(llm, task, max_tokens=max_tokens)
-    if found.kind == REQUEST:
-        return await request(llm, task, max_tokens=max_tokens)
-    if found.kind == BUG:
-        return await bug(llm, task, [], max_tokens=max_tokens)
-    return await answer(llm, task, [], max_tokens=max_tokens)
+        briefing = idle(task)
+    elif found.kind in COMPLAINTS:
+        briefing = await complaint(llm, task, max_tokens=max_tokens)
+    elif found.kind == REQUEST:
+        briefing = await request(llm, task, max_tokens=max_tokens)
+    elif found.kind == BUG:
+        briefing = await bug(llm, task, [], max_tokens=max_tokens)
+    else:
+        briefing = await answer(llm, task, [], max_tokens=max_tokens)
+    return replace(briefing, cost_rub=briefing.cost_rub + found.cost_rub)
 
 
 async def run_case(llm: KidMesh, rules: str, case: EvalCase, max_tokens: int) -> dict:
@@ -99,7 +102,7 @@ async def main(argv: list[str] | None = None) -> int:
     out = RESULTS_DIR / f"{datetime.now(timezone.utc):%Y%m%d-%H%M%S}.json"
     out.write_text(
         json.dumps(
-            {"rules": args.rules.name, "prompt_version": PROMPT_VERSION, "models": {t: m.id for t, m in config.models.items()}, "passed": passed,
+            {"rules": args.rules.name, "prompt_version": PROMPT_VERSION, "complaint_version": COMPLAINT_VERSION, "models": {t: m.id for t, m in config.models.items()}, "passed": passed,
              "total": len(results), "spend_rub": spend, "results": results},
             ensure_ascii=False,
             indent=2,

@@ -273,8 +273,12 @@ def parse_request(raw: dict, task: Task, cards: dict[str, Card]) -> tuple[Briefi
         kind = text_of(raw["action"].get("kind")).lower()
         if kind in ACTIONS:
             names = {p.username.lower(): p.username for p in task.ctx.participants}
-            player = names.get(text_of(raw["action"].get("player")).lower()) or (task.author.username if task.author else "")
-            action = {"kind": kind, "player": player}
+            named = text_of(raw["action"].get("player")).lower()
+            player = names.get(named) if named else (task.author.username if task.author else "")
+            if player is None:
+                problems.append(f"действие для игрока не из тикета: {named[:40]}")
+            else:
+                action = {"kind": kind, "player": player}
     briefing = Briefing(
         kind=REQUEST,
         gist=_field(raw, "gist") or task.route.open_item,
@@ -315,11 +319,11 @@ def parse_complaint(
     if malformed := malformed_citations(everything):
         problems.append("ссылки на логи, которые не удалось прочитать: " + ", ".join(malformed))
     priority = text_of(raw.get("priority")).upper()
-    if priority not in PRIORITIES:
+    if task.route.kind == URGENT:
+        priority = "ВЫСОКИЙ"
+    elif priority not in PRIORITIES:
         problems.append("нет приоритета")
         priority = None
-    if task.route.kind == URGENT and priority is not None:
-        priority = "ВЫСОКИЙ"
     problems += unsupported_kills([values["gist"], values["logs"]], book)
     kind = text_of(raw.get("type")).lower()
     confidence = _confidence(raw)
@@ -463,8 +467,11 @@ async def claim_check(llm: Chat, briefing: Briefing, book: LogBook) -> list[str]
     except (KidMeshError, BadJson) as e:
         log.warning("claim check unavailable: %s", e)
         return None
+    if not isinstance(items, list):
+        log.warning("claim check returned no unsupported list")
+        return None
     found = []
-    for item in items if isinstance(items, list) else ():
+    for item in items:
         if isinstance(item, dict) and text_of(item.get("text")) and text_of(item.get("why")):
             found.append(policy.plain(f'"{text_of(item["text"])[:100]}": {text_of(item["why"])[:140]}'))
     return found[:3]

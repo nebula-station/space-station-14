@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
@@ -388,6 +389,22 @@ async def test_a_named_player_is_pulled_in_even_without_contact(game, config, ad
     ctx = await build_context(game, config, owner=A, round_id=7, messages=await ticket(game), roster=LIVE)
     assert [p.username for p in ctx.participants] == ["pelmen_enjoyer", "prohozhiy", "Morozko"]
     assert any("я просто мимо шёл" in log.text for log in ctx.logs)
+
+
+@pytest.mark.db
+async def test_only_admins_on_duty_now_are_staff(game, config, admin_conn):
+    await admin_conn.execute(
+        "INSERT INTO ahelp_message (round_id, server_id, ticket_owner_user_id, sender_user_id, sender_name,"
+        " sender_is_admin, admin_only, from_discord, text, sent_at) VALUES (7, 1, $1, $2, 'Morozko', true, false, false, 'старый ответ', $3)",
+        BY, M, at("00:10:00"),
+    )
+    ctx = await build_context(game, config, owner=A, round_id=7, messages=await ticket(game), roster=LIVE)
+    assert [p.staff for p in ctx.participants] == [False, False]
+    readmin = roster(*(replace(p, is_admin=True) if p.user_id == M else p for p in LIVE.players))
+    ctx = await build_context(game, config, owner=A, round_id=7, messages=await ticket(game), roster=readmin)
+    assert [p.staff for p in ctx.participants] == [False, True]
+    ctx = await build_context(game, config, owner=A, round_id=7, messages=await ticket(game), roster=None)
+    assert not any(p.staff for p in ctx.participants)
 
 
 @pytest.mark.db

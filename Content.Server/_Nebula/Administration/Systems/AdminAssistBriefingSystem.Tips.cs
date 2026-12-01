@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Content.Shared._Nebula.Administration;
@@ -20,10 +21,12 @@ public sealed partial class AdminAssistBriefingSystem
 {
     private const int TipMessages = 3;
     private const int TipCallsPerHour = 30;
+    private const int TipChars = 600;
 
     private static readonly TimeSpan TipCooldown = TimeSpan.FromMinutes(2);
     private static readonly HttpClient TipHttp = new() { Timeout = TimeSpan.FromSeconds(10) };
     private static readonly HashSet<string> Tips = new() { "mechanics", "complaint", "whoami", "bug" };
+    private static readonly JsonSerializerOptions TipJson = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private readonly Dictionary<NetUserId, List<string>> _tipTexts = new();
     private readonly Dictionary<NetUserId, TimeSpan> _nextTip = new();
@@ -52,7 +55,7 @@ public sealed partial class AdminAssistBriefingSystem
 
         if (!_tipTexts.TryGetValue(channel, out var texts))
             _tipTexts[channel] = texts = new List<string>();
-        texts.Add(text);
+        texts.Add(text.Length > TipChars ? text[..TipChars] : text);
         if (texts.Count > TipMessages)
             texts.RemoveAt(0);
 
@@ -77,7 +80,7 @@ public sealed partial class AdminAssistBriefingSystem
         {
             using var request = new HttpRequestMessage(HttpMethod.Post, $"http://127.0.0.1:{port}/tip");
             request.Headers.Authorization = new AuthenticationHeaderValue("SS14Token", token);
-            request.Content = new StringContent(JsonSerializer.Serialize(new { texts = texts.ToList() }), System.Text.Encoding.UTF8, "application/json");
+            request.Content = new StringContent(JsonSerializer.Serialize(new { texts = texts.ToList() }, TipJson), System.Text.Encoding.UTF8, "application/json");
             using var response = await TipHttp.SendAsync(request);
             tip = response.IsSuccessStatusCode ? (await response.Content.ReadFromJsonAsync<TipAnswer>())?.Tip : null;
         }

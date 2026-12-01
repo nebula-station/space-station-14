@@ -211,10 +211,14 @@ class Knowledge:
         total = sum(weight.values()) or 1.0
         match = " OR ".join(f'"{t}"' for t in terms)
         numbers = {n for q in queries for n in re.findall(r"\d+(?:\.\d+)+", q)}
+        where, args = "card_fts MATCH ?", [match]
+        if kinds is not None:
+            where += f" AND c.source IN ({','.join('?' * len(kinds))})"
+            args += list(kinds)
         rows = self._db.execute(
             "SELECT c.*, bm25(card_fts, 4.0, 1.0) AS rank FROM card_fts JOIN card c ON c.id = card_fts.rowid"
-            " WHERE card_fts MATCH ? ORDER BY rank LIMIT ?",
-            (match, CANDIDATES),
+            f" WHERE {where} ORDER BY rank LIMIT ?",
+            (*args, CANDIDATES),
         ).fetchall()
         cards = [
             Card(r["source"], r["key"], r["title"], r["text"], r["path"], bool(r["fork"]), bool(r["checked"]),

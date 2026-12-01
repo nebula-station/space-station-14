@@ -45,7 +45,8 @@ def clock(at):
 
 def test_acknowledgements():
     assert all(is_ack(t) for t in ("Спасибо, понял", "окей.", "благодарю", "понял", "Найш"))
-    assert not any(is_ack(t) for t in ("понял, а где взять?", "ок но у меня теперь нет руки и я не знаю что делать", "админ"))
+    assert not any(is_ack(t) for t in ("понял, а где взять?", "ок но у меня теперь нет руки и я не знаю что делать", "админ", "Ок, верните мои вещи"))
+    assert all(is_ack(t) for t in ("ну ок", "ок, понял", "ладно, всё ясно"))
 
 
 def test_an_answered_topic_minutes_ago_is_not_linked():

@@ -91,7 +91,7 @@ def parse(text: str, known: Sequence[Card], episode: Episode) -> Proposal:
         answer=answer,
         tags=tuple(plain(t)[:40] for t in list_of(raw.get("tags"), MAX_TAGS)),
         unsure=raw.get("unsure") is True or bool(_HEDGE.search(said)),
-        updates=int(entry.group(1)) if entry and update in {c.key for c in known} else None,
+        updates=int(entry.group(1)) if entry and update in {c.key for c in known if c.source == kind} else None,
         report=report,
     )
 

@@ -20,7 +20,7 @@ import asyncpg
 import httpx
 
 from .__main__ import open_knowledge, read_rules, source_dir
-from .config import Config, load_config, read_cvars
+from .config import Config, ConfigError, load_config, read_cvars
 from .conversation import Conversation
 from .context import record_scope
 from .db import GameDb, own_pool
@@ -392,6 +392,8 @@ def build_app(desk: Desk):
 
 
 async def serve(desk: Desk, port: int) -> None:
+    if desk.server_id is None:
+        raise ConfigError("mcp needs adminlogs.server_name set to a server that is in the database, otherwise it reads every server")
     import uvicorn
 
     class Embedded(uvicorn.Server):
@@ -422,6 +424,8 @@ async def run_beside(desk: Desk, port: int) -> None:
         await serve(desk, port)
     except ImportError as e:
         log.warning("mcp: not available in this build: %s", e)
+    except ConfigError as e:
+        log.warning("mcp: not started: %s", e)
     except OSError as e:
         log.warning("mcp: cannot listen on port %s: %s", port, e)
     except (Exception, SystemExit):
@@ -468,11 +472,11 @@ async def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="admin_assist.mcp", description="Read-only MCP server over the Admin Assist tools.")
     parser.add_argument("--config", required=True, help="the game server's TOML config with the admin_assist.* cvars")
     commands = parser.add_subparsers(dest="command", required=True)
-    serve = commands.add_parser("serve")
-    serve.add_argument("--port", type=int, default=PORT)
-    token = commands.add_parser("token")
-    token.add_argument("action", choices=("add", "revoke", "list"))
-    token.add_argument("name", nargs="?", default="", help="username for add, token id for revoke")
+    serve_cmd = commands.add_parser("serve")
+    serve_cmd.add_argument("--port", type=int, default=PORT)
+    token_cmd = commands.add_parser("token")
+    token_cmd.add_argument("action", choices=("add", "revoke", "list"))
+    token_cmd.add_argument("name", nargs="?", default="", help="username for add, token id for revoke")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)

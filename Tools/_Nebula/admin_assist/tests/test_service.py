@@ -349,3 +349,14 @@ def test_shown_steps_keep_the_newest_within_the_server_limit():
     assert len(text) <= STEPS_CHARS and text.endswith(steps[-1]) and "шаг 7" in text and "шаг 0" not in text
     assert text.startswith("… ранее шагов: ")
     assert shown_steps(["коротко", "ещё"]) == "коротко\nещё"
+
+
+async def test_an_auto_briefing_that_failed_is_retried(make, world):
+    h = await make("all", done_typing="DONE", ahelp_router=routed("rules"), ahelp_answer=[DOWN, answered()])
+    await say(world, P, "как менять руки", 0)
+    await h.tick(10)
+    await h.tick(11)
+    assert await h.summaries() == []
+    for at in (200, 201, 400, 401):
+        await h.tick(at)
+    assert len(await h.summaries()) == 1

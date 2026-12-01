@@ -123,6 +123,7 @@ class GameDb:
         since: datetime | None = None,
         until: datetime | None = None,
         limit: int = 200,
+        server_id: int | None = None,
     ) -> list[asyncpg.Record]:
         rows = await self.pool.fetch(
             """
@@ -133,6 +134,7 @@ class GameDb:
               AND round_id IS NOT DISTINCT FROM $2
               AND ($3::timestamptz IS NULL OR sent_at >= $3)
               AND ($4::timestamptz IS NULL OR sent_at <= $4)
+              AND ($6::int IS NULL OR server_id = $6)
             ORDER BY ahelp_message_id DESC
             LIMIT $5
             """,
@@ -141,6 +143,7 @@ class GameDb:
             since,
             until,
             limit,
+            server_id,
         )
         return sorted(rows, key=lambda r: (r["sent_at"], r["ahelp_message_id"]))
 
@@ -161,7 +164,7 @@ class GameDb:
     async def conversation(
         self, owner: UUID, round_id: int | None, *, server_id: int | None, tail_since: datetime
     ) -> list[asyncpg.Record]:
-        rows = await self.ahelp_messages(owner, round_id)
+        rows = await self.ahelp_messages(owner, round_id, server_id=server_id)
         previous = await self.previous_round(round_id, server_id)
         if previous is not None and previous != round_id:
             tail = await self.ahelp_messages(owner, previous)
@@ -222,6 +225,7 @@ class GameDb:
             JOIN LATERAL (
                 SELECT text FROM ahelp_message r
                 WHERE r.ticket_owner_user_id = a.ticket_owner_user_id AND r.round_id IS NOT DISTINCT FROM a.round_id
+                  AND r.server_id IS NOT DISTINCT FROM a.server_id
                   AND r.sender_is_admin AND NOT r.admin_only
                   AND r.sent_at > a.sent_at AND r.sent_at < a.sent_at + interval '10 minutes'
                 ORDER BY r.ahelp_message_id LIMIT 1

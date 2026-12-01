@@ -24,6 +24,7 @@ public sealed partial class BwoinkPanel
     private string? _adminAssistDraft;
     private string? _proofreadOriginal;
     private string? _proofreadReplacement;
+    private string? _proofreadRequested;
 
     public void InitAdminAssist(AdminAssistBriefingSystem system, NetUserId channel)
     {
@@ -73,12 +74,17 @@ public sealed partial class BwoinkPanel
         if (string.IsNullOrWhiteSpace(text) || text.Length > MaxProofreadLength)
             return;
 
+        _proofreadRequested = text;
         ShowProofreadNote(Loc.GetString("admin-assist-proofread-running"), undo: false);
         _adminAssist?.Proofread(_adminAssistChannel, text);
     }
 
     public void ShowProofread(AdminAssistProofreadResultEvent result, bool send)
     {
+        if (result.Original != _proofreadRequested)
+            return;
+
+        _proofreadRequested = null;
         if (SenderLineEdit.Text != result.Original)
         {
             HideProofread();

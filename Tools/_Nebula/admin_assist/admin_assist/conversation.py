@@ -25,6 +25,7 @@ MIN_TERM = 5
 
 _THANKS = frozenset("спасибо спс спасиб пасиб пасиба пасибо благодарю благодарствую thanks thx".split())
 _WEAK_ACK = frozenset("понял поняла понятно пон ок окей окай ладно хорошо ясно найш угу ага принял принято круто".split())
+_ACK_FILLER = frozenset("ну да всё все тогда так".split())
 _ADDS = frozenset("ещё еще тоже опять снова".split())
 _OPENERS = frozenset("а и кстати".split())
 _PRONOUNS = frozenset("это этот эта эти этого этому этим он она оно они его её ее их ему ей им там туда оттуда тот та те".split())
@@ -156,7 +157,7 @@ def is_ack(text: str) -> bool:
         return False
     if any(w in _THANKS for w in said):
         return len(said) <= 12
-    return len(said) <= 4 and any(w in _WEAK_ACK for w in said)
+    return len(said) <= 4 and any(w in _WEAK_ACK for w in said) and all(w in _WEAK_ACK or w in _ACK_FILLER for w in said)
 
 
 def _answered(messages: Sequence[Message]) -> bool:
@@ -262,7 +263,8 @@ def _cut(text: str, limit: int) -> str:
 def episode_line(episode: Episode, clock) -> str:
     asked = next((m for m in episode.messages if m.source == PLAYER), episode.messages[0])
     reply = next((m for m in reversed(episode.messages) if m.source == STAFF), None)
-    line = f'{clock(episode.messages[0].at)} игрок: "{_cut(asked.text, LINE_CHARS)}"'
+    who = "игрок" if asked.source == PLAYER else "заметка админа" if asked.source == STAFF_INTERNAL else "админ"
+    line = f'{clock(episode.messages[0].at)} {who}: "{_cut(asked.text, LINE_CHARS)}"'
     if reply is not None:
         line += f' / ответ: "{_cut(reply.text, LINE_CHARS)}"'
     return line

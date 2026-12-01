@@ -8,11 +8,15 @@ public static class AdminAssistAck
 {
     private const int MaxWords = 5;
 
-    private static readonly HashSet<string> Words = new()
+    private static readonly HashSet<string> Acks = new()
     {
         "спасибо", "спс", "спасиб", "пасиб", "пасиба", "пасибо", "благодарю", "благодарствую", "thanks", "thx", "ty",
         "понял", "поняла", "понятно", "пон", "ок", "окей", "окай", "ладно", "хорошо", "ясно", "угу", "ага", "принял",
         "принято", "круто", "отлично", "супер", "ясненько",
+    };
+
+    private static readonly HashSet<string> Fillers = new()
+    {
         "большое", "вам", "тебе", "вас", "за", "помощь", "ответ", "и", "все", "всё", "тогда", "теперь",
     };
 
@@ -24,10 +28,12 @@ public static class AdminAssistAck
                      new[] { ' ', '\t', '\n', '.', ',', '!', '?', ')', '(', ':', ';', '-', '"', '~' },
                      StringSplitOptions.RemoveEmptyEntries))
         {
-            if (++count > MaxWords || !Words.Contains(word.ToLowerInvariant()))
+            var lower = word.ToLowerInvariant();
+            var ack = Acks.Contains(lower);
+            if (++count > MaxWords || !ack && !Fillers.Contains(lower))
                 return false;
 
-            anyAck |= word.Length > 2 || word.Equals("ок", StringComparison.OrdinalIgnoreCase);
+            anyAck |= ack;
         }
 
         return anyAck;

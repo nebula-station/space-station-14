@@ -208,7 +208,7 @@ public sealed partial class ServerApi
                     .Select(a => new RoundStateResponse.Role { Id = a.Id, Name = a.Name })
                     .ToList(),
                 State = player.State,
-                IsAdmin = _adminManager.GetAdminData(session)?.HasFlag(AdminFlags.Adminhelp) ?? false,
+                IsAdmin = _adminManager.GetAdminData(session) is { Stealth: false } admin && admin.HasFlag(AdminFlags.Adminhelp),
                 Objectives = player.Objectives,
                 Briefing = player.Briefing,
             });

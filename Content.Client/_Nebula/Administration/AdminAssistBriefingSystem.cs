@@ -39,6 +39,7 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
     private readonly Dictionary<NetUserId, AdminAssistBriefingEvent> _briefings = new();
     private readonly HashSet<long> _voted = new();
     private Dictionary<NetUserId, AdminAssistClaim> _claims = new();
+    private readonly HashSet<long> _closed = new();
     private readonly Dictionary<NetUserId, (AdminAssistJobEvent Job, TimeSpan At)> _jobs = new();
     private readonly HashSet<NetUserId> _lost = new();
     private readonly List<AdminAssistJobLine> _lines = new();
@@ -239,12 +240,17 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
             bwoink.ChannelSelector.PopulateList();
     }
 
-    private AdminAssistBriefingEvent? OpenTicket(NetUserId channel)
+    private AdminAssistBriefingEvent? CurrentBriefing(NetUserId channel)
     {
         if (!_briefings.TryGetValue(channel, out var briefing))
             return null;
 
         return briefing.RoundNumber == _briefings.Values.Max(b => b.RoundNumber) ? briefing : null;
+    }
+
+    private AdminAssistBriefingEvent? OpenTicket(NetUserId channel)
+    {
+        return CurrentBriefing(channel) is { } briefing && !_closed.Contains(briefing.SummaryId) ? briefing : null;
     }
 
     private int ListRank(NetUserId channel)
@@ -273,6 +279,7 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
             return;
 
         _claims.Remove(msg.Channel);
+        _closed.Add(briefing.SummaryId);
         FindControl(msg.Channel)?.SetExpanded(false);
         if (_ui.GetUIController<AHelpUIController>().UIHelper is AdminAHelpUIHandler helper)
             helper.EnsurePanel(msg.Channel).AddAdminAssistNote(Loc.GetString("admin-assist-ticket-closed", ("admin", msg.AdminName)));
@@ -319,7 +326,7 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
     private void UpdateJobLine(AdminAssistJobLine line)
     {
         var job = _jobs.TryGetValue(line.Channel, out var entry) ? entry.Job : null;
-        line.SetHasBriefing(OpenTicket(line.Channel) != null);
+        line.SetHasBriefing(CurrentBriefing(line.Channel) != null);
         line.SetNewer(_newer.GetValueOrDefault(line.Channel));
         line.SetJob(job, _lost.Contains(line.Channel));
     }

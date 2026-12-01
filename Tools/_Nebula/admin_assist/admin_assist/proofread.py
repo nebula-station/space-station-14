@@ -19,6 +19,7 @@ _DASHES = re.compile(r"[-—–―−‒]")
 _SMILE = re.compile(r"[()]")
 _ENDS = re.compile(r"[.!?…]")
 _LATIN = re.compile(r"[A-Za-z]")
+_PROTECTED = re.compile(r"https?://\S+|(?<!\S)/\S+")
 
 
 @dataclass(frozen=True)
@@ -31,7 +32,11 @@ class Proofread:
 
 
 def cleanup(text: str) -> str:
-    return strip_dashes(fix_quotes(text))
+    out, at = [], 0
+    for match in _PROTECTED.finditer(text):
+        out += [strip_dashes(fix_quotes(text[at : match.start()])), match.group(0)]
+        at = match.end()
+    return "".join([*out, strip_dashes(fix_quotes(text[at:]))])
 
 
 def _split(text: str) -> tuple[list[str], list[str]]:

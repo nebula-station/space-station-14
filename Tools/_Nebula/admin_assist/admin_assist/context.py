@@ -189,7 +189,7 @@ def select_logs(
 
 
 def _clock(at: datetime, zero: datetime | None, *, seconds: bool = True) -> str:
-    if zero is None:
+    if zero is None or at < zero:
         return at.strftime("%H:%M:%S" if seconds else "%H:%M")
     total = max(0, int((at - zero).total_seconds()))
     h, rest = divmod(total, 3600)
@@ -230,7 +230,8 @@ async def build_context(
         raise ValueError("a ticket needs at least one message")
     if roster is not None and roster.round_id != (round_id if live_round_id is None else live_round_id):
         roster = None
-    on_server = roster.by_user() if roster else {}
+    same_round = roster if roster is not None and roster.round_id == round_id else None
+    on_server = same_round.by_user() if same_round else {}
 
     round_row = await game.round(round_id) if round_id is not None else None
     zero = await game.round_started_at(round_id) if round_row else None
@@ -266,7 +267,6 @@ async def build_context(
     missing = [u for u in involved if u not in on_server]
     joined = await _joined_as(game, round_id, missing) if round_row else {}
     ticket_names = {m["sender_user_id"]: m["sender_name"] for m in messages}
-    staff = await game.staff_among(involved)
     hours = await game.playtime_hours(involved)
     participants = []
     for user in involved:
@@ -275,13 +275,13 @@ async def build_context(
             participants.append(
                 Participant(
                     live.username, user == owner, live.character, live.job, live.antag, live.state, user,
-                    live.is_admin or user in staff, hours.get(user), live.objectives, live.briefing,
+                    live.is_admin, hours.get(user), live.objectives, live.briefing,
                 )
             )  # fmt: skip
             continue
         name = known[user]["last_seen_user_name"] if user in known else ticket_names.get(user, str(user))
         character, job = joined.get(user, (None, None))
-        participants.append(Participant(name, user == owner, character, job, None, None, user, user in staff, hours.get(user)))
+        participants.append(Participant(name, user == owner, character, job, None, None, user, False, hours.get(user)))
 
     history = await build_history(
         game,
@@ -293,11 +293,11 @@ async def build_context(
     info = RoundInfo(
         number=round_row["number"] if round_row else None,
         time=_clock(last, zero, seconds=False) if zero else None,
-        gamemode=roster.gamemode if roster else None,
-        player_count=roster.player_count if roster else None,
-        run_level=roster.run_level if roster else None,
-        map_name=roster.map_name if roster else None,
-        motd=roster.motd if roster else None,
+        gamemode=same_round.gamemode if same_round else None,
+        player_count=same_round.player_count if same_round else None,
+        run_level=same_round.run_level if same_round else None,
+        map_name=same_round.map_name if same_round else None,
+        motd=same_round.motd if same_round else None,
     )
     return TicketContext(
         round=info,

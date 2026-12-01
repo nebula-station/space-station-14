@@ -120,10 +120,22 @@ class Config:
     catalog_poll_s: float
 
 
-def _bool(value: Any) -> bool:
+def _bool(name: str, value: Any) -> bool:
     if isinstance(value, bool):
         return value
-    return str(value).strip().lower() in ("1", "true", "yes", "on")
+    text = str(value).strip().lower()
+    if text in ("1", "true", "yes", "on"):
+        return True
+    if text in ("", "0", "false", "no", "off"):
+        return False
+    raise ConfigError(f"{name}={value!r}: expected true|false")
+
+
+def _count(name: str, value: Any) -> int:
+    count = int(value)
+    if count < 0:
+        raise ConfigError(f"admin_assist.{name}={count}: must be 0 or more")
+    return count
 
 
 def _feature(name: str, raw: str) -> FeatureConfig:
@@ -212,7 +224,7 @@ def load_config(cvars: Mapping[str, Any]) -> Config:
         kidmesh_timeout_s=float(get("kidmesh_timeout_s", 60)),
         kidmesh_max_retries=int(get("kidmesh_max_retries", 2)),
         kidmesh_pause_s=float(get("kidmesh_pause_s", 600)),
-        kidmesh_fold_system=_bool(get("kidmesh_fold_system", True)),
+        kidmesh_fold_system=_bool("admin_assist.kidmesh_fold_system", get("kidmesh_fold_system", True)),
         kidmesh_catalog_url=str(cvars.get("admin_assist.kidmesh_catalog_url", "https://kidmesh.best/api/models")),
         models=models,
         features=features,
@@ -221,11 +233,11 @@ def load_config(cvars: Mapping[str, Any]) -> Config:
         budget_rub=float(get("budget_rub", 750)),
         budget_alert_fraction=float(get("budget_alert_fraction", 0.8)),
         budget_exempt=BUDGET_EXEMPT,
-        erp_text_to_model=_bool(get("erp_text_to_model", False)),
+        erp_text_to_model=_bool("admin_assist.erp_text_to_model", get("erp_text_to_model", False)),
         round_state_url=str(get("round_state_url", "")),
         round_state_token=str(get("round_state_token", "")),
         round_state_timeout_s=float(get("round_state_timeout_s", 3)),
-        isolate_records=_bool(raw("nebula.isolate_records", False)),
+        isolate_records=_bool("nebula.isolate_records", raw("nebula.isolate_records", False)),
         server_name=str(raw("adminlogs.server_name", "")),
         context_before_s=int(get("context_before_s", 300)),
         context_after_s=int(get("context_after_s", 10)),
@@ -239,16 +251,16 @@ def load_config(cvars: Mapping[str, Any]) -> Config:
         ticket_stale_s=float(get("ticket_stale_s", 600)),
         ticket_max_summaries=int(get("ticket_max_summaries", 3)),
         auto_mode=_choice("auto_mode", str(get("auto_mode", "off")), AUTO_MODES),
-        agent=_bool(get("agent", True)),
-        agent_complaint=_bool(get("agent_complaint", True)),
-        proposals=_bool(get("proposals", True)),
+        agent=_bool("admin_assist.agent", get("agent", True)),
+        agent_complaint=_bool("admin_assist.agent_complaint", get("agent_complaint", True)),
+        proposals=_bool("admin_assist.proposals", get("proposals", True)),
         proposals_quiet_s=float(get("proposals_quiet_s", 120)),
         proposals_poll_s=float(get("proposals_poll_s", 15)),
         build=str(raw("build.version", "")),
         live_cache_s=float(get("live_cache_s", 60)),
         agent_protocol=_choice("agent_protocol", str(get("agent_protocol", "text")), AGENT_PROTOCOLS),
-        agent_calls_question=int(get("agent_calls_question", 8)),
-        agent_calls_complaint=int(get("agent_calls_complaint", 14)),
+        agent_calls_question=_count("agent_calls_question", get("agent_calls_question", 8)),
+        agent_calls_complaint=_count("agent_calls_complaint", get("agent_calls_complaint", 14)),
         agent_time_s=float(get("agent_time_s", 120)),
         agent_background_time_s=float(get("agent_background_time_s", 180)),
         agent_run_tokens=int(get("agent_run_tokens", 150_000)),
