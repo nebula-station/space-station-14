@@ -84,7 +84,7 @@ public sealed partial class AdminAssistBriefingSystem
             using var response = await TipHttp.SendAsync(request);
             tip = response.IsSuccessStatusCode ? (await response.Content.ReadFromJsonAsync<TipAnswer>())?.Tip : null;
         }
-        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException)
+        catch (Exception)
         {
             return;
         }

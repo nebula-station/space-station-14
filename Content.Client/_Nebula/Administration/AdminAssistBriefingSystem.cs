@@ -280,6 +280,7 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
 
         _claims.Remove(msg.Channel);
         _closed.Add(briefing.SummaryId);
+        _cards.RemoveAll(c => c.Channel == msg.Channel);
         FindControl(msg.Channel)?.SetExpanded(false);
         if (_ui.GetUIController<AHelpUIController>().UIHelper is AdminAHelpUIHandler helper)
             helper.EnsurePanel(msg.Channel).AddAdminAssistNote(Loc.GetString("admin-assist-ticket-closed", ("admin", msg.AdminName)));

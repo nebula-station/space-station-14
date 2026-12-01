@@ -114,6 +114,18 @@ async def test_new_messages_and_hints_arrive_between_turns(kb):
     assert "это после алтаря" in llm.calls[1][1] and "Подсказка админа: смотри алтари" in llm.calls[1][1]
 
 
+async def test_an_answer_written_after_the_players_correction_wins(kb):
+    mail = [Inbox(), Inbox((Message(2, T0, "player", P, "vasya", "не магия, а алтарь", 7),))]
+
+    async def inbox():
+        return mail.pop(0) if mail else Inbox()
+
+    first = submit(gist="до поправки", answer="Точно [K9].")
+    second = submit(gist="после поправки", answer="Точно [K9], алтарь.")
+    llm, _, b = await run(kb, first, second, inbox=inbox)
+    assert "не магия, а алтарь" in llm.calls[1][1] and b.gist == "после поправки"
+
+
 async def test_stop(kb):
     async def inbox():
         return Inbox(stopped=True)

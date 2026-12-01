@@ -239,9 +239,9 @@ async def build_context(
     until = messages[-1]["sent_at"] + timedelta(seconds=config.context_after_s)
 
     involved: list[UUID] = [owner]
-    if roster:
+    if same_round:
         player_texts = [m["text"] for m in messages if not m["sender_is_admin"]]
-        involved += mentioned_players(player_texts, roster, owner)
+        involved += mentioned_players(player_texts, same_round, owner)
     if round_row:
         own_rows = await game.round_logs(
             round_id, since=since, until=until, player_ids=[owner], limit=MAX_LOG_ROWS, newest=True

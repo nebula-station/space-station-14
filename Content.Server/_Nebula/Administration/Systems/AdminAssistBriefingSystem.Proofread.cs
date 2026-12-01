@@ -59,7 +59,17 @@ public sealed partial class AdminAssistBriefingSystem
         if (!text.Any(c => c is >= 'а' and <= 'я' or >= 'А' and <= 'Я' or 'ё' or 'Ё'))
             return text;
 
-        return _chatSystem.SanitizeMessagePeriod(_chatSystem.SanitizeMessageCapital(text));
+        var words = text.Split((char[]?) null, StringSplitOptions.RemoveEmptyEntries);
+        if (!IsLink(words[0]))
+            text = _chatSystem.SanitizeMessageCapital(text);
+        if (!IsLink(words[^1]))
+            text = _chatSystem.SanitizeMessagePeriod(text);
+        return text;
+    }
+
+    private static bool IsLink(string word)
+    {
+        return word.StartsWith('/') || word.Contains("://");
     }
 
     private async System.Threading.Tasks.Task<ProofreadAnswer?> AskProofread(string admin, string text)

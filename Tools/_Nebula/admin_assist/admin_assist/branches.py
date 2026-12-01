@@ -472,8 +472,10 @@ async def claim_check(llm: Chat, briefing: Briefing, book: LogBook) -> list[str]
         return None
     found = []
     for item in items:
-        if isinstance(item, dict) and text_of(item.get("text")) and text_of(item.get("why")):
-            found.append(policy.plain(f'"{text_of(item["text"])[:100]}": {text_of(item["why"])[:140]}'))
+        if not (isinstance(item, dict) and text_of(item.get("text")) and text_of(item.get("why"))):
+            log.warning("claim check returned a malformed item")
+            return None
+        found.append(policy.plain(f'"{text_of(item["text"])[:100]}": {text_of(item["why"])[:140]}'))
     return found[:3]
 
 

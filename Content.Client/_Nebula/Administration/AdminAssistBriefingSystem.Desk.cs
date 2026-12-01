@@ -20,6 +20,7 @@ public sealed partial class AdminAssistBriefingSystem
 
     private static readonly TimeSpan FactsEvery = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan CardShownFor = TimeSpan.FromMinutes(1);
+    private const int MaxCards = 20;
 
     private readonly Dictionary<NetUserId, AdminAssistFactsEvent> _facts = new();
     private readonly Dictionary<NetUserId, TimeSpan> _waiting = new();
@@ -178,8 +179,12 @@ public sealed partial class AdminAssistBriefingSystem
 
     private void OnProposal(AdminAssistProposalEvent msg)
     {
-        if (_cfg.GetCVar(NCCVars.AdminAssistProposalCards) == "cards")
-            _cards.Add(msg);
+        if (_cfg.GetCVar(NCCVars.AdminAssistProposalCards) != "cards")
+            return;
+
+        _cards.Add(msg);
+        if (_cards.Count > MaxCards)
+            _cards.RemoveAt(0);
     }
 
     private void ShowCard(AdminAHelpUIHandler? helper)

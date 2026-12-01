@@ -17,7 +17,7 @@ public static class AdminAssistAck
 
     private static readonly HashSet<string> Fillers = new()
     {
-        "большое", "вам", "тебе", "вас", "за", "помощь", "ответ", "и", "все", "всё", "тогда", "теперь",
+        "большое", "вам", "тебе", "вас", "за", "помощь", "ответ", "и", "все", "всё", "тогда", "теперь", "ну",
     };
 
     public static bool IsAck(string text)

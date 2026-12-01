@@ -208,13 +208,16 @@ async def loop(
     deadline = time.monotonic() + limits.time_s
     calls_left, spent, cost, asked_again, model = limits.calls, 0, 0.0, False, ""
     best: tuple[Any, list[str]] | None = None
+    best_at, heard_at = -1, -1
     last_text = ""
 
-    for _ in range(limits.calls + 3):
+    for turn in range(limits.calls + 3):
         news = await inbox()
         left = deadline - time.monotonic()
         if news.stopped:
             raise AgentFailed("остановлено админом")
+        if news.messages:
+            heard_at = turn
         if news.messages or news.hints:
             lines = [f"Новое сообщение игрока: {safe(m.text, MAX_MESSAGE_CHARS)}" for m in news.messages]
             lines += [f"Подсказка админа: {safe(h, 300)}" for h in news.hints]
@@ -259,8 +262,9 @@ async def loop(
                 messages.append({"role": "user", "content": f"{e}. Вызови инструмент или пришли результат. " + "; ".join(bad)})
                 continue
             value, problems = parse(raw)
-            if best is None or (len(policy.hard(problems)), len(problems)) < (len(policy.hard(best[1])), len(best[1])):
-                best = (value, problems)
+            stale = best_at < heard_at
+            if best is None or stale or (len(policy.hard(problems)), len(problems)) < (len(policy.hard(best[1])), len(best[1])):
+                best, best_at = (value, problems), turn
             if not problems or asked_again or left <= 8:
                 break
             asked_again = True

@@ -154,6 +154,12 @@ async def test_claim_check_that_did_not_run_is_shown_not_hidden():
     assert not b.unreliable and b.lines[-1].label == "Проверка" and "не выполнена" in b.lines[-1].text
 
 
+@pytest.mark.parametrize("check", ['{"unsupported": null}', '{"unsupported": [{"text": "довёл до крита"}]}'])
+async def test_claim_check_with_a_broken_answer_is_not_a_pass(check):
+    _, b = await complain({}, check=check)
+    assert b.lines[-1].label == "Проверка" and "не выполнена" in b.lines[-1].text
+
+
 async def test_urgent_is_always_high_priority():
     _, b = await complain({}, kind="urgent")
     assert b.priority == "ВЫСОКИЙ"
