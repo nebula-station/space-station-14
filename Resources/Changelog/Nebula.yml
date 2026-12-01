@@ -106,3 +106,12 @@ Entries:
   url: https://github.com/nebula-station/space-station-14/pull/118
   avatar_url: https://avatars.githubusercontent.com/u/302218122?v=4
   title: '[Add] Bodycam footage'
+- author: plasmagh0st
+  changes:
+    - type: Add
+      message: Невероятно крутое обновление админ панельки нейросетей
+  id: 12
+  time: '2026-12-01T16:43:31.0000000+00:00'
+  url: https://github.com/nebula-station/space-station-14/pull/122
+  avatar_url: https://avatars.githubusercontent.com/u/302218122?v=4
+  title: '[Add] Admin Assist v2'
