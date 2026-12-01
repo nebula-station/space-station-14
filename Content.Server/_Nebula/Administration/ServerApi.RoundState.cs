@@ -3,21 +3,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Diagnostics;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using Content.Server._Nebula.Administration.Systems;
 using Content.Server.GameTicking;
 using Content.Shared._Nebula.CCVar;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
-using Content.Shared.Ghost.Components;
-using Content.Shared.Mind;
-using Content.Shared.Mobs;
-using Content.Shared.Mobs.Components;
-using Content.Shared.Roles;
-using Content.Shared.Roles.Jobs;
 using Robust.Server.ServerStatus;
 
 namespace Content.Server.Administration;
@@ -48,45 +44,8 @@ public sealed partial class ServerApi
             if (context.RequestMethod != HttpMethod.Get || context.Url.AbsolutePath != RoundStatePath)
                 return false;
 
-            var token = _config.GetCVar(NCCVars.AdminAssistRoundStateToken);
-            if (token == string.Empty)
-                return false;
-
-            if (token == _token)
-            {
-                if (!_roundStateTokenReuseLogged)
-                {
-                    _roundStateTokenReuseLogged = true;
-                    _sawmill.Error(
-                        $"{NCCVars.AdminAssistRoundStateToken.Name} is the same as the admin API token, the round state API stays off until it is changed.");
-                }
-
-                return false;
-            }
-
-            context.ResponseHeaders["Cache-Control"] = "no-store";
-
-            var authorized = RoundStateTokenMatches(context, token);
-            if (!RoundStateTryCountRequest(authorized ? null : context.RemoteEndPoint.Address))
-            {
-                await RespondError(
-                    context,
-                    ErrorCode.BadRequest,
-                    HttpStatusCode.TooManyRequests,
-                    "Too many requests");
-                return true;
-            }
-
-            if (!authorized)
-            {
-                await RespondError(
-                    context,
-                    ErrorCode.AuthenticationInvalid,
-                    HttpStatusCode.Unauthorized,
-                    "Authorization is invalid");
-                _sawmill.Info($"Unauthorized access attempt to round state API from {context.RemoteEndPoint}");
-                return true;
-            }
+            if (!await CheckRoundStateAccess(context))
+                return RoundStateEnabled();
 
             RoundStateResponse state;
             try
@@ -106,6 +65,55 @@ public sealed partial class ServerApi
             await context.RespondJsonAsync(state);
             return true;
         });
+    }
+
+    private bool RoundStateEnabled()
+    {
+        var token = _config.GetCVar(NCCVars.AdminAssistRoundStateToken);
+        if (token == string.Empty)
+            return false;
+
+        if (token != _token)
+            return true;
+
+        if (!_roundStateTokenReuseLogged)
+        {
+            _roundStateTokenReuseLogged = true;
+            _sawmill.Error(
+                $"{NCCVars.AdminAssistRoundStateToken.Name} is the same as the admin API token, the round state API stays off until it is changed.");
+        }
+
+        return false;
+    }
+
+    private async Task<bool> CheckRoundStateAccess(IStatusHandlerContext context)
+    {
+        if (!RoundStateEnabled())
+            return false;
+
+        context.ResponseHeaders["Cache-Control"] = "no-store";
+
+        var authorized = RoundStateTokenMatches(context, _config.GetCVar(NCCVars.AdminAssistRoundStateToken));
+        if (!RoundStateTryCountRequest(authorized ? null : context.RemoteEndPoint.Address))
+        {
+            await RespondError(
+                context,
+                ErrorCode.BadRequest,
+                HttpStatusCode.TooManyRequests,
+                "Too many requests");
+            return false;
+        }
+
+        if (authorized)
+            return true;
+
+        await RespondError(
+            context,
+            ErrorCode.AuthenticationInvalid,
+            HttpStatusCode.Unauthorized,
+            "Authorization is invalid");
+        _sawmill.Info($"Unauthorized access attempt to round state API from {context.RemoteEndPoint}");
+        return false;
     }
 
     private bool RoundStateTryCountRequest(IPAddress? failedFrom)
@@ -183,53 +191,26 @@ public sealed partial class ServerApi
     private RoundStateResponse BuildRoundState()
     {
         var ticker = _entitySystemManager.GetEntitySystem<ServerGameTicker>();
-        var minds = _entitySystemManager.GetEntitySystem<SharedMindSystem>();
-        var roles = _entitySystemManager.GetEntitySystem<SharedRoleSystem>();
-        var jobs = _entitySystemManager.GetEntitySystem<SharedJobSystem>();
+        var facts = _entitySystemManager.GetEntitySystem<AdminAssistFactsSystem>();
 
         var players = new List<RoundStateResponse.Player>();
         foreach (var session in _playerManager.Sessions)
         {
-            string? characterName = null;
-            string? jobId = null;
-            string? jobName = null;
-            var antagRoles = new List<RoundStateResponse.Role>();
-            var state = "lobby";
-
-            if (minds.TryGetMind(session, out var mindId, out var mind))
-            {
-                characterName = mind.CharacterName;
-                state = GetRoundStateOfBody(mind.OwnedEntity);
-
-                if (jobs.MindTryGetJob(mindId, out var job))
-                {
-                    jobId = job.ID;
-                    jobName = job.LocalizedName;
-                }
-
-                foreach (var role in roles.MindGetAllRoleInfo((mindId, mind)))
-                {
-                    if (!role.Antagonist)
-                        continue;
-
-                    antagRoles.Add(new RoundStateResponse.Role
-                    {
-                        Id = role.Prototype,
-                        Name = _loc.GetString(role.Name),
-                    });
-                }
-            }
-
+            var player = facts.GetFacts(session, withBeacon: false);
             players.Add(new RoundStateResponse.Player
             {
                 UserId = session.UserId.UserId,
                 Username = session.Name,
-                CharacterName = characterName,
-                JobId = jobId,
-                JobName = jobName,
-                AntagRoles = antagRoles,
-                State = state,
+                CharacterName = player.Character,
+                JobId = player.JobId,
+                JobName = player.Job,
+                AntagRoles = player.Antags
+                    .Select(a => new RoundStateResponse.Role { Id = a.Id, Name = a.Name })
+                    .ToList(),
+                State = player.State,
                 IsAdmin = _adminManager.GetAdminData(session)?.HasFlag(AdminFlags.Adminhelp) ?? false,
+                Objectives = player.Objectives,
+                Briefing = player.Briefing,
             });
         }
 
@@ -246,22 +227,7 @@ public sealed partial class ServerApi
             MapName = map?.MapName,
             PlayerCount = players.Count,
             Players = players,
-        };
-    }
-
-    private string GetRoundStateOfBody(EntityUid? body)
-    {
-        if (body is not { } uid || !_entityManager.EntityExists(uid) || _entityManager.HasComponent<GhostComponent>(uid))
-            return "ghost";
-
-        if (!_entityManager.TryGetComponent(uid, out MobStateComponent? mobState))
-            return "alive";
-
-        return mobState.CurrentState switch
-        {
-            MobState.Dead => "dead",
-            MobState.Critical or MobState.SoftCrit => "crit",
-            _ => "alive",
+            Motd = _config.GetCVar(CCVars.MOTD),
         };
     }
 
@@ -280,6 +246,7 @@ public sealed partial class ServerApi
         public required string? MapName { get; init; }
         public required int PlayerCount { get; init; }
         public required List<Player> Players { get; init; }
+        public required string Motd { get; init; }
 
         public sealed class Player
         {
@@ -291,6 +258,8 @@ public sealed partial class ServerApi
             public required List<Role> AntagRoles { get; init; }
             public required string State { get; init; }
             public required bool IsAdmin { get; init; }
+            public required List<string> Objectives { get; init; }
+            public required string? Briefing { get; init; }
         }
 
         public sealed class Role

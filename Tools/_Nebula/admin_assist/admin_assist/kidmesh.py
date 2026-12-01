@@ -16,6 +16,8 @@ log = logging.getLogger(__name__)
 
 RETRY_STATUSES = frozenset({408, 409, 425, 429, 500, 502, 503, 504, 520, 522, 524, 529})
 MAX_RETRY_AFTER_S = 10.0
+TRANSPORT_RETRY_S = 2.0
+EXPLICIT_NONE = ("gpt-",)
 BLOCKED_STATUSES = {
     401: "ключ отклонён",
     402: "закончился баланс или лимит ключа",
@@ -53,6 +55,7 @@ class ChatResult:
     usage: Usage
     cost_rub: float
     fell_back: bool
+    tool_calls: tuple[dict, ...] = ()
 
 
 async def _log_alert(message: str) -> None:
@@ -112,6 +115,7 @@ class KidMesh:
         self._clock = clock
         self._paused_until: dict[str, float] = {}
         self._surcharge: dict[str, float] = {}
+        self._no_none: set[str] = set()
 
     def set_surcharge(self, model_id: str, factor: float) -> None:
         if factor > 1:
@@ -129,6 +133,11 @@ class KidMesh:
         *,
         max_tokens: int | None = None,
         temperature: float | None = None,
+        tools: list[dict] | None = None,
+        tier: str | None = None,
+        timeout: float | None = None,
+        attempts: int | None = None,
+        fallback: bool = True,
     ) -> ChatResult:
         cfg = self._config
         fc = cfg.features[feature]
@@ -136,7 +145,8 @@ class KidMesh:
         if cfg.kidmesh_fold_system:
             messages = fold_system(messages)
 
-        tiers = [fc.tier] + (["fallback"] if fc.tier != "fallback" else [])
+        first = tier or fc.tier
+        tiers = [first] + (["fallback"] if fallback and first != "fallback" else [])
         errors: list[str] = []
         for index, tier in enumerate(tiers):
             model = cfg.models[tier]
@@ -147,7 +157,9 @@ class KidMesh:
                 errors.append(f"{model.id}: paused after a rejected key or an empty balance")
                 continue
             try:
-                text, reasoning, usage = await self._call_tier(model, messages, fc.effort, max_tokens, temperature)
+                text, reasoning, usage, tool_calls = await self._call_tier(
+                    model, messages, fc.effort, max_tokens, temperature, tools=tools, timeout=timeout, attempts=attempts
+                )
             except _TierFailed as e:
                 errors.append(f"{model.id}: {e}")
                 if e.model_not_found:
@@ -167,10 +179,10 @@ class KidMesh:
             cost = estimate_cost_rub(usage, multiplier, cfg.price_rub_per_mtok, cfg.cached_input_factor)
             fell_back = index > 0
             await self._record(LedgerEntry(feature, model.id, usage, cost, fell_back))
-            if not text.strip():
+            if not text.strip() and not tool_calls:
                 errors.append(f"{model.id}: empty response")
                 continue
-            return ChatResult(text, reasoning, model.id, usage, cost, fell_back)
+            return ChatResult(text, reasoning, model.id, usage, cost, fell_back, tool_calls)
 
         raise KidMeshError(f"{feature}: all model tiers failed: " + "; ".join(errors))
 
@@ -181,27 +193,35 @@ class KidMesh:
         effort: str,
         max_tokens: int | None,
         temperature: float | None,
-    ) -> tuple[str, str | None, Usage]:
+        *,
+        tools: list[dict] | None = None,
+        timeout: float | None = None,
+        attempts: int | None = None,
+    ) -> tuple[str, str | None, Usage, tuple[dict, ...]]:
         payload: dict = {"model": model.id, "messages": messages}
-        if effort != "none":
+        if effort != "none" or (model.id.startswith(EXPLICIT_NONE) and model.id not in self._no_none):
             payload["reasoning_effort"] = effort
         if max_tokens is not None:
             payload["max_tokens"] = max_tokens
         if temperature is not None:
             payload["temperature"] = temperature
+        if tools:
+            payload["tools"] = tools
 
         url = f"{self._config.kidmesh_base_url}/chat/completions"
         headers = {"Authorization": f"Bearer {model.api_key}"}
-        attempts = self._config.kidmesh_max_retries + 1
+        attempts = attempts or self._config.kidmesh_max_retries + 1
+        limit = httpx.USE_CLIENT_DEFAULT if timeout is None else timeout
         last = "no attempt made"
         for attempt in range(attempts):
             if attempt:
                 await self._sleep(delay)
             delay = 0.5 * 3 ** attempt
             try:
-                response = await self._http.post(url, json=payload, headers=headers)
+                response = await self._http.post(url, json=payload, headers=headers, timeout=limit)
             except httpx.TransportError as e:
                 last = f"transport error: {type(e).__name__}"
+                delay = TRANSPORT_RETRY_S * (attempt + 1)
                 continue
 
             if response.status_code == 200:
@@ -211,7 +231,9 @@ class KidMesh:
                 except (ValueError, LookupError, TypeError):
                     last = "malformed 200 response"
                     continue
-                return message.get("content") or "", message.get("reasoning_content"), _parse_usage(body.get("usage"))
+                calls = tuple(c for c in message.get("tool_calls") or () if isinstance(c, dict))
+                content = message.get("content") or ""
+                return content, message.get("reasoning_content"), _parse_usage(body.get("usage")), calls
 
             try:
                 body = response.json()
@@ -223,6 +245,12 @@ class KidMesh:
             last = f"HTTP {response.status_code}: {text}"
             if response.status_code in BLOCKED_STATUSES:
                 raise _TierFailed(last, blocked=response.status_code)
+            if response.status_code in (400, 422) and payload.get("reasoning_effort") == "none" and "reasoning" in response.text.lower():
+                log.warning("KIDMesh %s rejects reasoning_effort=none, leaving it out from now on", model.id)
+                self._no_none.add(model.id)
+                return await self._call_tier(
+                    model, messages, effort, max_tokens, temperature, tools=tools, timeout=timeout, attempts=attempts
+                )
             if response.status_code not in RETRY_STATUSES:
                 raise _TierFailed(last)
             retry_after = response.headers.get("retry-after", "")
@@ -253,7 +281,7 @@ class KidMesh:
                 if await self._ledger.claim_alert(100):
                     await self._safe_alert(
                         f"KIDMesh: месячный бюджет исчерпан ({spent:.0f} из {cfg.budget_rub:.0f} ₽). "
-                        "Отключено всё, кроме сводок A-Help и проверки возраста."
+                        "Отключено всё, кроме разборов A-Help по кнопке."
                     )
             elif spent >= cfg.budget_rub * cfg.budget_alert_fraction:
                 if await self._ledger.claim_alert(round(cfg.budget_alert_fraction * 100)):

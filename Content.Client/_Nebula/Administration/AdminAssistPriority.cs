@@ -52,6 +52,25 @@ public static class AdminAssistPriority
         });
     }
 
+    public static string KindText(string? kind)
+    {
+        return kind is { Length: > 0 } && Loc.TryGetString($"admin-assist-kind-{kind.Replace('_', '-')}", out var text)
+            ? text
+            : string.Empty;
+    }
+
+    public static Control Chip(string text, string tooltip)
+    {
+        return new Label
+        {
+            Text = text,
+            ToolTip = tooltip,
+            StyleClasses = { "LabelSubText" },
+            Margin = new Thickness(4, 0),
+            MouseFilter = Control.MouseFilterMode.Pass,
+        };
+    }
+
     public static Control Stripe(string? priority, string? claimedBy)
     {
         var tooltip = Loc.GetString("admin-assist-priority-tooltip", ("priority", Text(priority)));

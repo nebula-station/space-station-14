@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from uuid import UUID
@@ -11,6 +11,7 @@ from .db import MAX_LOG_ROWS, GameDb
 from .history import build_history
 from .logtypes import LogImpact, LogType
 from .roster import RoundState
+from .slang import slang
 from .ticket import LogLine, Participant, RoundInfo, TicketContext, TicketMessage
 
 EXCLUDED_TYPES = frozenset(
@@ -39,24 +40,12 @@ _ENTITY = re.compile(r" \((\d+)/n\d+(?:, ([^,()]+))?(?:, ([^,()]+))?\)D?")
 _STATE_CHANGE = re.compile(r"(state (?:to change|changed) from \w+ to \w+) at .*$", re.S)
 _WORD = re.compile(r"[^\W\d_]{4,}")
 
+Clock = Callable[[datetime], str]
+
 _IMPACT_WEIGHT = {LogImpact.Low: 1, LogImpact.Medium: 2, LogImpact.High: 5, LogImpact.Extreme: 5}
 MAX_MENTIONED = 3
 MAX_SAME_JOB = 2
 GENERIC_JOB_WORDS = frozenset({"глава", "главный", "старший", "младший", "службы", "станции", "отдела", "помощник"})
-JOB_SLANG = {
-    "кэп": "капитан",
-    "кеп": "капитан",
-    "гсб": "глава службы безопасности",
-    "хос": "глава службы безопасности",
-    "гп": "глава персонала",
-    "хоп": "глава персонала",
-    "смо": "главный врач",
-    "главврач": "главный врач",
-    "нр": "научный руководитель",
-    "научрук": "научный руководитель",
-    "си": "старший инженер",
-    "км": "квартирмейстер",
-}
 
 
 def clean_log_message(message: str, json: Mapping | None, *, erp_text: bool = False) -> str:
@@ -136,7 +125,7 @@ def mentioned_players(texts: Sequence[str], roster: RoundState, author: UUID) ->
     short_words = set(re.findall(r"[^\W\d_]{2,}", joined))
     groups += [
         [p for p in roster.players if job_part in (p.job or "").lower()]
-        for alias, job_part in JOB_SLANG.items()
+        for alias, job_part in slang().items()
         if alias in short_words
     ]
     by_job = [p.user_id for holders in groups if len(holders) <= MAX_SAME_JOB for p in holders if p.user_id != author]
@@ -152,9 +141,17 @@ class _Group:
     tier: int
 
 
+_COMBAT = frozenset((
+    LogType.BulletHit, LogType.HitScanHit, LogType.MeleeHit, LogType.ThrowHit, LogType.DisarmedKnockdown,
+    LogType.AttackArmedClick, LogType.AttackArmedWide, LogType.AttackUnarmedClick, LogType.AttackUnarmedWide,
+))
+
+
 def _tier(row: Mapping, players: Sequence[UUID], participants: frozenset[UUID], author: UUID) -> int:
     involved = participants.intersection(players)
     if (author in involved and len(involved) >= 2) or _STATE_CHANGE.search(row["message"]):
+        return 0
+    if author in involved and row["type"] in _COMBAT:
         return 0
     if row["type"] in (LogType.Chat, LogType.Erp) or len(involved) >= 2:
         return 1
@@ -226,10 +223,12 @@ async def build_context(
     messages: Sequence[Mapping],
     roster: RoundState | None = None,
     scope_server_id: int | None = None,
+    live_round_id: int | None = None,
+    ticket: Callable[[Clock], str] | None = None,
 ) -> TicketContext:
     if not messages:
         raise ValueError("a ticket needs at least one message")
-    if roster is not None and roster.round_id != round_id:
+    if roster is not None and roster.round_id != (round_id if live_round_id is None else live_round_id):
         roster = None
     on_server = roster.by_user() if roster else {}
 
@@ -267,23 +266,27 @@ async def build_context(
     missing = [u for u in involved if u not in on_server]
     joined = await _joined_as(game, round_id, missing) if round_row else {}
     ticket_names = {m["sender_user_id"]: m["sender_name"] for m in messages}
+    staff = await game.staff_among(involved)
+    hours = await game.playtime_hours(involved)
     participants = []
     for user in involved:
         live = on_server.get(user)
         if live:
             participants.append(
-                Participant(live.username, user == owner, live.character, live.job, live.antag, live.state, user)
-            )
+                Participant(
+                    live.username, user == owner, live.character, live.job, live.antag, live.state, user,
+                    live.is_admin or user in staff, hours.get(user), live.objectives, live.briefing,
+                )
+            )  # fmt: skip
             continue
         name = known[user]["last_seen_user_name"] if user in known else ticket_names.get(user, str(user))
         character, job = joined.get(user, (None, None))
-        participants.append(Participant(name, user == owner, character, job, None, None, user))
+        participants.append(Participant(name, user == owner, character, job, None, None, user, user in staff, hours.get(user)))
 
     history = await build_history(
         game,
         [(p.user_id, p.username) for p in participants],
         scope_server_id=scope_server_id,
-        new_player_hours=config.new_player_hours,
     )
 
     last = messages[-1]["sent_at"]
@@ -292,6 +295,9 @@ async def build_context(
         time=_clock(last, zero, seconds=False) if zero else None,
         gamemode=roster.gamemode if roster else None,
         player_count=roster.player_count if roster else None,
+        run_level=roster.run_level if roster else None,
+        map_name=roster.map_name if roster else None,
+        motd=roster.motd if roster else None,
     )
     return TicketContext(
         round=info,
@@ -306,6 +312,7 @@ async def build_context(
         window=(_clock(since, zero), _clock(until, zero)) if round_row else None,
         history=tuple(history),
         round_id=round_id,
+        ticket=ticket(lambda at: _clock(at, zero)) if ticket else None,
     )
 
 

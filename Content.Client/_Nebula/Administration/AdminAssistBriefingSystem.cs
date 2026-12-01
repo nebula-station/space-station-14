@@ -34,12 +34,18 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
 
     private static readonly TimeSpan NoteDraftTimeout = TimeSpan.FromSeconds(15);
 
-    private static readonly TimeSpan RequestWait = TimeSpan.FromMinutes(2);
+    private static readonly TimeSpan JobLostAfter = TimeSpan.FromSeconds(90);
 
     private readonly Dictionary<NetUserId, AdminAssistBriefingEvent> _briefings = new();
     private readonly HashSet<long> _voted = new();
     private Dictionary<NetUserId, AdminAssistClaim> _claims = new();
-    private readonly Dictionary<NetUserId, TimeSpan> _requested = new();
+    private readonly Dictionary<NetUserId, (AdminAssistJobEvent Job, TimeSpan At)> _jobs = new();
+    private readonly HashSet<NetUserId> _lost = new();
+    private readonly List<AdminAssistJobLine> _lines = new();
+    private readonly Dictionary<NetUserId, int> _newer = new();
+    private readonly Dictionary<NetUserId, long> _dismissed = new();
+    private readonly Dictionary<NetUserId, long> _drafted = new();
+    private BwoinkSystem? _bwoink;
 
     private IAHelpUIHandler? _shownIn;
 
@@ -59,7 +65,13 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
         SubscribeNetworkEvent<AdminAssistClaimsEvent>(OnClaims);
         SubscribeNetworkEvent<AdminAssistTimelineEvent>(OnTimeline);
         SubscribeNetworkEvent<AdminAssistTicketClosedEvent>(OnTicketClosed);
-        SubscribeNetworkEvent<AdminAssistBriefingRequestedEvent>(OnBriefingRequested);
+        SubscribeNetworkEvent<AdminAssistJobEvent>(OnJob);
+        SubscribeNetworkEvent<AdminAssistProofreadResultEvent>(OnProofreadResult);
+        _bwoink = EntityManager.System<BwoinkSystem>();
+        _bwoink.OnBwoinkTextMessageRecieved += OnBwoink;
+        InitializeDesk();
+        InitializeTips();
+        Subs.CVar(_cfg, NCCVars.AdminAssistTicketsUi, _ => TicketsUiChanged());
         _adminSystem.PlayerListChanged += OnPlayerListChanged;
     }
 
@@ -68,6 +80,8 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
         base.Shutdown();
 
         _adminSystem.PlayerListChanged -= OnPlayerListChanged;
+        if (_bwoink != null)
+            _bwoink.OnBwoinkTextMessageRecieved -= OnBwoink;
         var list = _listShownIn?.ChannelSelector;
         UnhookChannelList();
         _shownIn = null;
@@ -108,13 +122,12 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
             UnhookChannelList();
         }
 
-        if (_requested.Count == 0)
-            return;
+        UpdateDesk(helper as AdminAHelpUIHandler);
 
-        foreach (var channel in _requested.Where(r => _timing.RealTime >= r.Value).Select(r => r.Key).ToList())
+        foreach (var (channel, (job, at)) in _jobs)
         {
-            _requested.Remove(channel);
-            ShowRequested(channel);
+            if (AdminAssistJobLine.IsRunning(job.State) && _timing.RealTime - at >= JobLostAfter && _lost.Add(channel))
+                ShowJob(channel);
         }
     }
 
@@ -150,6 +163,17 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
         if (a.IsPinned != b.IsPinned)
             return a.IsPinned ? -1 : 1;
 
+        var urgent = IsUrgent(b.SessionId).CompareTo(IsUrgent(a.SessionId));
+        if (urgent != 0)
+            return urgent;
+
+        var aWaits = _waiting.TryGetValue(a.SessionId, out var aSince);
+        var bWaits = _waiting.TryGetValue(b.SessionId, out var bSince);
+        if (aWaits != bWaits)
+            return aWaits ? -1 : 1;
+        if (aWaits && aSince != bSince)
+            return aSince.CompareTo(bSince);
+
         var rank = ListRank(a.SessionId).CompareTo(ListRank(b.SessionId));
         if (rank != 0)
             return rank;
@@ -159,22 +183,54 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
 
     private void AddStripe(ListData data, ListContainerButton button)
     {
-        if (data is PlayerListData { Info: var info }
-            && OpenTicket(info.SessionId) is { } briefing
-            && button.ChildCount > 0
-            && button.GetChild(0) is PlayerListEntry entry)
+        if (data is not PlayerListData { Info: var info }
+            || button.ChildCount == 0
+            || button.GetChild(0) is not PlayerListEntry entry)
+            return;
+
+        if (Chip(info.SessionId) is { } chip)
+            entry.AddChild(chip);
+
+        if (_waiting.TryGetValue(info.SessionId, out var since))
+            entry.AddChild(new AdminAssistWaitLabel(_timing, since));
+
+        if (OpenTicket(info.SessionId) is { } briefing)
         {
-            var claim = _claims.GetValueOrDefault(info.SessionId);
+            var claim = TicketsUi ? _claims.GetValueOrDefault(info.SessionId) : null;
             var stripe = AdminAssistPriority.Stripe(briefing.Priority, claim?.AdminName);
             entry.AddChild(stripe);
             stripe.SetPositionInParent(0);
         }
     }
 
+    private bool IsUrgent(NetUserId channel)
+    {
+        return _jobs.TryGetValue(channel, out var entry)
+               && entry.Job.Kind == "urgent"
+               && _waiting.ContainsKey(channel);
+    }
+
+    private Control? Chip(NetUserId channel)
+    {
+        if (!_jobs.TryGetValue(channel, out var entry) || !entry.Job.Automatic)
+            return null;
+
+        var kind = AdminAssistPriority.KindText(entry.Job.Kind);
+        if (entry.Job.State == AdminAssistJobState.Done)
+            return AdminAssistPriority.Chip(Loc.GetString("admin-assist-chip-ready"), kind);
+
+        return kind.Length > 0 ? AdminAssistPriority.Chip(kind, entry.Job.Detail) : null;
+    }
+
+    private bool TicketsUi => _cfg.GetCVar(NCCVars.AdminAssistTicketsUi);
+
     private void OnChannelSelected(PlayerInfo? selected)
     {
-        if (selected != null)
-            EnsureRequestRow(selected.SessionId);
+        if (selected == null)
+            return;
+
+        EnsureJobLine(selected.SessionId);
+        DeskChannelSelected(selected.SessionId);
     }
 
     private void RefreshChannelList()
@@ -204,16 +260,11 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
             return;
 
         _briefings[msg.Channel] = msg;
-        _requested.Remove(msg.Channel);
+        _newer[msg.Channel] = msg.NewerMessages;
         if (msg.Voted)
             _voted.Add(msg.SummaryId);
         Show(msg);
         RefreshChannelList();
-        foreach (var briefing in _briefings.Values)
-        {
-            if (FindControl(briefing.Channel) is { } control)
-                control.CanRequest = OpenTicket(briefing.Channel) == null;
-        }
     }
 
     private void OnTicketClosed(AdminAssistTicketClosedEvent msg)
@@ -221,76 +272,88 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
         if (!_briefings.TryGetValue(msg.Channel, out var briefing) || briefing.SummaryId > msg.SummaryId)
             return;
 
-        _briefings.Remove(msg.Channel);
         _claims.Remove(msg.Channel);
-        _requested.Remove(msg.Channel);
+        FindControl(msg.Channel)?.SetExpanded(false);
         if (_ui.GetUIController<AHelpUIController>().UIHelper is AdminAHelpUIHandler helper)
+            helper.EnsurePanel(msg.Channel).AddAdminAssistNote(Loc.GetString("admin-assist-ticket-closed", ("admin", msg.AdminName)));
+
+        RefreshChannelList();
+    }
+
+    private void TicketsUiChanged()
+    {
+        foreach (var briefing in _briefings.Values)
         {
-            var panel = helper.EnsurePanel(msg.Channel);
-            panel.AdminAssistArea.RemoveAllChildren();
-            panel.AdminAssistArea.AddChild(RequestRow(msg.Channel));
-            panel.AddAdminAssistNote(Loc.GetString("admin-assist-ticket-closed", ("admin", msg.AdminName)));
+            Show(briefing);
         }
 
         RefreshChannelList();
     }
 
-    private void EnsureRequestRow(NetUserId channel)
+    private AdminAssistJobLine? EnsureJobLine(NetUserId channel)
     {
         if (!_cfg.GetCVar(NCCVars.AdminAssistInGameBriefings)
             || _ui.GetUIController<AHelpUIController>().UIHelper is not AdminAHelpUIHandler helper)
+            return null;
+
+        var panel = helper.EnsurePanel(channel);
+        panel.InitAdminAssist(this, channel);
+        var area = panel.AdminAssistArea;
+        if (area.Children.OfType<AdminAssistJobLine>().FirstOrDefault() is { } existing)
+            return existing;
+
+        var line = new AdminAssistJobLine(channel);
+        line.OnRequest += id => RaiseNetworkEvent(new AdminAssistRequestBriefingEvent(id));
+        line.OnStop += id => RaiseNetworkEvent(new AdminAssistStopEvent(id));
+        line.OnQuickReply += InsertQuickReply;
+        line.SetQuickReplies(_quickReplies);
+        _lines.RemoveAll(l => l.Disposed);
+        _lines.Add(line);
+        line.OnHint += (id, text) => RaiseNetworkEvent(new AdminAssistHintEvent(id, text));
+        area.AddChild(line);
+        line.SetPositionInParent(area.GetChild(0) is AdminAssistFactsStrip ? 1 : 0);
+        UpdateJobLine(line);
+        return line;
+    }
+
+    private void UpdateJobLine(AdminAssistJobLine line)
+    {
+        var job = _jobs.TryGetValue(line.Channel, out var entry) ? entry.Job : null;
+        line.SetHasBriefing(OpenTicket(line.Channel) != null);
+        line.SetNewer(_newer.GetValueOrDefault(line.Channel));
+        line.SetJob(job, _lost.Contains(line.Channel));
+    }
+
+    private void ShowJob(NetUserId channel)
+    {
+        if (EnsureJobLine(channel) is { } line)
+            UpdateJobLine(line);
+    }
+
+    private void OnJob(AdminAssistJobEvent msg)
+    {
+        var fresh = !_jobs.TryGetValue(msg.Channel, out var last) || !AdminAssistJobLine.IsRunning(last.Job.State);
+        _jobs[msg.Channel] = (msg, _timing.RealTime);
+        _lost.Remove(msg.Channel);
+        ShowJob(msg.Channel);
+        if (fresh
+            && msg.State == AdminAssistJobState.Queued
+            && msg.AdminName != null
+            && _ui.GetUIController<AHelpUIController>().UIHelper is AdminAHelpUIHandler helper)
+            helper.EnsurePanel(msg.Channel).AddAdminAssistNote(AdminAssistJobLine.Text(msg, false));
+
+        if (msg.Automatic)
+            RefreshChannelList();
+    }
+
+    private void OnBwoink(object? sender, SharedBwoinkSystem.BwoinkTextMessage message)
+    {
+        TrackWaiting(message);
+        if (message.TrueSender != message.UserId || !_briefings.ContainsKey(message.UserId) || message.TrueSender == Me() || AdminAssistAck.IsAck(message.Text))
             return;
 
-        var area = helper.EnsurePanel(channel).AdminAssistArea;
-        if (area.ChildCount == 0)
-            area.AddChild(RequestRow(channel));
-    }
-
-    private AdminAssistRequestRow RequestRow(NetUserId channel)
-    {
-        var row = new AdminAssistRequestRow(channel);
-        row.OnRequestBriefing += RequestBriefing;
-        row.SetRequested(Requested(channel));
-        return row;
-    }
-
-    private void RequestBriefing(NetUserId channel)
-    {
-        RaiseNetworkEvent(new AdminAssistRequestBriefingEvent(channel));
-    }
-
-    private void OnBriefingRequested(AdminAssistBriefingRequestedEvent msg)
-    {
-        var fresh = _requested.TryAdd(msg.Channel, _timing.RealTime + RequestWait);
-        ShowRequested(msg.Channel);
-        if (!fresh || _ui.GetUIController<AHelpUIController>().UIHelper is not AdminAHelpUIHandler helper)
-            return;
-
-        helper.EnsurePanel(msg.Channel).AddAdminAssistNote(msg.AdminName == null
-            ? Loc.GetString("admin-assist-briefing-started")
-            : Loc.GetString("admin-assist-briefing-requested", ("admin", msg.AdminName)));
-    }
-
-    private bool Requested(NetUserId channel)
-    {
-        return _requested.ContainsKey(channel);
-    }
-
-    private void ShowRequested(NetUserId channel)
-    {
-        if (_ui.GetUIController<AHelpUIController>().UIHelper is not AdminAHelpUIHandler helper)
-            return;
-
-        var area = helper.EnsurePanel(channel).AdminAssistArea;
-        switch (area.ChildCount > 0 ? area.GetChild(0) : null)
-        {
-            case AdminAssistBriefingControl control:
-                control.SetRequested(Requested(channel));
-                break;
-            case AdminAssistRequestRow row:
-                row.SetRequested(Requested(channel));
-                break;
-        }
+        _newer[message.UserId] = _newer.GetValueOrDefault(message.UserId) + 1;
+        ShowJob(message.UserId);
     }
 
     private void OnTimeline(AdminAssistTimelineEvent msg)
@@ -330,10 +393,10 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
         if (_ui.GetUIController<AHelpUIController>().UIHelper is not AdminAHelpUIHandler helper)
             return;
 
+        ShowJob(briefing.Channel);
         var area = helper.EnsurePanel(briefing.Channel).AdminAssistArea;
-        if (area.ChildCount == 0 || area.GetChild(0) is not AdminAssistBriefingControl control)
+        if (FindControl(briefing.Channel) is not { } control)
         {
-            area.RemoveAllChildren();
             control = new AdminAssistBriefingControl();
             control.OnVote += Vote;
             control.OnReply += Reply;
@@ -342,8 +405,12 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
             control.OnFollow += player => _console.ExecuteCommand($"follow \"{player.NetEntity}\"");
             control.OnNote += OpenNote;
             control.OnClaim += Claim;
+            control.OnDismiss += Dismiss;
             control.OnClose += channel => RaiseNetworkEvent(new AdminAssistCloseTicketEvent(channel));
-            control.OnRequestBriefing += RequestBriefing;
+            control.OnAct += Act;
+            control.OnAsk += Ask;
+            control.OnStep += OpenStep;
+            control.CanAct = CanAct;
             area.AddChild(control);
         }
 
@@ -354,8 +421,52 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
         control.SetBriefing(briefing, _voted.Contains(briefing.SummaryId));
         control.SetPlayers(_adminSystem.PlayerList);
         control.SetClaim(_claims.GetValueOrDefault(briefing.Channel), Me());
-        control.SetRequested(Requested(briefing.Channel));
-        control.CanRequest = OpenTicket(briefing.Channel) == null;
+        control.TicketsUi = TicketsUi;
+        control.Visible = !_dismissed.TryGetValue(briefing.Channel, out var dismissed) || dismissed < briefing.SummaryId;
+        control.SetAsks(_asks.GetValueOrDefault(briefing.SummaryId) ?? new());
+        TryAutoDraft(briefing.Channel);
+    }
+
+    public void TryAutoDraft(NetUserId channel)
+    {
+        if (!_briefings.TryGetValue(channel, out var briefing)
+            || briefing.Data.Draft is not { } draft
+            || _drafted.GetValueOrDefault(channel) >= briefing.SummaryId
+            || _ui.GetUIController<AHelpUIController>().UIHelper is not AdminAHelpUIHandler helper)
+            return;
+
+        if (!helper.EnsurePanel(channel).TryInsertAdminAssistDraft(draft))
+            return;
+
+        _drafted[channel] = briefing.SummaryId;
+        RaiseNetworkEvent(new AdminAssistDraftInsertedEvent(briefing.SummaryId, false));
+    }
+
+    private void FocusDrafts(AdminAHelpUIHandler helper)
+    {
+        foreach (var channel in _briefings.Keys)
+        {
+            if (!helper.TryGetChannel(channel, out var panel) || !panel.NeedsDraftFocus || !panel.VisibleInTree)
+                continue;
+
+            if (_ui.KeyboardFocused is LineEdit { VisibleInTree: true } focused && !panel.IsInput(focused))
+                return;
+
+            panel.FocusAdminAssistDraft();
+            return;
+        }
+    }
+
+    public void Replied(NetUserId channel)
+    {
+        FindControl(channel)?.SetExpanded(false);
+    }
+
+    private void Dismiss(NetUserId channel, long summaryId)
+    {
+        _dismissed[channel] = summaryId;
+        if (FindControl(channel) is { } control)
+            control.Visible = false;
     }
 
     private AdminAssistBriefingControl? FindControl(NetUserId channel)
@@ -364,13 +475,51 @@ public sealed partial class AdminAssistBriefingSystem : EntitySystem
             return null;
 
         var area = helper.EnsurePanel(channel).AdminAssistArea;
-        return area.ChildCount > 0 ? area.GetChild(0) as AdminAssistBriefingControl : null;
+        return area.Children.OfType<AdminAssistBriefingControl>().FirstOrDefault();
     }
 
-    private void Reply(NetUserId channel, string draft)
+    private void Reply(NetUserId channel, long summaryId, string draft, bool refusal)
+    {
+        if (_ui.GetUIController<AHelpUIController>().UIHelper is not AdminAHelpUIHandler helper)
+            return;
+
+        helper.EnsurePanel(channel).SetAdminAssistDraft(draft);
+        RaiseNetworkEvent(new AdminAssistDraftInsertedEvent(summaryId, refusal));
+    }
+
+    private bool CanAct(string kind)
+    {
+        return kind switch
+        {
+            "respawn" or "follow" or "playerpanel" => _admin.CanCommand(kind),
+            "logs" => _admin.HasFlag(AdminFlags.Logs),
+            _ => false,
+        };
+    }
+
+    private void Act(string kind, string username)
+    {
+        if (!CanAct(kind) || _adminSystem.PlayerList.FirstOrDefault(p => p.Username == username) is not { } player)
+            return;
+
+        _console.ExecuteCommand(kind switch
+        {
+            "respawn" => $"respawn \"{player.Username}\"",
+            "follow" => $"follow \"{player.NetEntity}\"",
+            "playerpanel" => $"playerpanel \"{player.SessionId}\"",
+            _ => $"adminlogs \"{player.SessionId}\"",
+        });
+    }
+
+    public void Proofread(NetUserId channel, string text)
+    {
+        RaiseNetworkEvent(new AdminAssistProofreadRequestEvent(channel, text));
+    }
+
+    private void OnProofreadResult(AdminAssistProofreadResultEvent msg)
     {
         if (_ui.GetUIController<AHelpUIController>().UIHelper is AdminAHelpUIHandler helper)
-            helper.EnsurePanel(channel).SetAdminAssistDraft(draft);
+            helper.EnsurePanel(msg.Channel).ShowProofread(msg, _cfg.GetCVar(NCCVars.AdminAssistProofreadSend));
     }
 
     private void OpenNote(PlayerInfo player, string draft)

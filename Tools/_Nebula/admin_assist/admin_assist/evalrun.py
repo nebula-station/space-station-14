@@ -11,16 +11,32 @@ from .config import load_config, read_cvars
 from .evalset import EVAL_DIR, RULES_FILE, EvalCase, check, load_cases
 from .kidmesh import KidMesh, KidMeshError
 from .ledger import MemoryLedger
-from .render import SUMMARY_PROMPT_VERSION, summary_system_prompt
-from .summary import summarise
+from .branches import Task, answer, bug, complaint, idle, request
+from .render import PROMPT_VERSION
+from .result import Briefing
+from .router import BUG, COMPLAINTS, IDLE, REQUEST, route
 
 RESULTS_DIR = EVAL_DIR.parent / "results"
 
 
-async def run_case(llm: KidMesh, system: str, case: EvalCase, max_tokens: int) -> dict:
+async def brief(llm: KidMesh, rules: str, case: EvalCase, max_tokens: int) -> Briefing:
+    found = await route(llm, case.context)
+    task = Task(case.context, None, found, rules=rules)
+    if found.kind in IDLE:
+        return idle(task)
+    if found.kind in COMPLAINTS:
+        return await complaint(llm, task, max_tokens=max_tokens)
+    if found.kind == REQUEST:
+        return await request(llm, task, max_tokens=max_tokens)
+    if found.kind == BUG:
+        return await bug(llm, task, [], max_tokens=max_tokens)
+    return await answer(llm, task, [], max_tokens=max_tokens)
+
+
+async def run_case(llm: KidMesh, rules: str, case: EvalCase, max_tokens: int) -> dict:
     started = time.monotonic()
     try:
-        summary = await summarise(llm, system, case.context, max_tokens=max_tokens)
+        summary = await brief(llm, rules, case, max_tokens)
     except KidMeshError as e:
         return {"id": case.id, "passed": False, "failures": [f"модель не ответила: {e}"], "seconds": time.monotonic() - started}
     return {
@@ -43,7 +59,6 @@ async def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="admin_assist.evalrun", description="Run the A-Help eval set against KIDMesh.")
     parser.add_argument("only", nargs="*", help="run only cases whose id contains one of these")
     parser.add_argument("--rules", type=Path, default=RULES_FILE, help="rulebook file (default: the Nebula rules)")
-    parser.add_argument("--prompt-version", type=int, default=SUMMARY_PROMPT_VERSION)
     parser.add_argument("--concurrency", type=int, default=4)
     parser.add_argument("--config", required=True, help="the game server's TOML config with the admin_assist.* cvars")
     args = parser.parse_args(argv)
@@ -53,14 +68,14 @@ async def main(argv: list[str] | None = None) -> int:
     if not cases:
         print("no such cases")
         return 2
-    system = summary_system_prompt(args.rules.read_text(encoding="utf-8"), args.prompt_version)
+    rules = args.rules.read_text(encoding="utf-8")
     ledger = MemoryLedger()
     llm = KidMesh(config, ledger)
     gate = asyncio.Semaphore(args.concurrency)
 
     async def gated(case: EvalCase) -> dict:
         async with gate:
-            result = await run_case(llm, system, case, config.summary_max_tokens)
+            result = await run_case(llm, rules, case, config.summary_max_tokens)
         mark = "ok  " if result["passed"] else "FAIL"
         print(f"{mark} {case.id}  {result['seconds']:.0f}s" + "".join(f"\n       {f}" for f in result["failures"]), flush=True)
         return result
@@ -84,7 +99,7 @@ async def main(argv: list[str] | None = None) -> int:
     out = RESULTS_DIR / f"{datetime.now(timezone.utc):%Y%m%d-%H%M%S}.json"
     out.write_text(
         json.dumps(
-            {"rules": args.rules.name, "prompt_version": args.prompt_version, "models": {t: m.id for t, m in config.models.items()}, "passed": passed,
+            {"rules": args.rules.name, "prompt_version": PROMPT_VERSION, "models": {t: m.id for t, m in config.models.items()}, "passed": passed,
              "total": len(results), "spend_rub": spend, "results": results},
             ensure_ascii=False,
             indent=2,

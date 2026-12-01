@@ -120,6 +120,10 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("INTEGER")
                         .HasColumnName("kind");
 
+                    b.Property<bool>("PlayerTyping")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("player_typing");
+
                     b.Property<DateTime>("RequestedAt")
                         .HasColumnType("TEXT")
                         .HasColumnName("requested_at");
@@ -131,6 +135,14 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.Property<int>("ServerId")
                         .HasColumnType("INTEGER")
                         .HasColumnName("server_id");
+
+                    b.Property<long?>("SummaryId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("summary_id");
+
+                    b.Property<string>("Text")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("text");
 
                     b.Property<Guid>("TicketOwnerUserId")
                         .HasColumnType("TEXT")

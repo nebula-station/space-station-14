@@ -334,6 +334,8 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.InspectEntity);
             AddButton(ContentKeyFunctions.InspectServerComponent);
             AddButton(ContentKeyFunctions.InspectClientComponent);
+            AddButton(ContentKeyFunctions.AdminAssistProofread); // Nebula
+            AddButton(ContentKeyFunctions.AdminAssistProofreadUndo); // Nebula
 
             foreach (var control in _keyControls.Values)
             {
