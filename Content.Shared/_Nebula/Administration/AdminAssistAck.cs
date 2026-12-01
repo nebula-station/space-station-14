@@ -22,6 +22,9 @@ public static class AdminAssistAck
 
     public static bool IsAck(string text)
     {
+        if (text.Contains('?'))
+            return false;
+
         var count = 0;
         var anyAck = false;
         foreach (var word in text.Split(
