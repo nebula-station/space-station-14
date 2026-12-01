@@ -76,32 +76,37 @@ def test_cost_estimate():
 
 async def test_success_sends_effort_and_records_ledger(config):
     h = Harness(config, [ok(prompt=1000, cached=400, completion=200, reasoning="думаю")])
-    result = await h.client.chat("ahelp_summary", MESSAGES, max_tokens=700)
+    result = await h.client.chat("ahelp_complaint", MESSAGES, max_tokens=700)
 
     assert result.text == "готово"
     assert result.reasoning == "думаю"
-    assert result.model == "deepseek-v4.1-flash-1017"
+    assert result.model == "gpt-6.2-sol"
     assert not result.fell_back
     assert h.requests == [
-        {"model": "deepseek-v4.1-flash-1017", "messages": MESSAGES, "reasoning_effort": "low", "max_tokens": 700}
+        {"model": "gpt-6.2-sol", "messages": MESSAGES, "reasoning_effort": "low", "max_tokens": 700}
     ]
     assert h.keys == ["Bearer key-main"]
     assert "tools" not in h.requests[0]
 
     [entry] = h.ledger.entries
-    assert entry.feature == "ahelp_summary"
+    assert entry.feature == "ahelp_complaint"
     assert entry.usage == Usage(1000, 400, 200)
-    assert entry.cost_rub == pytest.approx((600 + 200 + 200) / 1e6 * 4.35)
+    assert entry.cost_rub == pytest.approx((600 + 200 + 200) / 1e6 * 4.35 * 4)
     assert result.cost_rub == entry.cost_rub
 
 
-async def test_small_model_gets_no_reasoning_effort(config):
+def gpt_small(config):
+    return replace(config, models={**config.models, "small": replace(config.models["small"], id="gpt-6-luna", multiplier=0.8)})
+
+
+async def test_small_gpt_model_is_told_not_to_reason(config):
+    config = gpt_small(config)
     h = Harness(replace(config, features={**config.features, "done_typing": FeatureConfig("small", "none")}), [ok("DONE")])
     result = await h.client.chat("done_typing", MESSAGES)
     assert result.model == "gpt-6-luna"
-    assert "reasoning_effort" not in h.requests[0]
+    assert h.requests[0]["reasoning_effort"] == "none"
     assert h.keys == ["Bearer key-small"]
-    assert h.ledger.entries[0].cost_rub == pytest.approx(1200 / 1e6 * 4.35 * 0.9)
+    assert h.ledger.entries[0].cost_rub == pytest.approx(1200 / 1e6 * 4.35 * 0.8)
 
 
 def test_fold_system():
@@ -120,11 +125,11 @@ def test_fold_system():
 async def test_system_prompt_travels_inside_the_user_message(config):
     messages = [{"role": "system", "content": "инструкция"}, {"role": "user", "content": "данные"}]
     h = Harness(config, [ok()])
-    await h.client.chat("ahelp_summary", messages)
+    await h.client.chat("ahelp_complaint", messages)
     assert h.requests[0]["messages"] == [{"role": "user", "content": "инструкция\n\nданные"}]
 
     h = Harness(replace(config, kidmesh_fold_system=False), [ok()])
-    await h.client.chat("ahelp_summary", messages)
+    await h.client.chat("ahelp_complaint", messages)
     assert h.requests[0]["messages"] == messages
 
 
@@ -132,26 +137,26 @@ async def test_system_prompt_travels_inside_the_user_message(config):
 async def test_rejected_key_or_empty_balance_pauses_the_tier_and_alerts_once(config, status):
     now = [1000.0]
     h = Harness(config, [httpx.Response(status, json={"error": {"message": "insufficient balance"}}), ok("запасная")], clock=lambda: now[0])
-    result = await h.client.chat("ahelp_summary", MESSAGES)
-    assert (result.model, result.fell_back) == ("glm-5.3", True)
+    result = await h.client.chat("ahelp_complaint", MESSAGES)
+    assert (result.model, result.fell_back) == ("deepseek-v4.1-flash-1017", True)
     assert len(h.alerts) == 1 and f"HTTP {status}" in h.alerts[0] and "10 мин" in h.alerts[0]
 
     h.responses += [ok("запасная")]
-    assert (await h.client.chat("ahelp_summary", MESSAGES)).model == "glm-5.3"
-    assert h.models == ["deepseek-v4.1-flash-1017", "glm-5.3", "glm-5.3"]
+    assert (await h.client.chat("ahelp_complaint", MESSAGES)).model == "deepseek-v4.1-flash-1017"
+    assert h.models == ["gpt-6.2-sol", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash-1017"]
     assert len(h.alerts) == 1
 
     now[0] += config.kidmesh_pause_s + 1
     h.responses += [ok("основная")]
-    assert (await h.client.chat("ahelp_summary", MESSAGES)).model == "deepseek-v4.1-flash-1017"
+    assert (await h.client.chat("ahelp_complaint", MESSAGES)).model == "gpt-6.2-sol"
 
 
 async def test_demand_surcharge_raises_the_recorded_cost(config):
     h = Harness(config, [ok(prompt=1000, completion=0), ok(prompt=1000, completion=0)])
-    h.client.set_surcharge("deepseek-v4.1-flash-1017", 1.5)
-    assert (await h.client.chat("ahelp_summary", MESSAGES)).cost_rub == pytest.approx(1000 / 1e6 * 4.35 * 1.5)
-    h.client.set_surcharge("deepseek-v4.1-flash-1017", 1.0)
-    assert (await h.client.chat("ahelp_summary", MESSAGES)).cost_rub == pytest.approx(1000 / 1e6 * 4.35)
+    h.client.set_surcharge("gpt-6.2-sol", 1.5)
+    assert (await h.client.chat("ahelp_complaint", MESSAGES)).cost_rub == pytest.approx(1000 / 1e6 * 4.35 * 4 * 1.5)
+    h.client.set_surcharge("gpt-6.2-sol", 1.0)
+    assert (await h.client.chat("ahelp_complaint", MESSAGES)).cost_rub == pytest.approx(1000 / 1e6 * 4.35 * 4)
 
 
 async def test_deepseek_style_cache_usage(config):
@@ -163,17 +168,17 @@ async def test_deepseek_style_cache_usage(config):
         },
     )
     h = Harness(config, [response])
-    result = await h.client.chat("ahelp_summary", MESSAGES)
+    result = await h.client.chat("ahelp_complaint", MESSAGES)
     assert result.usage == Usage(100, 80, 10)
 
 
 async def test_retries_transient_errors_then_succeeds(config):
     h = Harness(config, [httpx.Response(503, text="busy"), httpx.ConnectTimeout("slow"), ok()])
-    result = await h.client.chat("ahelp_summary", MESSAGES)
+    result = await h.client.chat("ahelp_complaint", MESSAGES)
     assert result.text == "готово"
     assert not result.fell_back
-    assert h.models == ["deepseek-v4.1-flash-1017"] * 3
-    assert h.sleeps == [0.5, 1.5]
+    assert h.models == ["gpt-6.2-sol"] * 3
+    assert h.sleeps == [0.5, 4.0]
     assert h.alerts == []
 
 
@@ -182,14 +187,14 @@ async def test_retry_after_is_honoured_but_capped(config):
         config,
         [httpx.Response(429, headers={"retry-after": "3"}), httpx.Response(429, headers={"retry-after": "600"}), ok()],
     )
-    await h.client.chat("ahelp_summary", MESSAGES)
+    await h.client.chat("ahelp_complaint", MESSAGES)
     assert h.sleeps == [3.0, 10.0]
 
 
 @pytest.mark.parametrize(
     "response",
     [
-        httpx.Response(404, json={"error": {"message": "The model `deepseek-v4.1-flash-1017` does not exist"}}),
+        httpx.Response(404, json={"error": {"message": "The model `gpt-6.2-sol` does not exist"}}),
         httpx.Response(400, json={"error": {"code": "model_not_found", "message": "nope"}}),
         httpx.Response(404, text="model not found"),
         httpx.Response(400, json={"error": {"message": "Модель недоступна или неверный запрос"}}),
@@ -197,45 +202,45 @@ async def test_retry_after_is_honoured_but_capped(config):
 )
 async def test_pulled_model_falls_back_and_alerts(config, response):
     h = Harness(config, [response, ok("запасной")])
-    result = await h.client.chat("ahelp_summary", MESSAGES)
+    result = await h.client.chat("ahelp_complaint", MESSAGES)
 
     assert result.text == "запасной"
     assert result.fell_back
-    assert result.model == "glm-5.3"
-    assert h.models == ["deepseek-v4.1-flash-1017", "glm-5.3"]
+    assert result.model == "deepseek-v4.1-flash-1017"
+    assert h.models == ["gpt-6.2-sol", "deepseek-v4.1-flash-1017"]
     assert h.keys == ["Bearer key-main", "Bearer key-fallback"]
     assert h.requests[1]["reasoning_effort"] == "low"
-    assert len(h.alerts) == 1 and "deepseek-v4.1-flash-1017" in h.alerts[0]
+    assert len(h.alerts) == 1 and "gpt-6.2-sol" in h.alerts[0]
     [entry] = h.ledger.entries
-    assert entry.fell_back and entry.model == "glm-5.3"
-    assert entry.cost_rub == pytest.approx(1200 / 1e6 * 4.35 * 2.5)
+    assert entry.fell_back and entry.model == "deepseek-v4.1-flash-1017"
+    assert entry.cost_rub == pytest.approx(1200 / 1e6 * 4.35 * 0.65)
 
 
 async def test_exhausted_retries_fall_back(config):
     h = Harness(config, [httpx.Response(500)] * 3 + [ok("запасной")])
-    result = await h.client.chat("ahelp_summary", MESSAGES)
+    result = await h.client.chat("ahelp_complaint", MESSAGES)
     assert result.fell_back
-    assert h.models == ["deepseek-v4.1-flash-1017"] * 3 + ["glm-5.3"]
+    assert h.models == ["gpt-6.2-sol"] * 3 + ["deepseek-v4.1-flash-1017"]
 
 
 async def test_auth_error_is_not_retried(config):
     h = Harness(config, [httpx.Response(401, json={"error": {"message": "bad key"}}), ok("запасной")])
-    result = await h.client.chat("ahelp_summary", MESSAGES)
+    result = await h.client.chat("ahelp_complaint", MESSAGES)
     assert result.fell_back
     assert h.sleeps == []
 
 
 async def test_empty_answer_is_billed_then_falls_back(config):
     h = Harness(config, [ok(content=None), ok("запасной")])
-    result = await h.client.chat("ahelp_summary", MESSAGES)
+    result = await h.client.chat("ahelp_complaint", MESSAGES)
     assert result.text == "запасной"
-    assert [e.model for e in h.ledger.entries] == ["deepseek-v4.1-flash-1017", "glm-5.3"]
+    assert [e.model for e in h.ledger.entries] == ["gpt-6.2-sol", "deepseek-v4.1-flash-1017"]
 
 
 async def test_all_tiers_failing_raises(config):
     h = Harness(config, [httpx.Response(401), httpx.Response(401)])
     with pytest.raises(KidMeshError) as e:
-        await h.client.chat("ahelp_summary", MESSAGES)
+        await h.client.chat("ahelp_complaint", MESSAGES)
     assert not isinstance(e.value, BudgetExceeded)
     assert h.ledger.entries == []
 
@@ -246,34 +251,34 @@ async def test_missing_key_skips_the_tier(config):
     models = dict(config.models)
     models["main"] = replace(models["main"], api_key="")
     h = Harness(replace(config, models=models), [ok("запасной")])
-    result = await h.client.chat("ahelp_summary", MESSAGES)
-    assert result.fell_back and h.models == ["glm-5.3"]
+    result = await h.client.chat("ahelp_complaint", MESSAGES)
+    assert result.fell_back and h.models == ["deepseek-v4.1-flash-1017"]
 
 
 async def test_budget_blocks_everything_but_exempt_features(config):
     ledger = MemoryLedger()
-    await ledger.record(LedgerEntry("ahelp_summary", "m", Usage(), 500.0, False))
+    await ledger.record(LedgerEntry("ahelp_complaint", "m", Usage(), 750.0, False))
     h = Harness(config, [ok()], ledger=ledger)
 
     with pytest.raises(BudgetExceeded):
         await h.client.chat("done_typing", MESSAGES)
     assert h.requests == []
 
-    assert (await h.client.chat("ahelp_summary", MESSAGES)).text == "готово"
+    assert (await h.client.chat("ahelp_complaint", MESSAGES)).text == "готово"
 
 
 async def test_budget_alerts_fire_once_per_threshold(config):
     ledger = MemoryLedger()
-    await ledger.record(LedgerEntry("x", "m", Usage(), 399.999, False))
+    await ledger.record(LedgerEntry("x", "m", Usage(), 599.999, False))
     h = Harness(config, [ok(), ok(), ok(), ok()], ledger=ledger)
 
-    await h.client.chat("ahelp_summary", MESSAGES)
-    await h.client.chat("ahelp_summary", MESSAGES)
-    assert len(h.alerts) == 1 and "400" in h.alerts[0]
+    await h.client.chat("ahelp_complaint", MESSAGES)
+    await h.client.chat("ahelp_complaint", MESSAGES)
+    assert len(h.alerts) == 1 and "600" in h.alerts[0]
 
-    await ledger.record(LedgerEntry("x", "m", Usage(), 100.0, False))
-    await h.client.chat("ahelp_summary", MESSAGES)
-    await h.client.chat("ahelp_summary", MESSAGES)
+    await ledger.record(LedgerEntry("x", "m", Usage(), 150.0, False))
+    await h.client.chat("ahelp_complaint", MESSAGES)
+    await h.client.chat("ahelp_complaint", MESSAGES)
     assert len(h.alerts) == 2 and "исчерпан" in h.alerts[1]
 
 
@@ -287,6 +292,18 @@ class BrokenLedger(MemoryLedger):
 
 async def test_ledger_outage_keeps_exempt_features_and_stops_the_rest(config):
     h = Harness(config, [ok()], ledger=BrokenLedger())
-    assert (await h.client.chat("ahelp_summary", MESSAGES)).text == "готово"
+    assert (await h.client.chat("ahelp_complaint", MESSAGES)).text == "готово"
     with pytest.raises(BudgetExceeded):
         await h.client.chat("done_typing", MESSAGES)
+
+
+async def test_no_reasoning_is_said_out_loud_to_gpt_models_and_dropped_if_rejected(config):
+    rejected = httpx.Response(400, json={"error": {"message": "Unsupported value for reasoning_effort: none"}})
+    h = Harness(gpt_small(config), [rejected, ok(), ok()])
+    assert (await h.client.chat("done_typing", MESSAGES)).model == "gpt-6-luna"
+    await h.client.chat("done_typing", MESSAGES)
+    assert [r.get("reasoning_effort") for r in h.requests] == ["none", None, None]
+
+    h = Harness(config, [ok()])
+    await h.client.chat("done_typing", MESSAGES, tier="fallback")
+    assert "reasoning_effort" not in h.requests[0]

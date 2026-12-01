@@ -17,6 +17,7 @@ public sealed partial class ServerApi
     {
         RegisterHandler(HttpMethod.Post, "/linking/update", RequestUpdateDiscordLinkingData);
         InitializeRoundState();
+        InitializeLive();
     }
 
     private async Task RequestUpdateDiscordLinkingData(IStatusHandlerContext context)

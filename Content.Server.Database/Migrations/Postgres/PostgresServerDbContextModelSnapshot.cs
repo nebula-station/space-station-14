@@ -133,6 +133,10 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("smallint")
                         .HasColumnName("kind");
 
+                    b.Property<bool>("PlayerTyping")
+                        .HasColumnType("boolean")
+                        .HasColumnName("player_typing");
+
                     b.Property<DateTime>("RequestedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("requested_at");
@@ -144,6 +148,14 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.Property<int>("ServerId")
                         .HasColumnType("integer")
                         .HasColumnName("server_id");
+
+                    b.Property<long?>("SummaryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("summary_id");
+
+                    b.Property<string>("Text")
+                        .HasColumnType("text")
+                        .HasColumnName("text");
 
                     b.Property<Guid>("TicketOwnerUserId")
                         .HasColumnType("uuid")

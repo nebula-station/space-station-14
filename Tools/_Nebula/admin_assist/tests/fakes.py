@@ -32,7 +32,7 @@ class FakeLLM:
     def count(self, feature: str) -> int:
         return sum(1 for f, _ in self.calls if f == feature)
 
-    async def chat(self, feature, messages, *, max_tokens=None, temperature=None) -> ChatResult:
+    async def chat(self, feature, messages, *, max_tokens=None, temperature=None, **options) -> ChatResult:
         prompt = "\n\n".join(m["content"] for m in messages)
         self.calls.append((feature, prompt))
         script = self.scripts.get(feature)

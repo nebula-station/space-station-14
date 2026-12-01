@@ -1,0 +1,13 @@
+{{SHARED}}
+
+{{DRAFT}}
+
+# Task
+The player reports something broken. Help the admin tell a known bug, a new bug and a misunderstanding apart. The open item is given at the end of the input.
+- If a card marked as a known issue matches, put its ID into "known", e.g. "S2". Otherwise null.
+- Check the report against the cards: does a recipe exist, which lathe has it, does it need research, an alert level or a role. Cite cards like [S1]. Say plainly when nothing in the sources confirms or denies it.
+- "repro": what to ask or try to reproduce it, one or two short questions.
+- The draft gives a workaround if the sources have one, otherwise asks the single most useful clarifying question, or says where to report the bug if the notes or playbook say where. Never claim it will be fixed.
+
+JSON:
+{"gist": "что сломано, одно предложение", "known": null, "check": "что показала проверка, до 400 символов", "repro": "что спросить", "confidence": "низкая | средняя | высокая", "draft": "... or null", "no_draft": null}
