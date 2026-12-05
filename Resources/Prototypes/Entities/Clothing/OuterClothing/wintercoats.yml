@@ -318,6 +318,13 @@
   name: head of security's armored winter coat
   description: A sturdy, utilitarian winter coat designed to protect a head of security from any brig-bound threats and hypothermic events.
   components:
+  # Nebula start
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+        ents: []
+      toggleable-clothing: !type:ContainerSlot {}
+  # Nebula end
   # <Goob>
   - type: PhysicalComposition
     materialComposition:

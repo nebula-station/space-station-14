@@ -4,6 +4,13 @@
   parent:
   - !Index:1 BasePistolWhip
   id: WeaponPistolFlintlock
+  # Nebula start
+  components:
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+        ents: []
+  # Nebula end
 
 - type: entity
   id: WeaponSniperHristov
