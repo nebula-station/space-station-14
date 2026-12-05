@@ -42,6 +42,7 @@ using Content.Shared.Tag;
 using Content.Shared.Warps;
 using Robust.Server.GameObjects;
 using Robust.Shared.Configuration;
+using Robust.Shared.Enums; // Nebula edit
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
@@ -242,6 +243,17 @@ namespace Content.Server.Ghost
 
         private void OnPlayerDetached(EntityUid uid, GhostComponent component, PlayerDetachedEvent args)
         {
+            if (args.Player.Status == SessionStatus.Disconnected
+                && TryComp<VisitingMindComponent>(uid, out var visiting)
+                && visiting.MindId is { } mindId
+                && TryComp<MindComponent>(mindId, out var mind)
+                && mind.UserId == args.Player.UserId
+                && mind.VisitingEntity == uid)
+            {
+                _minds.UnVisit(mindId, mind);
+                return;
+            }
+
             DeleteEntity(uid);
         }
 
