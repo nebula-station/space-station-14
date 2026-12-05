@@ -1,0 +1,69 @@
+- type: contrabandSellCatalog
+  id: Security
+  currency: Telecrystal
+  uplink: BaseUplinkRadio
+  agentRate: 1000
+  operativeRate: 750
+  operativeTags:
+  - NukeOpsUplink
+  blacklist:
+  - CrateSyndicateSurplusBundle
+  - CrateSyndicateSuperSurplusBundle
+  - SoapSyndie
+  - RevolverCapGun
+  - BalloonSyn
+  - NukeDiskFake
+  - GatfruitSeeds
+  - BarberScissors
+  - JetpackBlackFilled
+  groups:
+  - price: 5000
+    parents:
+    - BaseBloodContraband
+    - BaseCosmicContraband
+  - price: 20000
+    storeCurrencies:
+    - WizCoin
+    entities:
+    - WizardsGrimoire
+    - WizardsGrimoireNoRefund
+    - WizardPDA
+    - WizardIDCard
+    - CrowbarWizard
+    - ScrollTeleport
+    - ScrollTeleportApprentice
+    - ClothingHeadsetAltWizard
+    - ClothingHandsGlovesWizard
+    - ClothingBeltWand
+    - ClothingHeadHatWizardReal
+    - ClothingHeadHatBlackwizardReal
+    - ClothingHeadHatRedwizardReal
+    - ClothingHeadHatVioletwizardReal
+    - ClothingHeadHatYellowwizardReal
+    - ClothingHeadHatPsyReal
+    - ClothingOuterWizardReal
+    - ClothingOuterWizardBlackReal
+    - ClothingOuterWizardRedReal
+    - ClothingOuterWizardVioletReal
+    - ClothingOuterWizardYellowReal
+    - ClothingOuterWizardPsyReal
+    - ClothingOuterHardsuitWizard
+    - ClothingOuterOblivionEnforcer
+    - ClothingMaskGasOblivionEnforcer
+  - price: 50000
+    entities:
+    - NinjaPDA
+    - NinjaIDCard
+    - NinjutsuScroll
+    - EnergyKatana
+    - ThrowingStarNinja
+    - SpiderCharge
+    - ClothingBeltSheathKatanaNinja
+    - ClothingBeltSheathKatanaNinjaFilled
+    - ClothingHeadsetNinja
+    - ClothingBackpackSatchelNinja
+    - ClothingHeadHelmetSpaceNinja
+    - ClothingEyesVisorNinja
+    - ClothingHandsGlovesSpaceNinja
+    - ClothingOuterSuitSpaceNinja
+    - ClothingShoesSpaceNinja
