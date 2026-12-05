@@ -19,7 +19,8 @@ public abstract partial class ToggleableSmiteSystem<T> : EntitySystem where T : 
 
     private void OnShutdown(Entity<T> ent, ref ComponentShutdown args)
     {
-        Set(ent.Owner);
+        if (!TerminatingOrDeleted(ent.Owner)) // Nebula edit
+            Set(ent.Owner);
     }
 
     public abstract void Set(EntityUid owner);
