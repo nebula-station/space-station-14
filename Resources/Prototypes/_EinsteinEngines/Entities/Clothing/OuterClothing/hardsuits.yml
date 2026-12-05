@@ -37,8 +37,7 @@
     walkModifier: 0.75
     sprintModifier: 0.75
   - type: ToggleableClothing
-    clothingPrototypes: #goobstation change
-      head: ClothingHeadHelmetHardsuitCombatStandard
+    clothingPrototype: ClothingHeadHelmetHardsuitCombatStandard
   - type: StaminaResistance # Goobstation
     damageCoefficient: 0.6 # Nebula
   - type: ModifyDelayedKnockdown # Goobstation
@@ -56,8 +55,7 @@
   - type: Clothing
     sprite: _DV/Clothing/OuterClothing/Hardsuits/Combat/officer.rsi
   - type: ToggleableClothing
-    clothingPrototypes:
-      head: ClothingHeadHelmetHardsuitCombatOfficer #goobstation change
+    clothingPrototype: ClothingHeadHelmetHardsuitCombatOfficer
 
 # Medical Combat Hardsuits
 - type: entity
@@ -96,8 +94,7 @@
     walkModifier: 0.85 # Nebula
     sprintModifier: 0.85 # Nebula
   - type: ToggleableClothing
-    clothingPrototypes: #goobstation change
-      head: ClothingHeadHelmetHardsuitCombatMedical
+    clothingPrototype: ClothingHeadHelmetHardsuitCombatMedical
   - type: StaminaResistance # Goobstation
     damageCoefficient: 0.6 # Nebula
   - type: ModifyDelayedKnockdown # Goobstation
@@ -141,8 +138,7 @@
     walkModifier: 0.65
     sprintModifier: 0.65
   - type: ToggleableClothing
-    clothingPrototypes: #goobstation change
-      head: ClothingHeadHelmetHardsuitCombatRiot
+    clothingPrototype: ClothingHeadHelmetHardsuitCombatRiot
   - type: AllowSuitStorage
   - type: StaminaResistance # Goobstation
     damageCoefficient: 0.5

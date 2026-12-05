@@ -4,3 +4,16 @@
   id: MobCobraSpace
   components:
   - type: MobThresholds
+    # Nebula edit
+
+- type: entity
+  id: MobSpiderSpace
+  components:
+  - type: InitialBody
+    organs:
+      Torso: OrganAnimalTorso
+      Heart: OrganCarpHeart
+      Lungs: OrganCarpLungs
+      Stomach: OrganSpiderStomach
+      Liver: OrganAnimalLiver
+      Kidneys: OrganAnimalKidneys

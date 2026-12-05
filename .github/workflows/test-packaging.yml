@@ -40,18 +40,6 @@ jobs:
         run: |
           git submodule update --init --recursive
 
-      - name: Pull engine updates
-        uses: Trauma-Station/submodule-dependency@v0.2.2
-        with:
-          map: |
-            {
-              "QuietToolbox": "RobustToolbox"
-            }
-
-      - name: Update Engine Submodules
-        run: |
-          cd RobustToolbox/
-          git submodule update --init --recursive
 
       - name: Setup .NET Core
         uses: actions/setup-dotnet@v5.3.0

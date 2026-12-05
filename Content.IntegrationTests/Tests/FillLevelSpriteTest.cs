@@ -15,6 +15,8 @@ namespace Content.IntegrationTests.Tests;
 [TestFixture]
 public sealed class FillLevelSpriteTest : GameTest
 {
+    public override PoolSettings PoolSettings => new() { Connected = true }; // Nebula edit
+
     private static readonly string[] HandStateNames = ["left", "right"];
     private static readonly string[] EquipStateNames = ["back", "suitstorage"];
 
