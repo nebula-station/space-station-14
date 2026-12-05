@@ -36,22 +36,22 @@ public sealed partial class HumanoidCharacterAppearance : IEquatable<HumanoidCha
     public HumanoidCharacterAppearance(HumanoidCharacterAppearance other) :
         this(other.EyeColor, other.SkinColor, new(other.Markings))
     {
-
+        MarkingLayerOrder = [.. other.MarkingLayerOrder]; // Nebula edit
     }
 
     public HumanoidCharacterAppearance WithEyeColor(Color newColor)
     {
-        return new(newColor, SkinColor, Markings);
+        return new(newColor, SkinColor, Markings) { MarkingLayerOrder = MarkingLayerOrder }; // Nebula edit
     }
 
     public HumanoidCharacterAppearance WithSkinColor(Color newColor)
     {
-        return new(EyeColor, newColor, Markings);
+        return new(EyeColor, newColor, Markings) { MarkingLayerOrder = MarkingLayerOrder }; // Nebula edit
     }
 
     public HumanoidCharacterAppearance WithMarkings(Dictionary<ProtoId<OrganCategoryPrototype>, Dictionary<HumanoidVisualLayers, List<Marking>>> newMarkings)
     {
-        return new(EyeColor, SkinColor, newMarkings);
+        return new(EyeColor, SkinColor, newMarkings) { MarkingLayerOrder = MarkingLayerOrder }; // Nebula edit
     }
 
     public static HumanoidCharacterAppearance DefaultWithSpecies(ProtoId<SpeciesPrototype> species, Sex sex)
@@ -154,7 +154,10 @@ public sealed partial class HumanoidCharacterAppearance : IEquatable<HumanoidCha
         HumanoidCharacterAppearance appearance = new(
             palette.EyeColor,
             palette.SkinColor,
-            markings);
+            markings)
+        {
+            MarkingLayerOrder = baseAppearance?.MarkingLayerOrder ?? [], // Nebula edit
+        };
 
         // Safety step. Most systems which called Random() also called this, and not doing so caused issues with markings.
         // In the future it could *maybe* be removed, but it's probably worth the extra CPU cycles to validate this info.
@@ -209,7 +212,10 @@ public sealed partial class HumanoidCharacterAppearance : IEquatable<HumanoidCha
         return new HumanoidCharacterAppearance(
             eyeColor,
             skinColor,
-            validatedMarkings);
+            validatedMarkings)
+        {
+            MarkingLayerOrder = appearance.ValidateMarkingLayerOrder(species, proto, markingManager), // Nebula edit
+        };
     }
 
     public bool Equals(HumanoidCharacterAppearance? other)
@@ -218,6 +224,7 @@ public sealed partial class HumanoidCharacterAppearance : IEquatable<HumanoidCha
         if (ReferenceEquals(this, other)) return true;
         return EyeColor.Equals(other.EyeColor) &&
                SkinColor.Equals(other.SkinColor) &&
+               MarkingLayerOrder.AsSpan().SequenceEqual(other.MarkingLayerOrder) && // Nebula edit
                MarkingManager.MarkingsAreEqual(Markings, other.Markings);
     }
 
