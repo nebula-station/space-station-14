@@ -12,6 +12,7 @@
         Heat: 0.6
   - type: ExplosionResistance
     damageCoefficient: 0.6
+    worn: false
 
 - type: entity
   id: ClothingShoesBootsJackAdvanced
@@ -27,6 +28,7 @@
         Heat: 0.6
   - type: ExplosionResistance
     damageCoefficient: 0.6
+    worn: false
 
 - type: entity
   id: ClothingShoesBootsJackTall
@@ -42,6 +44,7 @@
         Heat: 0.6
   - type: ExplosionResistance
     damageCoefficient: 0.6
+    worn: false
 
 - type: entity
   id: ClothingShoesBootsJackTallHeels
@@ -57,6 +60,7 @@
         Heat: 0.6
   - type: ExplosionResistance
     damageCoefficient: 0.6
+    worn: false
 
 - type: entity
   id: ClothingShoesBootsJackToeless
@@ -72,6 +76,7 @@
         Heat: 0.6
   - type: ExplosionResistance
     damageCoefficient: 0.6
+    worn: false
 
 - type: entity
   id: ClothingShoesBootsCombat
@@ -87,6 +92,7 @@
         Heat: 0.6
   - type: ExplosionResistance
     damageCoefficient: 0.6
+    worn: false
 
 - type: entity
   id: ClothingShoesBootsMagSyndie
@@ -102,6 +108,7 @@
         Heat: 0.45
   - type: ExplosionResistance
     damageCoefficient: 0.45
+    worn: false
 
 - type: entity
   id: ClothingShoesBootsMagERT
@@ -117,6 +124,7 @@
         Heat: 0.45
   - type: ExplosionResistance
     damageCoefficient: 0.45
+    worn: false
 
 - type: entity
   id: ClothingShoesChameleonNoSlips
@@ -132,3 +140,4 @@
         Heat: 0.45
   - type: ExplosionResistance
     damageCoefficient: 0.45
+    worn: false
