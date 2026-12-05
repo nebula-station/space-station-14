@@ -10,6 +10,9 @@
         Slash: 0.5
         Piercing: 0.5
         Heat: 0.5
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+    worn: false
 
 - type: entity
   id: ClothingHandsGlovesGorilla
@@ -23,6 +26,9 @@
         Slash: 0.5
         Piercing: 0.5
         Heat: 0.5
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+    worn: false
 
 - type: entity
   id: ClothingHandsGlovesGuerrilla
@@ -36,6 +42,9 @@
         Slash: 0.5
         Piercing: 0.5
         Heat: 0.5
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+    worn: false
 
 - type: entity
   id: ClothingHandsGlovesNorthStar
@@ -49,6 +58,9 @@
         Slash: 0.5
         Piercing: 0.5
         Heat: 0.5
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+    worn: false
 
 - type: entity
   id: ClothingHandsGlovesWizard
@@ -62,6 +74,9 @@
         Slash: 0.5
         Piercing: 0.5
         Heat: 0.5
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+    worn: false
 
 - type: entity
   id: ClothingHandsGlovesDeathsquad
@@ -75,6 +90,9 @@
         Slash: 0.5
         Piercing: 0.5
         Heat: 0.5
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+    worn: false
 
 - type: entity
   id: ClothingHandsGlovesSecurity
@@ -127,6 +145,9 @@
         Slash: 0.65
         Piercing: 0.65
         Heat: 0.65
+  - type: ExplosionResistance
+    damageCoefficient: 0.65
+    worn: false
 
 - type: entity
   id: ClothingHandsGlovesBoxingRiggedBlue
@@ -140,6 +161,9 @@
         Slash: 0.65
         Piercing: 0.65
         Heat: 0.65
+  - type: ExplosionResistance
+    damageCoefficient: 0.65
+    worn: false
 
 - type: entity
   id: ClothingHandsGlovesBoxingRiggedGreen
@@ -153,6 +177,9 @@
         Slash: 0.65
         Piercing: 0.65
         Heat: 0.65
+  - type: ExplosionResistance
+    damageCoefficient: 0.65
+    worn: false
 
 - type: entity
   id: ClothingHandsGlovesBoxingRiggedYellow
@@ -166,3 +193,6 @@
         Slash: 0.65
         Piercing: 0.65
         Heat: 0.65
+  - type: ExplosionResistance
+    damageCoefficient: 0.65
+    worn: false
