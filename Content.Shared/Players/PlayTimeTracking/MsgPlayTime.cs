@@ -1,3 +1,4 @@
+using Content.Shared._Nebula.Roles; // Nebula edit
 using Lidgren.Network;
 using Robust.Shared.Network;
 using Robust.Shared.Serialization;
@@ -12,9 +13,11 @@ public sealed class MsgPlayTime : NetMessage
     public override MsgGroups MsgGroup => MsgGroups.EntityEvent;
 
     public Dictionary<string, TimeSpan> Trackers = new();
+    public PlaytimeAccess Access; // Nebula edit
 
     public override void ReadFromBuffer(NetIncomingMessage buffer, IRobustSerializer serializer)
     {
+        Access = (PlaytimeAccess) buffer.ReadByte(); // Nebula edit
         var count = buffer.ReadVariableInt32();
         buffer.AssertAtLeastSize(count * (NetMessageExt.MinSizeOfString + NetMessageExt.SizeOfTimeSpan));
         Trackers.EnsureCapacity(count);
@@ -27,6 +30,7 @@ public sealed class MsgPlayTime : NetMessage
 
     public override void WriteToBuffer(NetOutgoingMessage buffer, IRobustSerializer serializer)
     {
+        buffer.Write((byte) Access); // Nebula edit
         buffer.WriteVariableInt32(Trackers.Count);
 
         foreach (var (role, time) in Trackers)
