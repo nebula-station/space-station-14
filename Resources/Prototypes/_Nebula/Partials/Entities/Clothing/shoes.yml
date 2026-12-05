@@ -10,6 +10,8 @@
         Slash: 0.6
         Piercing: 0.6
         Heat: 0.6
+  - type: ExplosionResistance
+    damageCoefficient: 0.6
 
 - type: entity
   id: ClothingShoesBootsJackAdvanced
@@ -23,6 +25,8 @@
         Slash: 0.6
         Piercing: 0.6
         Heat: 0.6
+  - type: ExplosionResistance
+    damageCoefficient: 0.6
 
 - type: entity
   id: ClothingShoesBootsJackTall
@@ -36,6 +40,8 @@
         Slash: 0.6
         Piercing: 0.6
         Heat: 0.6
+  - type: ExplosionResistance
+    damageCoefficient: 0.6
 
 - type: entity
   id: ClothingShoesBootsJackTallHeels
@@ -49,6 +55,8 @@
         Slash: 0.6
         Piercing: 0.6
         Heat: 0.6
+  - type: ExplosionResistance
+    damageCoefficient: 0.6
 
 - type: entity
   id: ClothingShoesBootsJackToeless
@@ -62,6 +70,8 @@
         Slash: 0.6
         Piercing: 0.6
         Heat: 0.6
+  - type: ExplosionResistance
+    damageCoefficient: 0.6
 
 - type: entity
   id: ClothingShoesBootsCombat
@@ -75,6 +85,8 @@
         Slash: 0.6
         Piercing: 0.6
         Heat: 0.6
+  - type: ExplosionResistance
+    damageCoefficient: 0.6
 
 - type: entity
   id: ClothingShoesBootsMagSyndie
@@ -88,6 +100,8 @@
         Slash: 0.45
         Piercing: 0.45
         Heat: 0.45
+  - type: ExplosionResistance
+    damageCoefficient: 0.45
 
 - type: entity
   id: ClothingShoesBootsMagERT
@@ -101,6 +115,8 @@
         Slash: 0.45
         Piercing: 0.45
         Heat: 0.45
+  - type: ExplosionResistance
+    damageCoefficient: 0.45
 
 - type: entity
   id: ClothingShoesChameleonNoSlips
@@ -114,3 +130,5 @@
         Slash: 0.45
         Piercing: 0.45
         Heat: 0.45
+  - type: ExplosionResistance
+    damageCoefficient: 0.45
