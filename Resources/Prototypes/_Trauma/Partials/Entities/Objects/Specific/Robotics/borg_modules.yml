@@ -54,8 +54,10 @@
     - state: xenoborg_stealth
     - state: icon-xenoborg-zap
   - type: ComponentBorgModule
-    components:
+    components: !Clear
     - type: Electrified
+      requirePower: false
+      shockDamage: 15
       shockDelay: 1
       shockTime: 0.25
 

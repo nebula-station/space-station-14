@@ -75,8 +75,6 @@
   - type: SpeakOnAction
     sentence: heretic-speech-star-blast
   - type: StarBlastAction
-    teleportEvent: !type:EventHereticStarBlastTeleport
-    projectileEvent: !type:EventHereticStarBlast
 
 - type: entity
   id: ActionHereticCosmicExpansion

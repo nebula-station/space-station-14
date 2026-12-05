@@ -104,7 +104,6 @@
       - BloodCultist
   - type: EntityEffectOnThrowDoHit
     targetConditions:
-    conditions:
     - !type:ProtectedByNullRodCondition
       inverted: true
     - !type:WhitelistCondition
