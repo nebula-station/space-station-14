@@ -1,0 +1,15 @@
+marking-VoxFacialHairRuffBeard = Ruff Beard
+marking-VoxHairCropped = Vox Cropped
+marking-VoxHairRuffhawk = Vox Ruffhawk
+marking-MothWingsAspen = Aspen Wings
+marking-MothWingsAtlas = Atlas Wings
+marking-MothWingsBrown = Brown Wings
+marking-MothWingsDeathshead = Deathshead Wings
+marking-MothWingsLovers = Lovers Wings
+marking-MothWingsLuna = Luna Wings
+marking-MothWingsPlain = Plain Wings
+marking-MothWingsPoison = Poison Wings
+marking-MothWingsRagged = Ragged Wings
+marking-MothWingsReddish = Reddish Wings
+marking-MothWingsSnow = Snow Wings
+marking-MothWingsWitchking = Witch King Wings

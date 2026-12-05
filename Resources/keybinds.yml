@@ -71,6 +71,9 @@ binds:
 - function: Walk
   type: State
   key: Shift
+- function: ToggleFocus # Nebula - Monolith look ahead
+  type: State
+  key: Space
 # Shuttle
 - function: ShuttleStrafeUp
   type: State
@@ -577,6 +580,16 @@ binds:
 - function: Arcade3
   type: State
   key: Z
+# Nebula start
+- function: AdminAssistProofread
+  type: State
+  key: Return
+  mod1: Control
+- function: AdminAssistProofreadUndo
+  type: State
+  key: Z
+  mod1: Control
+# Nebula end
 - function: ToggleKnockdown
   type: State
   key: C
@@ -683,3 +696,27 @@ binds:
   type: State
   key: MouseRight
   canFocus: true
+# Nebula start
+- function: TogglePosing
+  type: State
+  key: R
+  mod1: Control
+- function: PosingOffsetLeft
+  type: State
+  key: A
+- function: PosingOffsetRight
+  type: State
+  key: D
+- function: PosingOffsetUp
+  type: State
+  key: W
+- function: PosingOffsetDown
+  type: State
+  key: S
+- function: PosingRotateNegative
+  type: State
+  key: Q
+- function: PosingRotatePositive
+  type: State
+  key: E
+# Nebula end

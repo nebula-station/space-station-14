@@ -29,6 +29,13 @@
                 <Label Text="{Loc 'ui-options-admin-strip-overlay-title'}"
                        StyleClasses="LabelKeyText"/>
                 <CheckBox Name="EnableAdminStripOverlayDefault" Text="{Loc 'ui-options-admin-strip-overlay-setting'}" />
+                <!-- Nebula start -->
+                <Label Text="{Loc 'ui-options-admin-assist-title'}"
+                       StyleClasses="LabelKeyText"/>
+                <ui:OptionDropDown Name="DropDownAdminAssistProposals" Title="{Loc 'ui-options-admin-assist-proposals'}" />
+                <CheckBox Name="AdminAssistProofreadSendCheckBox" Text="{Loc 'ui-options-admin-assist-proofread-send'}" />
+                <CheckBox Name="AdminAssistTipsCheckBox" Text="{Loc 'ui-options-admin-assist-tips'}" />
+                <!-- Nebula end -->
             </BoxContainer>
         </ScrollContainer>
         <ui:OptionsTabControlRow Name="Control" Access="Public" />

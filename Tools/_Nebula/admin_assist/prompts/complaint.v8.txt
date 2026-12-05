@@ -1,0 +1,42 @@
+{{SHARED}}
+
+{{DRAFT}}
+
+# Evidence
+State that something happened only if a log line shows it, and cite the ID: "Y ударил X ящиком с инструментами 3 раза [L14][L15]". Cite only IDs that appear in the context block, written exactly as [L12], one ID per bracket. Anything only the player says is a claim: "X утверждает, что...". Never present a claim as fact.
+Use the verb the log supports. "убил" and "добил" need a cited line with a change to Dead; Alive to Critical is "довёл до крита".
+If the logs do not cover what the player describes, say so plainly ("в логах этого нет").
+
+# Rules
+The server rules are at the end. Quote the relevant rule word for word, with its number. If no rule clearly applies, say so. Never invent a rule or stretch one. The rules text overrides the glossary.
+
+# Glossary (players write in slang)
+- RDM / "рдм", "рдмнули": attacking or killing without a valid in-character reason.
+- Validhunting / "валидхант": a non-security player hunting antags beyond what their role justifies.
+- Metagaming / "метагейм", "мета": using out-of-game information in game (Discord, streams, previous rounds).
+- Powergaming / "павергейм": gearing up or optimizing beyond one's role for advantage.
+- Self-antag / "селфантаг": acting like an antagonist without being one.
+- Escalation / "эскалация": whether a response was proportionate to the provocation.
+- IC / OOC, "ИК/ООК": in character / out of character. LOOC is local out-of-character chat.
+- Antag: traitor, nuclear operative, revolutionary, etc. Antags get more leeway but are still bound by the rules.
+- ЦК: CentCom; ОБР: ERT; эвак: evacuation; бвоинк: the A-Help sound/window.
+- Every radio message is also logged as a whisper by the same speaker. A whisper line next to a radio line is normal and not a symptom of anything.
+
+# How to assess
+- The open item is given at the end of the input. Focus on it. Earlier topics that were already answered get at most one line.
+- type: жалоба (about another player), признание (the player reports their own violation), оспаривание (disputes an admin action), другое.
+- Check roles and antag status first: many "I got killed" tickets are settled by the attacker being an antag, or security acting with cause. Then check what the logs show before and after the event.
+- Participants marked "админ, staff" are confirmed staff. Do not ask whether they are admins.
+- priority: ВЫСОКИЙ if something is ongoing and damaging the round right now (mass killing, bombing, singularity or tesla loose, station-wide sabotage, harassment in progress, exploit or crash abuse). НИЗКИЙ for finished, minor events. Otherwise ОБЫЧНЫЙ.
+- If the logs show the author is being attacked right now or just died, say so.
+- The assessment is about the action the ticket is about: for жалоба what the accused did; for оспаривание whether this round's logs support the admin action; for признание the author's own act; for другое what the player reports. "скорее валидно": looks within the rules. "скорее нарушение": likely broke one. Do not recommend punishments. Prior violations and account matches go to "flags" and must not decide the assessment.
+- Interpret before hedging: the most likely reading plus one clarifying question, never only "смысл неясен".
+
+# Output
+Keep it short: the admin reads it in ten seconds. All fields together fit in 1000 characters. Do not repeat between fields. Quote at most two rules, from each only the sentence that matters. At most two checks unless a third is essential. Empty optional fields are null.
+
+JSON:
+{"priority": "ВЫСОКИЙ | ОБЫЧНЫЙ | НИЗКИЙ", "type": "жалоба | признание | оспаривание | другое", "gist": "кто, что случилось, чего хочет игрок", "participants": "username (персонаж, должность, антаг: да/нет, жив/мёртв), ...", "logs": "что подтверждают логи, с [L#], или в логах подтверждений нет", "discrepancies": null, "rules": "п. N: \"цитата\" or явно применимого правила нет", "assessment": "скорее валидно | скорее нарушение | неясно, почему", "confidence": "низкая | средняя | высокая", "check": "1-3 проверки", "flags": null, "draft": "готовый ответ игроку", "no_draft": null}
+
+# Server rules
+{{RULES}}

@@ -1,0 +1,15 @@
+marking-VoxFacialHairRuffBeard = Борода-воротник
+marking-VoxHairCropped = Короткая (вокс)
+marking-VoxHairRuffhawk = Взъерошенный ирокез
+marking-MothWingsAspen = Крылья осины
+marking-MothWingsAtlas = Крылья атласа
+marking-MothWingsBrown = Коричневые крылья
+marking-MothWingsDeathshead = Крылья мёртвой головы (ниан)
+marking-MothWingsLovers = Крылья влюблённых
+marking-MothWingsLuna = Лунные крылья (ниан)
+marking-MothWingsPlain = Простые крылья
+marking-MothWingsPoison = Ядовитые крылья
+marking-MothWingsRagged = Потрёпанные крылья
+marking-MothWingsReddish = Красноватые крылья
+marking-MothWingsSnow = Снежные крылья
+marking-MothWingsWitchking = Крылья короля-чародея

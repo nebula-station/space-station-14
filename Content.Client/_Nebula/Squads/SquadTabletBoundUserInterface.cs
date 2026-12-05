@@ -22,10 +22,13 @@ public sealed class SquadTabletBoundUserInterface(EntityUid owner, Enum uiKey) :
         _window.Monitor.PlaceOrderPressed += (squad, order, coordinates)
             => SendMessage(new SquadTabletPlaceOrderMessage(squad, order, coordinates));
         _window.Monitor.CancelOrderPressed += order => SendMessage(new SquadTabletCancelOrderMessage(order));
+        _window.Monitor.VoiceCommandPressed += (squad, command)
+            => SendMessage(new SquadTabletVoiceCommandMessage(squad, command));
         _window.Roster.CreateSquadPressed += (name, color, members)
             => SendMessage(new SquadTabletCreateSquadMessage(name, color, members));
         _window.Roster.DeleteSquadPressed += squad => SendMessage(new SquadTabletDeleteSquadMessage(squad));
         _window.Roster.AssignPressed += (record, squad) => SendMessage(new SquadTabletAssignMessage(record, squad));
+        _window.Roster.SetLeaderPressed += (squad, record) => SendMessage(new SquadTabletSetLeaderMessage(squad, record));
         _window.Tasks.CreateTaskPressed += (squad, record, title, description)
             => SendMessage(new SquadTabletCreateTaskMessage(squad, record, title, description));
         _window.Tasks.DeleteTaskPressed += task => SendMessage(new SquadTabletDeleteTaskMessage(task));

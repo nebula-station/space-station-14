@@ -200,6 +200,7 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.ZoomIn);
             AddButton(ContentKeyFunctions.ZoomOut);
             AddButton(ContentKeyFunctions.ResetZoom);
+            AddButton(ContentKeyFunctions.ToggleFocus); // Nebula - Monolith look ahead
 
             AddHeader("ui-options-header-interaction-basic");
             AddButton(EngineKeyFunctions.Use);
@@ -216,6 +217,15 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.MoveStoredItem);
             AddButton(ContentKeyFunctions.RotateStoredItem);
             AddButton(ContentKeyFunctions.SaveItemLocation);
+            // Nebula start
+            AddButton(ContentKeyFunctions.TogglePosing);
+            AddButton(ContentKeyFunctions.PosingOffsetLeft);
+            AddButton(ContentKeyFunctions.PosingOffsetRight);
+            AddButton(ContentKeyFunctions.PosingOffsetUp);
+            AddButton(ContentKeyFunctions.PosingOffsetDown);
+            AddButton(ContentKeyFunctions.PosingRotateNegative);
+            AddButton(ContentKeyFunctions.PosingRotatePositive);
+            // Nebula end
 
             AddHeader("ui-options-header-interaction-adv");
             AddButton(TraumaKeyFunctions.Tackle); // Trauma
@@ -324,6 +334,8 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.InspectEntity);
             AddButton(ContentKeyFunctions.InspectServerComponent);
             AddButton(ContentKeyFunctions.InspectClientComponent);
+            AddButton(ContentKeyFunctions.AdminAssistProofread); // Nebula
+            AddButton(ContentKeyFunctions.AdminAssistProofreadUndo); // Nebula
 
             foreach (var control in _keyControls.Values)
             {

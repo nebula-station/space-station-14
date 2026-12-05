@@ -72,25 +72,27 @@ public sealed partial class LayerMarkingItem : BoxContainer, ISearchableControl
     {
         base.EnteredTree();
 
-        _markingsModel.MarkingsReset += UpdateSelection;
-        _markingsModel.MarkingsChanged += MarkingsChanged;
+        // _markingsModel.MarkingsReset += UpdateSelection; // Nebula edit
+        // _markingsModel.MarkingsChanged += MarkingsChanged; // Nebula edit
     }
 
     protected override void ExitedTree()
     {
         base.ExitedTree();
 
-        _markingsModel.MarkingsReset -= UpdateSelection;
-        _markingsModel.MarkingsChanged -= MarkingsChanged;
+        // _markingsModel.MarkingsReset -= UpdateSelection; // Nebula edit
+        // _markingsModel.MarkingsChanged -= MarkingsChanged; // Nebula edit
     }
 
-    private void MarkingsChanged(ProtoId<OrganCategoryPrototype> organ, HumanoidVisualLayers layer)
-    {
-        if (_organ != organ ||  _layer != layer)
-            return;
-
-        UpdateSelection();
-    }
+    // Nebula start
+    // private void MarkingsChanged(ProtoId<OrganCategoryPrototype> organ, HumanoidVisualLayers layer)
+    // {
+    //     if (_organ != organ ||  _layer != layer)
+    //         return;
+    //
+    //     UpdateSelection();
+    // }
+    // Nebula end
 
     private void UpdateData()
     {
@@ -121,6 +123,8 @@ public sealed partial class LayerMarkingItem : BoxContainer, ISearchableControl
 
             _gradientControl?.SetGradient(marking.Gradient, GradientRoots(marking)); // Nebula edit
         }
+
+        UpdateSizeControl(selected); // Nebula - WolfGate
     }
 
     private void SelectButtonPressed(BaseButton.ButtonEventArgs args)
@@ -172,14 +176,19 @@ public sealed partial class LayerMarkingItem : BoxContainer, ISearchableControl
             var selector = new ColorSelectorSliders();
             selector.SelectorType = ColorSelectorSliders.ColorSelectorType.Hsv;
 
-            var label = _markingPrototype.Sprites[i] switch
+            // Nebula start
+            if (_markingPrototype.Sprites.Count > 1)
             {
-                SpriteSpecifier.Rsi rsi => Loc.TryGetString($"marking-{_markingPrototype.ID}-{rsi.RsiState}", out var name) ? name : rsi.RsiState, // Trauma - default to the state like r_hand if it isn't defined
-                SpriteSpecifier.Texture texture => Loc.GetString($"marking-{_markingPrototype.ID}-{texture.TexturePath.Filename}"),
-                _ => throw new InvalidOperationException("SpriteSpecifier not of known type"),
-            };
+                var label = _markingPrototype.Sprites[i] switch
+                {
+                    SpriteSpecifier.Rsi rsi => Loc.TryGetString($"marking-{_markingPrototype.ID}-{rsi.RsiState}", out var name) ? name : rsi.RsiState, // Trauma - default to the state like r_hand if it isn't defined
+                    SpriteSpecifier.Texture texture => Loc.GetString($"marking-{_markingPrototype.ID}-{texture.TexturePath.Filename}"),
+                    _ => throw new InvalidOperationException("SpriteSpecifier not of known type"),
+                };
 
-            container.AddChild(new Label { Text = label });
+                container.AddChild(new Label { Text = label });
+            }
+            // Nebula end
             container.AddChild(selector);
 
             selector.Color = marking.MarkingColors[i];

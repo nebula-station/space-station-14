@@ -1,0 +1,10 @@
+marking-HumanHairCurly = Curly
+marking-HumanHairGloomyMedium = Gloomy Medium Bangs
+marking-HumanHairHalfshaveSnout = Half-Shaved 2 (Trimmed)
+marking-HumanHairJessica = Jessica
+marking-HumanHairShorthair4 = Short 4
+marking-HumanHairSlimedropletAlt = Slime (Droplet Alt.)
+marking-HumanHairSlimetendrilsAlt = Slime (Tendrils Alt.)
+marking-HumanHairSpicy = Spicy
+marking-HumanHairTwintailFloor = Twintails (Floor Length)
+marking-HumanHairVeryshortovereye = Very Short (Over Eye)

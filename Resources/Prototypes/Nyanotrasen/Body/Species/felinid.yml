@@ -1,6 +1,7 @@
 - type: markingsGroup
   parent: Undergarments
   id: Felinid
+  artTone: _s # Nebula - WolfGate, human body sprites need the skin-toned genital art
   limits:
     enum.HumanoidVisualLayers.Hair:
       limit: 1
@@ -155,6 +156,7 @@
       methods: [ Touch ]
       effects:
       - !type:WashCreamPie
+      - !type:WashCumOverlay # Nebula
     - reagents: [ Water ]
       methods: [ Touch ]
       effects:
@@ -233,6 +235,10 @@
     data:
       sprite: _Trauma/empty.rsi
       state: empty
+  - type: OrganComponents # Nebula - tail wagging, ported from Monolith
+    onAdd:
+    - type: Wagging
+      action: ActionToggleWaggingVulpkanin
 
 - type: entity
   parent: [ OrganBaseArmLeft, OrganFelinidExternal ]

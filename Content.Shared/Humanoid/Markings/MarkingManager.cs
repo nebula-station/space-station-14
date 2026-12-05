@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Shared._Nebula.Humanoid.Markings;
 using Content.Shared.Body;
 using Content.Shared.Humanoid.Prototypes;
 using Robust.Shared.Prototypes;
@@ -18,6 +19,23 @@ public sealed partial class MarkingManager
 
     private FrozenDictionary<HumanoidVisualLayers, FrozenDictionary<string, MarkingPrototype>> _categorizedMarkings = default!;
     private FrozenDictionary<string, MarkingPrototype> _markings = default!;
+
+    // Nebula start - wagging variants are only applied by the wag toggle, never picked in the editor
+    /// <summary>
+    /// Suffix of animated marking variants swapped in by the wagging toggle.
+    /// </summary>
+    public const string WaggingSuffix = "Animated";
+
+    private FrozenSet<string> _waggingVariants = FrozenSet<string>.Empty;
+
+    /// <summary>
+    /// Whether the marking is the animated variant of another marking, used only while wagging.
+    /// </summary>
+    public bool IsWaggingVariant(string markingId)
+    {
+        return _waggingVariants.Contains(markingId);
+    }
+    // Nebula end
 
     public void Initialize()
     {
@@ -47,9 +65,17 @@ public sealed partial class MarkingManager
         }
 
         _markings = _prototype.EnumeratePrototypes<MarkingPrototype>().ToFrozenDictionary(x => x.ID);
+
+        // Nebula
+        _waggingVariants = _markings.Keys
+            .Where(id => id.Length > WaggingSuffix.Length
+                         && id.EndsWith(WaggingSuffix, StringComparison.Ordinal)
+                         && _markings.ContainsKey(id[..^WaggingSuffix.Length]))
+            .ToFrozenSet();
         _categorizedMarkings = markingDict.ToFrozenDictionary(
             x => x.Key,
             x => x.Value.ToFrozenDictionary());
+        CacheRecommendations(); // Nebula edit
     }
 
     public FrozenDictionary<string, MarkingPrototype> MarkingsByLayer(HumanoidVisualLayers category)
@@ -79,6 +105,9 @@ public sealed partial class MarkingManager
             if (!CanBeApplied(groupProto, sex, marking, whitelisted))
                 continue;
 
+            if (_waggingVariants.Contains(key)) // Nebula
+                continue;
+
             res.Add(key, marking);
         }
 
@@ -98,7 +127,7 @@ public sealed partial class MarkingManager
 
     private void OnPrototypeReload(PrototypesReloadedEventArgs args)
     {
-        if (args.WasModified<MarkingPrototype>())
+        if (args.WasModified<MarkingPrototype>() || args.WasModified<MarkingRecommendationPrototype>()) // Nebula edit
             CachePrototypes();
     }
 
@@ -119,6 +148,10 @@ public sealed partial class MarkingManager
 
     private bool CanBeApplied(MarkingsGroupPrototype group, Sex sex, MarkingPrototype prototype, bool whitelisted)
     {
+        // Nebula - per layer blacklist of the group
+        if (group.Limits.GetValueOrDefault(prototype.BodyPart)?.Blacklist.Contains(prototype.ID) == true)
+            return false;
+
         if (prototype.GroupWhitelist == null)
         {
             if (whitelisted)
@@ -150,7 +183,8 @@ public sealed partial class MarkingManager
 
                 // Nebula start
                 var gradient = markings[i].Gradient?.Sanitized();
-                markings[i] = markings[i] with { Gradient = gradient };
+                var size = marking.SanitizeSize(markings[i].Size); // Nebula - WolfGate
+                markings[i] = markings[i] with { Gradient = gradient, Size = size }; // Nebula - WolfGate
                 // Nebula end
 
                 var existingColors = markings[i].MarkingColors;
@@ -172,12 +206,12 @@ public sealed partial class MarkingManager
                         missingColors = Enumerable.Repeat(existingColors[^1], numMissingColors);
                     }
 
-                    markings[i] = new Marking(marking.ID, existingColors.Concat(missingColors)) { Gradient = gradient }; // Nebula edit
+                    markings[i] = new Marking(marking.ID, existingColors.Concat(missingColors)) { Gradient = gradient, Size = size }; // Nebula edit
                 }
                 // If there are more colors than sprites, drop the extras
                 else if (marking.Sprites.Count < existingColors.Count)
                 {
-                    markings[i] = new Marking(marking.ID, existingColors.Take(marking.Sprites.Count)) { Gradient = gradient }; // Nebula edit
+                    markings[i] = new Marking(marking.ID, existingColors.Take(marking.Sprites.Count)) { Gradient = gradient, Size = size }; // Nebula edit
                 }
             }
         }

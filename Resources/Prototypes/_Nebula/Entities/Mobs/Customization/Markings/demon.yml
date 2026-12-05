@@ -377,63 +377,63 @@
 
 - type: marking
   id: DemonBodyCowSpots
-  bodyPart: Overlay
+  bodyPart: BodyOverlay
   sprites:
   - sprite: _Nebula/Mobs/Species/Demon/markings.rsi
     state: cow_spots
 
 - type: marking
   id: DemonBodyGuardStripes
-  bodyPart: Overlay
+  bodyPart: BodyOverlay
   sprites:
   - sprite: _Nebula/Mobs/Species/Demon/markings.rsi
     state: guards_stripes
 
 - type: marking
   id: DemonBodyLinesEmperos
-  bodyPart: Overlay
+  bodyPart: BodyOverlay
   sprites:
   - sprite: _Nebula/Mobs/Species/Demon/markings.rsi
     state: lines_emperos
 
 - type: marking
   id: DemonBodyQueenLines
-  bodyPart: Overlay
+  bodyPart: BodyOverlay
   sprites:
   - sprite: _Nebula/Mobs/Species/Demon/markings.rsi
     state: queen_lines
 
 - type: marking
   id: DemonBodyTreeLines
-  bodyPart: Overlay
+  bodyPart: BodyOverlay
   sprites:
   - sprite: _Nebula/Mobs/Species/Demon/markings.rsi
     state: tree_lines
 
 - type: marking
   id: DemonBodyTrinitySpots
-  bodyPart: Overlay
+  bodyPart: BodyOverlay
   sprites:
   - sprite: _Nebula/Mobs/Species/Demon/markings.rsi
     state: trinity_spots
 
 - type: marking
   id: DemonBodyAratakiPainting
-  bodyPart: Overlay
+  bodyPart: BodyOverlay
   sprites:
   - sprite: _Nebula/Mobs/Species/Demon/markings.rsi
     state: arataki_painting
 
 - type: marking
   id: DemonBodyGradientPaint
-  bodyPart: Overlay
+  bodyPart: BodyOverlay
   sprites:
   - sprite: _Nebula/Mobs/Species/Demon/markings.rsi
     state: gradient_paint
 
 - type: marking
   id: DemonBodySkeleton
-  bodyPart: Overlay
+  bodyPart: BodyOverlay
   sprites:
   - sprite: _Nebula/Mobs/Species/Demon/markings.rsi
     state: skeleton
@@ -521,3 +521,38 @@
   sprites:
   - sprite: _Nebula/Mobs/Customization/Demon/demondrake.rsi
     state: r_drake_arm
+
+# Nebula - wagging variants ported from Monolith (Wega), applied only by the wag toggle
+- type: marking
+  id: DemonTailDefaultAnimated
+  bodyPart: Tail
+  sprites:
+  - sprite: _Nebula/Mobs/Species/Demon/tails_wagging.rsi
+    state: tail_waggin
+
+- type: marking
+  id: DemonTail1Animated
+  bodyPart: Tail
+  sprites:
+  - sprite: _Nebula/Mobs/Species/Demon/tails_wagging.rsi
+    state: tail_waggin
+  - sprite: _Nebula/Mobs/Species/Demon/tails_wagging.rsi
+    state: demon_tail_waggin
+
+- type: marking
+  id: DemonTailLongAnimated
+  bodyPart: Tail
+  sprites:
+  - sprite: _Nebula/Mobs/Species/Demon/tails_wagging.rsi
+    state: tail_waggin
+  - sprite: _Nebula/Mobs/Species/Demon/tails_wagging.rsi
+    state: long_waggin
+
+- type: marking
+  id: DemonTailUpAnimated
+  bodyPart: Tail
+  sprites:
+  - sprite: _Nebula/Mobs/Species/Demon/tails_wagging.rsi
+    state: tail_waggin
+  - sprite: _Nebula/Mobs/Species/Demon/tails_wagging.rsi
+    state: up_waggin

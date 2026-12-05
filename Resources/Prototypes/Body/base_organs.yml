@@ -5,6 +5,25 @@
 - type: markingsGroup
   id: Undergarments
   limits:
+    # Nebula start
+    enum.HumanoidVisualLayers.BodyOverlay:
+      limit: 6
+      required: false
+    # Nebula end
+    # Nebula start - WolfGate, genitals are opt-in and never rolled for random profiles
+    enum.HumanoidVisualLayers.Breasts:
+      limit: 1
+      required: false
+      weight: 0
+    enum.HumanoidVisualLayers.Vagina:
+      limit: 1
+      required: false
+      weight: 0
+    enum.HumanoidVisualLayers.Penis:
+      limit: 1
+      required: false
+      weight: 0
+    # Nebula end
     enum.HumanoidVisualLayers.UndergarmentTop:
       limit: 1
       required: false
@@ -65,10 +84,16 @@
       - Chest
       - Tail
       - Overlay
+      - BodyOverlay # Nebula edit
       - TailOverlay
-      - UndergarmentTop
-      - UndergarmentBottom
+      # - UndergarmentTop # Nebula edit
+      # - UndergarmentBottom # Nebula edit
       - Special
+      # Nebula start - WolfGate
+      - Breasts
+      - Vagina
+      - Penis
+      # Nebula end
 
 - type: entity
   parent:
@@ -155,6 +180,7 @@
   name: left hand
   abstract: true
   components:
+  - type: ParentOrgan # Nebula edit
   - type: Organ
     category: HandLeft
   - type: HandOrgan
@@ -180,6 +206,7 @@
   name: right hand
   abstract: true
   components:
+  - type: ParentOrgan # Nebula edit
   - type: Organ
     category: HandRight
   - type: HandOrgan

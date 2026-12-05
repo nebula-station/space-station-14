@@ -17,6 +17,7 @@
     - id: ReinforcementCallerHoP
     - id: ArmoryOverrideKeyComponents
     - id: BoxSkillChipsService
+    - id: FaxPager # Nebula
 
 - type: entityTable
   id: LockerFillChiefEngineerTrauma
@@ -30,9 +31,11 @@
     - id: CartridgeRocketSingularityBuster
     - id: WeaponLauncherSingularityBuster
     - id: ArmoryOverrideKeyComponents
-    - id: Intellicard # Robotics is engi now
-    - id: FreeformLawboard
-    - id: MMI
+    # Nebula start
+    # - id: Intellicard # Robotics is engi now
+    # - id: FreeformLawboard
+    # - id: MMI
+    # Nebula end
 
 - type: entityTable
   id: LockerFillChiefMedicalOfficerTrauma
@@ -59,6 +62,10 @@
       prob: 0.15
     - id: ArmoryOverrideKeyComponents
     - id: ClothingOuterArmorReactiveRD
+    # Nebula start
+    - id: MMI
+    - id: FreeformLawboard
+    # Nebula end
 
 - type: entityTable
   id: LockerFillHeadOfSecurityTrauma
@@ -75,3 +82,4 @@
   table: !type:AllSelector
     children:
     - id: ArmoryOverrideKeyComponents
+    - id: FaxPager # Nebula

@@ -10,3 +10,108 @@ Entries:
   url: https://github.com/
   avatar_url: https://avatars.githubusercontent.com/u/110207359?v=4
   title: Test
+- author: DefinitelyNotMori
+  changes:
+    - type: Fix
+      message: Починил баг перезагрузки окружения во время игры
+  id: 2
+  time: '2026-11-14T11:51:29.0000000+00:00'
+  url: https://github.com/nebula-station/space-station-14/pull/88
+  avatar_url: https://avatars.githubusercontent.com/u/92030026?v=4
+  title: '[Fix] Full state resets from virtual item deletion'
+- author: plasmagh0st
+  changes:
+    - type: Fix
+      message: Карта Silly снова окружена морем
+    - type: Fix
+      message: >-
+        Полоски приоритета в списке ахелпов больше не дублируются после
+        перезахода админа
+  id: 3
+  time: '2026-11-15T16:28:49.0000000+00:00'
+  url: https://github.com/nebula-station/space-station-14/pull/91
+  avatar_url: https://avatars.githubusercontent.com/u/302218122?v=4
+  title: Minor fixes
+- author: plasmagh0st
+  changes:
+    - type: Add
+      message: Добавлены усиленные (Extended) версии ОБР
+  id: 4
+  time: '2026-11-15T16:42:59.0000000+00:00'
+  url: https://github.com/nebula-station/space-station-14/pull/92
+  avatar_url: https://avatars.githubusercontent.com/u/302218122?v=4
+  title: '[Add] Extended ERT gamerules'
+- author: DefinitelyNotMori
+  changes:
+    - type: Add
+      message: Лактация через черту
+  id: 5
+  time: '2026-11-15T16:45:15.0000000+00:00'
+  url: https://github.com/nebula-station/space-station-14/pull/93
+  avatar_url: https://avatars.githubusercontent.com/u/92030026?v=4
+  title: '[Add] Lactation'
+- author: plasmagh0st
+  changes:
+    - type: Tweak
+      message: Из шаттла усиленного ОБР убран сейф импульсных карабинов
+  id: 6
+  time: '2026-11-16T19:45:50.0000000+00:00'
+  url: https://github.com/nebula-station/space-station-14/pull/96
+  avatar_url: https://avatars.githubusercontent.com/u/302218122?v=4
+  title: '[Tweak] Remove Impulse vaults from Extended ships'
+- author: plasmagh0st
+  changes:
+    - type: Add
+      message: Больше видов ОБР
+  id: 7
+  time: '2026-11-18T11:00:19.0000000+00:00'
+  url: https://github.com/nebula-station/space-station-14/pull/102
+  avatar_url: https://avatars.githubusercontent.com/u/302218122?v=4
+  title: '[Add] Variabilities of ERT'
+- author: Plasmagh0st
+  changes:
+    - type: Add
+      message: Добавлены пейджеры для факсов
+  id: 8
+  time: '2026-11-19T21:15:18.0000000+00:00'
+  url: https://github.com/nebula-station/space-station-14/pull/103
+  avatar_url: https://avatars.githubusercontent.com/u/302218122?v=4
+  title: '[Add] Fax pagers'
+- author: yellow-apple34
+  changes:
+    - type: Add
+      message: Добавлена озвучка ОБР
+  id: 9
+  time: '2026-11-20T21:31:14.0000000+00:00'
+  url: https://github.com/nebula-station/space-station-14/pull/114
+  avatar_url: https://avatars.githubusercontent.com/u/302218122?v=4
+  title: '[Add] ERT announcement sounds'
+- author: plasmagh0st
+  changes:
+    - type: Fix
+      message: исправил ОБР не знает языков
+  id: 10
+  time: '2026-11-20T21:31:42.0000000+00:00'
+  url: https://github.com/nebula-station/space-station-14/pull/113
+  avatar_url: https://avatars.githubusercontent.com/u/302218122?v=4
+  title: '[Fix] ERT TauCetiBasic language'
+- author: plasmagh0st
+  changes:
+    - type: Add
+      message: >-
+        Добавил звук к бодикамерам и добавил возможность просматривать клипы с
+        бодикамер через специальную консоль
+  id: 11
+  time: '2026-11-22T20:29:39.0000000+00:00'
+  url: https://github.com/nebula-station/space-station-14/pull/118
+  avatar_url: https://avatars.githubusercontent.com/u/302218122?v=4
+  title: '[Add] Bodycam footage'
+- author: plasmagh0st
+  changes:
+    - type: Add
+      message: Невероятно крутое обновление админ панельки нейросетей
+  id: 12
+  time: '2026-12-01T16:43:31.0000000+00:00'
+  url: https://github.com/nebula-station/space-station-14/pull/122
+  avatar_url: https://avatars.githubusercontent.com/u/302218122?v=4
+  title: '[Add] Admin Assist v2'

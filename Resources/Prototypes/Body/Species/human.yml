@@ -1,6 +1,7 @@
 - type: markingsGroup
   parent: Undergarments
   id: Human
+  artTone: _s # Nebula - WolfGate, human body sprites need the skin-toned genital art
   limits:
     enum.HumanoidVisualLayers.HeadTop:
       limit: 6
@@ -95,6 +96,7 @@
     organs:
       Torso: OrganHumanTorso
       Head: OrganHumanHead
+      Tail: OrganHumanTail # Nebula edit
       ArmLeft: OrganHumanArmLeft
       ArmRight: OrganHumanArmRight
       HandRight: OrganHumanHandRight
@@ -196,7 +198,7 @@
       group: Human
 
 - type: entity
-  parent: [ OrganBaseTorsoSexed, OrganBaseTorso, OrganHumanExternal ]
+  parent: [ OrganBaseTorsoSexed, OrganBaseTorsoTailed, OrganHumanExternal ] # Nebula edit
   id: OrganHumanTorso
 
 - type: entity

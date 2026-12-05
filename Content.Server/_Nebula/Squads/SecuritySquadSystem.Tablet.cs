@@ -19,7 +19,7 @@ public sealed partial class SecuritySquadSystem
 {
     private static readonly EntProtoId BrigTimer = "BrigTimer";
     private static readonly TimeSpan CombatTime = TimeSpan.FromSeconds(5);
-    private static readonly TimeSpan EnemyMarkTime = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan EnemyMarkTime = TimeSpan.FromSeconds(6);
     private static readonly TimeSpan CombatWindow = TimeSpan.FromSeconds(2);
     private static readonly FixedPoint2 CombatDamage = 20;
     private static readonly TimeSpan TabletRefreshInterval = TimeSpan.FromSeconds(0.5);
@@ -114,6 +114,21 @@ public sealed partial class SecuritySquadSystem
     }
 
     [SubscribeLocalEvent]
+    private void HandleSetLeaderMessage(Entity<SquadTabletComponent> ent, ref SquadTabletSetLeaderMessage args)
+    {
+        if (!TryGetActorStation(ent, args.Actor, out var station))
+            return;
+
+        var key = new StationRecordKey(args.Record, station);
+        if (!_records.TryGetRecord<GeneralStationRecord>(key, out var record)
+            || !TrySetLeader(key, args.Squad))
+            return;
+
+        _adminLog.Add(LogType.Action, LogImpact.Low,
+            $"{ToPrettyString(args.Actor):user} made {record.Name} the leader of security squad {args.Squad}");
+    }
+
+    [SubscribeLocalEvent]
     private void HandlePlaceOrderMessage(Entity<SquadTabletComponent> ent, ref SquadTabletPlaceOrderMessage args)
     {
         if (!TryGetActorStation(ent, args.Actor, out var station)
@@ -133,6 +148,17 @@ public sealed partial class SecuritySquadSystem
 
         _adminLog.Add(LogType.Action, LogImpact.Low,
             $"{ToPrettyString(args.Actor):user} cancelled order {order.Order} of security squad {order.Squad}");
+    }
+
+    [SubscribeLocalEvent]
+    private void HandleVoiceCommandMessage(Entity<SquadTabletComponent> ent, ref SquadTabletVoiceCommandMessage args)
+    {
+        if (!TryGetActorStation(ent, args.Actor, out var station)
+            || !TryPlayVoiceCommand(station, args.Squad, args.Command))
+            return;
+
+        _adminLog.Add(LogType.Action, LogImpact.Low,
+            $"{ToPrettyString(args.Actor):user} gave voice command {args.Command} to security squad {args.Squad}");
     }
 
     [SubscribeLocalEvent]
@@ -286,7 +312,14 @@ public sealed partial class SecuritySquadSystem
                         members.Add(BuildMember(key.Id, record, mobs, sensors));
                 }
 
-                squadStates.Add(new SquadTabletSquad { Id = squad.Id, Name = squad.Name, Color = squad.Color, Members = members });
+                squadStates.Add(new SquadTabletSquad
+                {
+                    Id = squad.Id,
+                    Name = squad.Name,
+                    Color = squad.Color,
+                    Members = members,
+                    NextVoiceCommand = squad.NextVoiceCommand,
+                });
             }
 
             foreach (var order in squads.Orders)

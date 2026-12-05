@@ -187,6 +187,7 @@
     # </Trauma>
     - SecurityWeaponsStatic
     - SecurityAmmoStatic
+    - SecurityAmmoHighCaliberStatic # Nebula edit
     # - SyndicateAmmoStatic # Trauma
   - type: BlueprintReceiver
     whitelist:
@@ -404,7 +405,7 @@
     - MedicalCybernetics
     - AdvancedCybernetics
     - PowerAugments
-    - ToolAugments
+    # - ToolAugments # Nebula edit
     - PowerCells
     # <Trauma>
     - TraumaCybernetics
@@ -496,6 +497,8 @@
     - SecurityEquipmentStatic
     - SecurityPracticeStatic
     - SecurityAmmoStatic
+    - SecurityAmmoHighCaliberStatic # Nebula edit
+    - SecurityPulseAmmoStatic # Nebula edit
     - SecurityWeaponsStatic
     # Goobstation
     - SecurityEquipmentStaticGoob
@@ -523,6 +526,7 @@
     - MechWeaponsSecurityHeavy
     - SecurityAmmoGoob
     - SecurityCybernetics
+    - CyberwareSecurity # Nebula edit
     # - ServiceWeapons
     - SpecOpsGoogles
     - PowerCells
@@ -564,6 +568,7 @@
       unlitRunningState: unlit-building
       staticPacks:
       - SecurityAmmoStatic
+      - SecurityAmmoHighCaliberStatic # Nebula edit
     # - type: EmagLatheRecipes
     #   emagStaticPacks:
       # - SyndicateAmmoStatic # Trauma
@@ -637,6 +642,10 @@
     - TraumaCybernetics
     # </Trauma>
     - Chemistry
+    # Nebula start
+    - CyberwareMedical
+    - CyberwareCommon
+    # Nebula end
   - type: Machine
     board: MedicalTechFabCircuitboard
   - type: StealTarget

@@ -40,6 +40,13 @@ namespace Content.Shared.Humanoid
         StencilMask,
         Ensnare,
         Fire,
+        BodyOverlay, // Nebula edit
+        // Nebula start - WolfGate
+        Breasts,
+        BreastsBehind,
+        Vagina,
+        Penis,
+        // Nebula end
 
     }
 }

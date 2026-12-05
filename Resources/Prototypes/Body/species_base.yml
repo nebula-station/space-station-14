@@ -111,6 +111,7 @@
       methods: [Touch]
       effects:
       - !type:WashCreamPie
+      - !type:WashCumOverlay # Nebula
   - type: StatusEffects
     allowed:
     # <Trauma>
@@ -211,6 +212,10 @@
     healRate: 4
     speedModifierThresholds:
       Hard: 0.7
+  - type: Posing
+  - type: Humanity
+    speciesBonus:
+      Human: 1
   # Nebula end
 
 - type: entity

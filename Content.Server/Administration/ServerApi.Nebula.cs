@@ -16,6 +16,8 @@ public sealed partial class ServerApi
     private void InitializeNebulaPart()
     {
         RegisterHandler(HttpMethod.Post, "/linking/update", RequestUpdateDiscordLinkingData);
+        InitializeRoundState();
+        InitializeLive();
     }
 
     private async Task RequestUpdateDiscordLinkingData(IStatusHandlerContext context)

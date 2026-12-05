@@ -1,0 +1,36 @@
+[project]
+name = "admin-assist"
+version = "0.1.0"
+description = "Nebula Admin Assist sidecar: A-Help briefings"
+requires-python = ">=3.12"
+dependencies = [
+    "asyncpg>=0.30",
+    "httpx>=0.27",
+    "mcp>=2.3.0",
+    "pymorphy3>=2.0.6",
+    "pymorphy3-dicts-ru>=2.4.417150.4580142",
+    "pyyaml>=6.0.2",
+    "snowballstemmer>=3",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+]
+mcp = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["admin_assist"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = [
+    "db: needs the local docker Postgres (docker compose up -d); skipped when it is not reachable",
+]

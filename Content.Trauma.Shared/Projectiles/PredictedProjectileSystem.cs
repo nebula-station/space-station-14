@@ -2,6 +2,8 @@
 
 using Content.Goobstation.Common.Weapons.Penetration;
 using Content.Medical.Common.Targeting;
+using Content.Shared._ES.Camera;
+using Content.Shared._Nebula.Weapons.Ranged;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Destructible;
 using Content.Shared.Effects;
@@ -46,6 +48,12 @@ public sealed partial class PredictedProjectileSystem : EntitySystem
     [Dependency] private EntityQuery<ProjectileComponent> _query = default!;
     [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
     [Dependency] private EntityQuery<FixturesComponent> _fixturesQuery = default!;
+
+    // Nebula start
+    [Dependency] private ESScreenshakeSystem _shake = default!;
+
+    private static readonly ESScreenshakeParameters HitShake = new(0.45f, 1.1f, 0.04f);
+    // Nebula end
 
     [SubscribeLocalEvent]
     private void OnStartCollide(Entity<ProjectileComponent> ent, ref StartCollideEvent args)
@@ -145,6 +153,14 @@ public sealed partial class PredictedProjectileSystem : EntitySystem
         var damageEv = new BeforeProjectileHitEvent(comp.Damage, target, shooter);
         RaiseLocalEvent(uid, ref damageEv);
         var dmg = damageEv.Damage * _damageable.UniversalProjectileDamageModifier;
+        // Nebula start
+        if (shooter is { } user)
+        {
+            var userEv = new GetUserRangedDamageEvent(target, dmg);
+            RaiseLocalEvent(user, ref userEv);
+            dmg = userEv.Damage;
+        }
+        // Nebula end
         var ev = new ProjectileHitEvent(dmg, target, shooter);
         RaiseLocalEvent(uid, ref ev);
 
@@ -200,11 +216,12 @@ public sealed partial class PredictedProjectileSystem : EntitySystem
                 _gun.PlayImpactSound(target, dmg, comp.SoundHit, comp.ForceSound);
 
                 if (!ourBody.LinearVelocity.IsLengthZero() && _timing.IsFirstTimePredicted)
-                    _recoil.KickCamera(target, ourBody.LinearVelocity.Normalized());
+                    _recoil.KickCamera(target, ourBody.LinearVelocity.Normalized() * 0.08f); // Nebula edit
+                _shake.Screenshake(target, HitShake, null); // Nebula edit
             }
 
             if (comp.DeleteOnCollide && comp.ProjectileSpent)
-                QueueDel(uid);
+                PredictedQueueDel(uid);
 
             if (comp.ImpactEffect != null && TryComp(uid, out TransformComponent? xform) && _timing.IsFirstTimePredicted)
             {
