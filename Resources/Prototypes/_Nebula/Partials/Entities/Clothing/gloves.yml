@@ -26,9 +26,6 @@
         Slash: 0.5
         Piercing: 0.5
         Heat: 0.5
-  - type: ExplosionResistance
-    damageCoefficient: 0.5
-    worn: false
 
 - type: entity
   id: ClothingHandsGlovesGuerrilla
@@ -42,9 +39,6 @@
         Slash: 0.5
         Piercing: 0.5
         Heat: 0.5
-  - type: ExplosionResistance
-    damageCoefficient: 0.5
-    worn: false
 
 - type: entity
   id: ClothingHandsGlovesNorthStar
