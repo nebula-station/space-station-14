@@ -321,7 +321,7 @@
     reason: entity-condition-popup-not-vox-raider
     conditions:
     - !type:SpeciesCondition
-      species: Vox
+      species: [Vox]
 
 # Detective's Hardsuit
 
