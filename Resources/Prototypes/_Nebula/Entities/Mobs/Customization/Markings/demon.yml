@@ -173,6 +173,13 @@
     state: ox_ears
 
 - type: marking
+  id: DemonHugeEars
+  bodyPart: HeadSide
+  sprites:
+  - sprite: _Nebula/Mobs/Species/Demon/markings.rsi
+    state: ears_huge
+
+- type: marking
   id: DemonCowHorns
   bodyPart: HeadTop
   sprites:
