@@ -1425,6 +1425,10 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("TEXT")
                         .HasColumnName("knowledge_mastery");
 
+                    b.Property<string>("MarkingLayerOrder")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("marking_layer_order");
+
                     b.Property<byte[]>("Markings")
                         .HasColumnType("jsonb")
                         .HasColumnName("markings");

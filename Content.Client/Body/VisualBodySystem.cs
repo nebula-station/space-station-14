@@ -30,6 +30,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<VisualBodyComponent, AfterAutoHandleStateEvent>(OnMarkingLayerOrderState); // Nebula edit
         InitializeGenitals(); // Nebula - WolfGate
 
         SubscribeLocalEvent<VisualOrganComponent, OrganGotInsertedEvent>(OnOrganGotInserted);
@@ -214,6 +215,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         if (!Resolve(target, ref target.Comp, false)) // Trauma - no shit test fails
             return;
 
+        var markingAnchors = GetMarkingLayerAnchors(target); // Nebula edit
         var applied = new List<Marking>();
         foreach (var marking in AllMarkings(ent))
         {
@@ -223,6 +225,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
             if (!_sprite.LayerMapTryGet(target, proto.BodyPart, out var index, true)
                 || !_sprite.TryGetLayer(target, index, out var bodypartLayer, true))
                 continue;
+
+            index = GetMarkingLayerIndex(target, markingAnchors, proto.BodyPart, index); // Nebula edit
 
             ent.Comp.MarkingsDisplacement.TryGetValue(proto.BodyPart, out var displacement);
 

@@ -59,6 +59,8 @@ public abstract partial class SharedVisualBodySystem
         if (!Resolve(source, ref source.Comp) || !Resolve(target, ref target.Comp))
             return;
 
+        CopyMarkingLayerOrder(source, target); // Nebula edit
+
         var sourceOrgans = _container.EnsureContainer<Container>(source, BodyComponent.ContainerID);
 
         foreach (var sourceOrgan in sourceOrgans.ContainedEntities)
@@ -156,6 +158,8 @@ public abstract partial class SharedVisualBodySystem
             SkinColor = appearance.SkinColor,
             EyeColor = appearance.EyeColor,
         });
+
+        SetMarkingLayerOrder((ent.Owner, ent.Comp), appearance.MarkingLayerOrder); // Nebula edit
 
         var markingsEvt = new ApplyOrganMarkingsEvent(appearance.Markings);
         RaiseLocalEvent(ent, ref markingsEvt);

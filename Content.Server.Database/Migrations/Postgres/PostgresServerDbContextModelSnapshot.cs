@@ -1500,6 +1500,10 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("text")
                         .HasColumnName("knowledge_mastery");
 
+                    b.Property<string>("MarkingLayerOrder")
+                        .HasColumnType("text")
+                        .HasColumnName("marking_layer_order");
+
                     b.Property<JsonDocument>("Markings")
                         .HasColumnType("jsonb")
                         .HasColumnName("markings");
