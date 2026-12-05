@@ -16,6 +16,8 @@ public enum PlaytimeAccess : byte
 
 public static class PlaytimeAccessExtensions
 {
+    private static readonly ProtoId<DepartmentPrototype> CommandDepartment = "Command";
+
     public static bool Bypasses(this PlaytimeAccess access, JobRequirement requirement)
     {
         return (access is PlaytimeAccess.NonCommand or PlaytimeAccess.All)
@@ -25,7 +27,7 @@ public static class PlaytimeAccessExtensions
     public static PlaytimeAccess ForJob(this PlaytimeAccess access, IPrototypeManager prototypes, ProtoId<JobPrototype> job)
     {
         if (access == PlaytimeAccess.NonCommand
-            && (!prototypes.TryIndex<DepartmentPrototype>("Command", out var command) || command.Roles.Contains(job)))
+            && (!prototypes.TryIndex(CommandDepartment, out var command) || command.Roles.Contains(job)))
         {
             return PlaytimeAccess.Normal;
         }
