@@ -1,11 +1,7 @@
 {
     "version": 1,
     "license": "CC-BY-SA-3.0",
-<<<<<<<< HEAD:Resources/Textures/_Trauma/Objects/Patreon/elk77420carton.rsi/meta.json
-    "copyright": "elk77420 (Github) Multitool sprite inspired by https://github.com/ParadiseSS13/Paradise/blob/7a4a1f25fa90f80f1804fb07531333e455428032/icons/obj/tools.dmi",
-========
     "copyright": "Programmer art by Citrea (someone make better ones?)",
->>>>>>>> origin/master:Resources/Textures/_Starlight/Objects/Weapons/Melee/claws.rsi/meta.json
     "size": {
         "x": 32,
         "y": 32
@@ -15,27 +11,15 @@
             "name": "icon"
         },
         {
-<<<<<<<< HEAD:Resources/Textures/_Trauma/Objects/Patreon/elk77420carton.rsi/meta.json
-            "name": "open"
-        },
-        {
-            "name": "closed"
-        },
-        {
-========
->>>>>>>> origin/master:Resources/Textures/_Starlight/Objects/Weapons/Melee/claws.rsi/meta.json
             "name": "inhand-left",
             "directions": 4
         },
         {
             "name": "inhand-right",
-<<<<<<<< HEAD:Resources/Textures/_Trauma/Objects/Patreon/elk77420carton.rsi/meta.json
-========
             "directions": 4
         },
         {
             "name": "equipped-HAND",
->>>>>>>> origin/master:Resources/Textures/_Starlight/Objects/Weapons/Melee/claws.rsi/meta.json
             "directions": 4
         }
     ]
