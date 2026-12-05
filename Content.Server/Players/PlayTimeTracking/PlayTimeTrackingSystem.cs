@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._Nebula.Discord.Linking; // Nebula edit
 using Content.Server.Administration;
 using Content.Server.Administration.Managers;
 using Content.Server.Afk;
@@ -6,6 +7,7 @@ using Content.Server.GameTicking;
 using Content.Server.GameTicking.Events;
 using Content.Server.Preferences.Managers;
 using Content.Server.Station.Events;
+using Content.Shared._Nebula.Roles; // Nebula edit
 using Content.Shared.Afk.Events;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
@@ -29,6 +31,7 @@ namespace Content.Server.Players.PlayTimeTracking;
 /// </summary>
 public sealed partial class PlayTimeTrackingSystem : EntitySystem
 {
+    [Dependency] private DiscordLinkingSystem _discordLinking = default!; // Nebula edit
     [Dependency] private IAdminManager _adminManager = default!;
     [Dependency] private IAfkManager _afk = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -256,7 +259,8 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
             EntityManager,
             ProtoMan,
             (HumanoidCharacterProfile?)
-            _preferencesManager.GetPreferences(player.UserId).SelectedCharacter);
+            _preferencesManager.GetPreferences(player.UserId).SelectedCharacter,
+            _discordLinking.GetPlaytimeAccess(player.UserId).ForJob(ProtoMan, job)); // Nebula edit
     }
 
     /// <summary>
@@ -284,7 +288,8 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
             EntityManager,
             ProtoMan,
             (HumanoidCharacterProfile?)
-            _preferencesManager.GetPreferences(player.UserId).SelectedCharacter);
+            _preferencesManager.GetPreferences(player.UserId).SelectedCharacter,
+            _discordLinking.GetPlaytimeAccess(player.UserId)); // Nebula edit
     }
 
     public HashSet<ProtoId<JobPrototype>> GetDisallowedJobs(ICommonSession player)
@@ -301,7 +306,9 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
 
         foreach (var job in ProtoMan.EnumeratePrototypes<JobPrototype>())
         {
-            if (!JobRequirements.TryRequirementsMet(job, playTimes, out _, EntityManager, ProtoMan, (HumanoidCharacterProfile?) _preferencesManager.GetPreferences(player.UserId).SelectedCharacter))
+            if (!JobRequirements.TryRequirementsMet(job, playTimes, out _, EntityManager, ProtoMan,
+                (HumanoidCharacterProfile?) _preferencesManager.GetPreferences(player.UserId).SelectedCharacter,
+                _discordLinking.GetPlaytimeAccess(player.UserId).ForJob(ProtoMan, job.ID))) // Nebula edit
                 roles.Add(job.ID);
         }
 
@@ -324,7 +331,9 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
         for (var i = 0; i < jobs.Count; i++)
         {
             if (ProtoMan.Resolve(jobs[i], out var job)
-                && JobRequirements.TryRequirementsMet(job, playTimes, out _, EntityManager, ProtoMan, (HumanoidCharacterProfile?) _preferencesManager.GetPreferences(userId).SelectedCharacter))
+                && JobRequirements.TryRequirementsMet(job, playTimes, out _, EntityManager, ProtoMan,
+                    (HumanoidCharacterProfile?) _preferencesManager.GetPreferences(userId).SelectedCharacter,
+                    _discordLinking.GetPlaytimeAccess(player.UserId).ForJob(ProtoMan, jobs[i]))) // Nebula edit
             {
                 continue;
             }
