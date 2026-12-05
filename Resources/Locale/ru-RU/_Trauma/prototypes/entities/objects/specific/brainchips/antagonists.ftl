@@ -14,3 +14,6 @@ ent-SkillChipSyndieSoldierTeamLeader = MRAM-чип (лидер Синдикат�
     .desc = Стерилизованная сборка микрочипов, напрямую взаимодействующая с мозгом. Эта перепрошивает мозг, давая рефлексы и врождённое знание оружия.
 ent-SkillChipSyndieVisitor = MRAM-чип (гость Синдиката)
     .desc = Стерилизованная сборка микрочипов, напрямую взаимодействующая с мозгом. Эта перепрошивает мозг, давая рефлексы и врождённое знание оружия.
+
+ent-SkillChipMagicalKnowledge = { uplink-skill-chip-magic-knowledge-name }
+    .desc = { uplink-skill-chip-magic-knowledge-desc }

@@ -222,6 +222,11 @@
     sprite: Objects/Weapons/Guns/Snipers/flintlock.rsi
   - type: Clothing
     sprite: Objects/Weapons/Guns/Snipers/flintlock.rsi
+    # Nebula start
+    slots:
+    - Back
+    - suitStorage
+    # Nebula end
   - type: UseDelayOnShoot
   - type: UseDelay
     delay: 8 #it's a flintlock

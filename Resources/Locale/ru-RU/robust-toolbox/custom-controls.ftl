@@ -10,3 +10,5 @@ tile-spawn-window-mirror-button-text = Отзеркалить тайлы
 tile-spawn-window-title = Размещение тайлов
 window-clear-button = Очистить
 window-search-bar-placeholder = Поиск
+
+console-hide = Скрыть

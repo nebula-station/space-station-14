@@ -40,6 +40,7 @@
     - NailgunStatic
     - NailsStatic
     - ReactorPartsBasic
+    - EngineeringExplosivesStatic
     dynamicPacks:
     - ConstructionBagOfHolding
     - AdvancedTools
@@ -131,6 +132,7 @@
   - type: EmagLatheRecipes
     emagStaticPacks:
     - SalvageExplosivesStatic # Seismic charges - they're pretty cheap in salvage vendor anyway so why not
+    - SecurityPreciseDemolitionStatic
     emagDynamicPacks:
     - SecurityExplosives
   - type: MaterialStorage
@@ -218,6 +220,8 @@
     - TranslatorImplanters
     - CyberwareScience # Nebula edit
   - type: EmagLatheRecipes
+    emagStaticPacks:
+    - SecurityPreciseDemolitionStatic
     emagDynamicPacks:
     - MechBoardsSecurity
     - MechBoardsCargo

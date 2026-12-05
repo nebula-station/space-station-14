@@ -56,7 +56,6 @@ heretic-ritual-fail-sacrifice-blade = Недостаточно безголов�
 heretic-ritual-fail-sacrifice-rust = Недостаточно гниющих или силиконовых трупов разумных.
 heretic-ritual-fail-sacrifice-cosmos = Недостаточно трупов разумных со звёздной меткой.
 heretic-ritual-fail-sacrifice-lock = Недостаточно бессердечных трупов разумных.
-heretic-ritual-fail-sacrifice-soul = Недостаточно трупов разумных.
 heretic-ritual-fail-limit = Вы достигли лимита предметов, предоставляемых этим ритуалом.
 heretic-ritual-fail-no-lost-blades = Клинки не найдены.
 heretic-ritual-fail-already-ascended = Вы уже вознеслись.

@@ -15,3 +15,8 @@ ent-BorgModuleSyndicateSurgery = хирургический модуль бор�
     .desc = Техническая деталь, дающая боргам новые способности.
 ent-BorgModuleSyndicateTopical = модуль наружных средств киборга
     .desc = Техническая деталь, дающая боргам новые способности.
+
+ent-BorgModuleAnyCablePlaceholder = кабели
+
+ent-XenoborgModuleSaw = модуль электропилы ксеноборга
+    .desc = Модуль с электрической пилой.
