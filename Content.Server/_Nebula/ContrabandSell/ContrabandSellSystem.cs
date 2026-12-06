@@ -172,15 +172,16 @@ public sealed partial class ContrabandSellSystem : EntitySystem
 
     private void Collect(EntityUid uid, Dictionary<EntProtoId, int> prices, List<(EntityUid Uid, int Price)> goods)
     {
-        if (IsAlive(uid))
+        if (EntityManager.IsQueuedForDeletion(uid) || IsAlive(uid))
             return;
 
         if (MetaData(uid).EntityPrototype is { } proto &&
             prices.TryGetValue(proto.ID, out var price))
         {
-            if (!HasLivingContents(uid))
-                goods.Add((uid, price));
-            return;
+            if (HasLivingContents(uid))
+                return;
+
+            goods.Add((uid, price));
         }
 
         var children = Transform(uid).ChildEnumerator;
@@ -221,7 +222,7 @@ public sealed partial class ContrabandSellSystem : EntitySystem
 
         var excluded = new HashSet<EntProtoId>(catalog.Blacklist);
         if (catalog.ExcludeObtainable)
-            CollectObtainable(excluded);
+            excluded.UnionWith(CollectObtainable());
 
         foreach (var group in catalog.Groups)
         {
@@ -363,7 +364,7 @@ public sealed partial class ContrabandSellSystem : EntitySystem
         return list.RequireAll ? listTags.All(tags.Contains) : listTags.Any(tags.Contains);
     }
 
-    private void CollectObtainable(HashSet<EntProtoId> excluded)
+    private HashSet<EntProtoId> CollectObtainable()
     {
         var roots = new List<EntProtoId>();
 
@@ -395,20 +396,23 @@ public sealed partial class ContrabandSellSystem : EntitySystem
             }
         }
 
+        var obtainable = new HashSet<EntProtoId>();
         foreach (var root in roots)
         {
-            AddWithContents(root, excluded);
+            AddWithContents(root, obtainable);
         }
+
+        return obtainable;
     }
 
-    private void AddWithContents(EntProtoId id, HashSet<EntProtoId> excluded)
+    private void AddWithContents(EntProtoId id, HashSet<EntProtoId> obtainable)
     {
-        if (!excluded.Add(id) || !_proto.TryIndex(id, out var proto))
+        if (!obtainable.Add(id) || !_proto.TryIndex(id, out var proto))
             return;
 
         foreach (var child in GetFillContents(proto))
         {
-            AddWithContents(child, excluded);
+            AddWithContents(child, obtainable);
         }
     }
 
