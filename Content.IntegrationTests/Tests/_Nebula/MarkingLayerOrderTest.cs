@@ -2,6 +2,7 @@ using Content.IntegrationTests.Fixtures;
 using Content.Shared.Body;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
+using Content.Shared.Inventory;
 using Content.Shared.Preferences;
 using Robust.Client.GameObjects;
 using Robust.Shared.Map;
@@ -27,6 +28,11 @@ public sealed class MarkingLayerOrderTest : GameTest
   id: HairLayerOrderTestMarking
   bodyPart: Hair
   sprites: [{ sprite: Mobs/Customization/human_hair.rsi, state: afro }]
+
+- type: marking
+  id: SnoutCoverLayerOrderTestMarking
+  bodyPart: SnoutCover
+  sprites: [{ sprite: Mobs/Customization/human_hair.rsi, state: afro }]
 ";
 
     [Test]
@@ -44,16 +50,64 @@ public sealed class MarkingLayerOrderTest : GameTest
             {
                 int Chest() => sprite.LayerMapGet(body, "ChestLayerOrderTestMarking-afro");
                 int Head() => sprite.LayerMapGet(body, "HeadLayerOrderTestMarking-afro");
+                int HeadBase() => sprite.LayerMapGet(body, HumanoidVisualLayers.Head);
 
                 visualBody.ApplyProfileTo(body, profile);
                 Assert.That(Chest(), Is.LessThan(Head()));
+                Assert.That(Head(), Is.GreaterThan(HeadBase()));
 
                 var reordered = profile.Appearance.WithMarkingLayerOrder([HumanoidVisualLayers.Head, HumanoidVisualLayers.Chest]);
                 visualBody.ApplyProfileTo(body, profile.WithCharacterAppearance(reordered));
                 Assert.That(Chest(), Is.GreaterThan(Head()));
+                Assert.That(Head(), Is.GreaterThan(HeadBase()));
 
                 visualBody.ApplyProfileTo(body, profile);
                 Assert.That(Chest(), Is.LessThan(Head()));
+                Assert.That(Head(), Is.GreaterThan(HeadBase()));
+            }
+            finally
+            {
+                CEntMan.DeleteEntity(body);
+            }
+        });
+    }
+
+    [Test]
+    public async Task DependentMarkingStaysHiddenAfterReorder()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var profile = HumanoidCharacterProfile.DefaultWithSpecies("Vulpkanin");
+            profile = profile.WithCharacterAppearance(profile.Appearance.WithMarkings(new()
+            {
+                ["Head"] = new()
+                {
+                    [HumanoidVisualLayers.SnoutCover] = [new("SnoutCoverLayerOrderTestMarking", 1)],
+                },
+            }));
+            var body = CEntMan.SpawnEntity(CProtoMan.Index(profile.Species).DollPrototype, MapCoordinates.Nullspace);
+            var visualBody = CEntMan.System<SharedVisualBodySystem>();
+            var hiding = CEntMan.System<SharedHideableHumanoidLayersSystem>();
+            var sprite = CEntMan.System<SpriteSystem>();
+
+            try
+            {
+                bool Visible(int index)
+                {
+                    Assert.That(sprite.TryGetLayer(body, index, out var layer, true), Is.True);
+                    return layer!.Visible;
+                }
+
+                const string marking = "SnoutCoverLayerOrderTestMarking-afro";
+                visualBody.ApplyProfileTo(body, profile);
+                Assert.That(Visible(sprite.LayerMapGet(body, marking)), Is.True);
+                hiding.SetLayerOcclusion(body, HumanoidVisualLayers.Snout, true, SlotFlags.HEAD);
+                Assert.That(Visible(sprite.LayerMapGet(body, marking)), Is.False);
+                Assert.That(Visible(sprite.LayerMapGet(body, HumanoidVisualLayers.SnoutCover)), Is.True);
+
+                var reordered = profile.Appearance.WithMarkingLayerOrder([HumanoidVisualLayers.Head, HumanoidVisualLayers.Chest]);
+                visualBody.ApplyProfileTo(body, profile.WithCharacterAppearance(reordered));
+                Assert.That(Visible(sprite.LayerMapGet(body, marking)), Is.False);
             }
             finally
             {

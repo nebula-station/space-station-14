@@ -17,7 +17,6 @@ public sealed class MsgPlayTime : NetMessage
 
     public override void ReadFromBuffer(NetIncomingMessage buffer, IRobustSerializer serializer)
     {
-        Access = (PlaytimeAccess) buffer.ReadByte(); // Nebula edit
         var count = buffer.ReadVariableInt32();
         buffer.AssertAtLeastSize(count * (NetMessageExt.MinSizeOfString + NetMessageExt.SizeOfTimeSpan));
         Trackers.EnsureCapacity(count);
@@ -26,11 +25,13 @@ public sealed class MsgPlayTime : NetMessage
         {
             Trackers.Add(buffer.ReadString(), buffer.ReadTimeSpan());
         }
+
+        // Nebula edit
+        Access = buffer.LengthBits - buffer.Position >= 8 ? (PlaytimeAccess) buffer.ReadByte() : PlaytimeAccess.Normal;
     }
 
     public override void WriteToBuffer(NetOutgoingMessage buffer, IRobustSerializer serializer)
     {
-        buffer.Write((byte) Access); // Nebula edit
         buffer.WriteVariableInt32(Trackers.Count);
 
         foreach (var (role, time) in Trackers)
@@ -38,5 +39,7 @@ public sealed class MsgPlayTime : NetMessage
             buffer.Write(role);
             buffer.Write(time);
         }
+
+        buffer.Write((byte) Access); // Nebula edit
     }
 }

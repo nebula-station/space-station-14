@@ -230,6 +230,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
             ent.Comp.MarkingsDisplacement.TryGetValue(proto.BodyPart, out var displacement);
 
+            var visible = bodypartLayer.Visible && !IsMarkingHidden(ent, target, proto.BodyPart); // Nebula edit
             var numDisplacements = 0;
             for (var i = 0; i < proto.Sprites.Count; i++)
             {
@@ -253,7 +254,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
                     spriteLayer = _sprite.AddLayer(target, sprite, index + i + numDisplacements + 1);
                     _sprite.LayerMapSet(target, layerId, spriteLayer);
                     _sprite.LayerSetSprite(target, spriteLayer, rsi);
-                    _sprite.LayerSetVisible(target, spriteLayer, bodypartLayer.Visible);
+                    _sprite.LayerSetVisible(target, spriteLayer, visible); // Nebula edit
                 }
 
                 if (marking.MarkingColors is not null && i < marking.MarkingColors.Count)

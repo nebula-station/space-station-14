@@ -1,7 +1,9 @@
 using System.Linq;
 using Content.Client.Body;
+using Content.Shared.Body;
 using Content.Shared.Humanoid;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Map;
 
 namespace Content.Client.Lobby.UI;
 
@@ -58,13 +60,23 @@ public sealed partial class HumanoidProfileEditor
 
         var speciesLayers = _markingsModel.OrganData.Values.SelectMany(data => data.Layers);
         var visualBody = _entManager.System<VisualBodySystem>();
-        var positions = visualBody.GetMarkingLayerPositions(SpriteView.PreviewDummy, speciesLayers);
-        var defaultOrder = categories.Keys.Where(positions.ContainsKey)
-            .OrderBy(layer => positions[layer].Index)
-            .ToArray();
-        var order = profile.Appearance.MarkingLayerOrder.Intersect(positions.Keys).Union(defaultOrder)
-            .OrderBy(layer => positions[layer].Group)
-            .ToArray();
+        var dummy = SpriteView.PreviewDummy;
+        var temporary = !_entManager.HasComponent<VisualBodyComponent>(dummy);
+        if (temporary)
+            dummy = _entManager.SpawnEntity(_prototypeManager.Index(profile.Species).DollPrototype, MapCoordinates.Nullspace);
+
+        Dictionary<HumanoidVisualLayers, (int Index, int Group)> positions;
+        try
+        {
+            positions = visualBody.GetMarkingLayerPositions(dummy, speciesLayers);
+        }
+        finally
+        {
+            if (temporary)
+                _entManager.DeleteEntity(dummy);
+        }
+
+        var order = VisualBodySystem.ResolveMarkingLayerOrder(positions, profile.Appearance.MarkingLayerOrder);
         var visibleIndices = Enumerable.Range(0, order.Length).Where(i => categories.ContainsKey(order[i])).ToArray();
 
         _markingLayerOrderRows.AddChild(new Label { Text = Loc.GetString("marking-layer-order-front-first") });
@@ -98,9 +110,14 @@ public sealed partial class HumanoidProfileEditor
             if (Profile is not { } currentProfile)
                 return;
 
+            var saved = currentProfile.Appearance.MarkingLayerOrder;
+            var included = saved.ToHashSet();
+            included.Add(order[from]);
+            included.Add(order[to]);
             (order[from], order[to]) = (order[to], order[from]);
-            Profile = currentProfile.WithCharacterAppearance(currentProfile.Appearance.WithMarkingLayerOrder(
-                order.AsSpan().SequenceEqual(defaultOrder) ? [] : order));
+
+            var updated = order.Where(included.Contains).Concat(saved.Where(layer => !positions.ContainsKey(layer))).ToArray();
+            Profile = currentProfile.WithCharacterAppearance(currentProfile.Appearance.WithMarkingLayerOrder(updated));
             ReloadProfilePreview();
             UpdateMarkingLayerOrder();
         }
