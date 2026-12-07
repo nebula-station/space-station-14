@@ -474,6 +474,7 @@ namespace Content.Server.Database
         public string ERPStatus { get; set; } = null!;
         public string JobAlternateTitles { get; set; } = "{}";
         public string Wardrobe { get; set; } = "[]";
+        public string? MarkingLayerOrder { get; set; }
         // Nebula end
         // <Trauma>
         public string BarkVoice { get; set; } = null!;

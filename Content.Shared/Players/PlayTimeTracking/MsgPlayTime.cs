@@ -26,6 +26,9 @@ public sealed class MsgPlayTime : NetMessage
         {
             Trackers.Add(buffer.ReadString(), buffer.ReadTimeSpan());
         }
+
+        // Nebula edit
+        Access = buffer.LengthBits - buffer.Position >= 8 ? (PlaytimeAccess) buffer.ReadByte() : PlaytimeAccess.Normal;
     }
 
     public override void WriteToBuffer(NetOutgoingMessage buffer, IRobustSerializer serializer)
@@ -38,5 +41,7 @@ public sealed class MsgPlayTime : NetMessage
             buffer.Write(role);
             buffer.Write(time);
         }
+
+        buffer.Write((byte) Access); // Nebula edit
     }
 }

@@ -120,6 +120,7 @@ namespace Content.Client.Lobby.UI
             _cfgManager.OnValueChanged(TraumaCVars.HeightSliders, OnHeightSlidersChanged, true); // Nebula
 
             Markings.SetModel(_markingsModel);
+            InitializeMarkingLayerOrder(); // Nebula edit
 
             ImportButton.OnPressed += args =>
             {
