@@ -107,7 +107,7 @@ public sealed partial class VisualBodySystem
         Dictionary<HumanoidVisualLayers, (int Index, int Group)> positions, HumanoidVisualLayers[] savedOrder)
     {
         var order = positions.Keys.OrderBy(layer => positions[layer].Index).ToArray();
-        var groups = savedOrder.Distinct().Where(positions.ContainsKey).ToLookup(layer => positions[layer].Group);
+        var groups = savedOrder.Distinct().Where(positions.ContainsKey).GroupBy(layer => positions[layer].Group);
         var selected = savedOrder.ToHashSet();
 
         foreach (var group in groups)
