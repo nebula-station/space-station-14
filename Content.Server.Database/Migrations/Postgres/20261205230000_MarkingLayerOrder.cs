@@ -6,15 +6,11 @@ public partial class MarkingLayerOrder : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.AddColumn<string>(
-            name: "marking_layer_order",
-            table: "profile",
-            type: "text",
-            nullable: true);
-
         migrationBuilder.Sql("""
+                ALTER TABLE profile ADD COLUMN IF NOT EXISTS marking_layer_order text;
+
                 UPDATE profile
-                SET marking_layer_order = (organ_markings -> '$markingLayerOrder')::text,
+                SET marking_layer_order = COALESCE(marking_layer_order, (organ_markings -> '$markingLayerOrder')::text),
                     organ_markings = organ_markings - '$markingLayerOrder'
                 WHERE jsonb_typeof(organ_markings -> '$markingLayerOrder') = 'array';
             """);
