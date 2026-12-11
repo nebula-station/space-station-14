@@ -4,6 +4,7 @@
 
 using System.Linq;
 using Content.Goobstation.Shared.Autosurgeon;
+using Content.Medical.Common.Body;
 using Content.Medical.Shared.Body;
 using Content.Server._LuaM.Sandevistan;
 using Content.Shared._LuaM.Cyberware;
@@ -11,9 +12,13 @@ using Content.Shared._Nebula.CCVar;
 using Content.Shared._Nebula.Implants;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
+using Content.Shared.Actions.Events;
 using Content.Shared.Body;
+using Content.Shared.Charges.Systems;
 using Content.Shared.Damage.Components;
 using Content.Shared.Examine;
+using Content.Shared.Implants;
+using Content.Shared.Implants.Components;
 using Content.Trauma.Shared._Nebula.Implants.Cyberpunk;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
@@ -30,6 +35,7 @@ namespace Content.IntegrationTests.Tests._Nebula;
 public sealed class CyberpunkImplantsTest
 {
     private static readonly EntProtoId Mob = "MobHuman";
+    private static readonly ProtoId<OrganCategoryPrototype> ArmLeft = "ArmLeft";
     private static readonly ProtoId<OrganCategoryPrototype> Head = "Head";
     private static readonly ProtoId<OrganCategoryPrototype> Torso = "Torso";
 
@@ -50,7 +56,9 @@ public sealed class CyberpunkImplantsTest
             var compat = entMan.System<CyberwareCompatibilitySystem>();
             var cooldown = entMan.System<ImplantCooldownSystem>();
             var actions = entMan.System<SharedActionsSystem>();
+            var charges = entMan.System<SharedChargesSystem>();
             var examine = entMan.System<ExamineSystemShared>();
+            var implants = entMan.System<SharedSubdermalImplantSystem>();
             var ui = entMan.System<SharedUserInterfaceSystem>();
             var timing = IoCManager.Resolve<IGameTiming>();
 
@@ -154,6 +162,14 @@ public sealed class CyberpunkImplantsTest
                 Actor = mob,
                 UiKey = QuantumRegulatorUiKey.Key,
             };
+
+            // Disabled regulator (e.g. EMP) must reject BUI select messages even with requireInputValidation: false.
+            entMan.RemoveComponent<EnabledOrganComponent>(regulator);
+            entMan.EventBus.RaiseLocalEvent(regulator, selectMsg);
+            if (sandy.RechargeAt == null)
+                errors.Add("Disabled quantum regulator still reset Sandevistan.");
+            entMan.AddComponent<EnabledOrganComponent>(regulator);
+
             entMan.EventBus.RaiseLocalEvent(regulator, selectMsg);
 
             if (sandy.RechargeAt != null)
@@ -187,9 +203,61 @@ public sealed class CyberpunkImplantsTest
                 cooldown.ResetCooldown(camoOrgan);
                 if (cooldown.IsOnCooldown(camoOrgan))
                     errors.Add("Optical camo cooldown was not reset.");
+
+                // Next use of a mob-level action must resolve back to the organ and apply 2x cooldown.
+                actions.SetCooldown(camoAction, TimeSpan.FromSeconds(60));
+                var camoPerformed = new ActionPerformedEvent(camoMob, null);
+                entMan.EventBus.RaiseLocalEvent(camoAction, ref camoPerformed);
+                if (actions.GetAction(camoAction) is not { Comp.Cooldown: { } camoCd }
+                    || Math.Abs((camoCd.End - camoCd.Start).TotalSeconds - 120) > 0.1)
+                    errors.Add("Optical camo did not receive 2x cooldown after reset.");
             }
             else
                 errors.Add("Optical camo gave no action.");
+
+            // Riot shield deploy toggle (1 s useDelay) must not consume the 2x penalty meant for BrokenCooldown.
+            var shieldArm = Install("ArmImplantRiotShield", ArmLeft);
+            cooldown.ResetCooldown(shieldArm);
+            if (entMan.TryGetComponent<ActionsContainerComponent>(shieldArm, out var shieldActions)
+                && shieldActions.Container.ContainedEntities.Count > 0)
+            {
+                var shieldAction = shieldActions.Container.ContainedEntities[0];
+                actions.SetCooldown(shieldAction, TimeSpan.FromSeconds(1));
+                var togglePerformed = new ActionPerformedEvent(mob, null);
+                entMan.EventBus.RaiseLocalEvent(shieldAction, ref togglePerformed);
+
+                var shieldBreakCd = new GetImplantCooldownEvent(mob, TimeSpan.FromMinutes(4));
+                entMan.EventBus.RaiseLocalEvent(shieldArm, ref shieldBreakCd);
+                if (Math.Abs(shieldBreakCd.Cooldown.TotalSeconds - 408) > 0.1)
+                    errors.Add($"Shield broken cooldown was {shieldBreakCd.Cooldown.TotalSeconds:0.#} s, expected 408 s (240 * 0.85 * 2).");
+            }
+            else
+                errors.Add("ArmImplantRiotShield gave no action.");
+
+            // Auto-recharging injector implant gets 2x charge recharge delay after reset without losing extra charges.
+            if (implants.AddImplant(camoMob, "CombatMedipenImplant") is { } medipen
+                && entMan.TryGetComponent<SubdermalImplantComponent>(medipen, out var medipenSub)
+                && medipenSub.Action is { } medipenAction)
+            {
+                charges.TryUseCharge(medipenAction);
+                if (!cooldown.IsOnCooldown(medipen))
+                    errors.Add("Spent combat medipen implant was not detected as recharging.");
+
+                cooldown.ResetCooldown(medipen);
+                if (charges.GetCurrentCharges(medipenAction) != 3)
+                    errors.Add("ResetCooldown did not refill combat medipen charges.");
+
+                var medipenPerformed = new ActionPerformedEvent(camoMob, null);
+                entMan.EventBus.RaiseLocalEvent(medipenAction, ref medipenPerformed);
+                var currentCharges = charges.GetCurrentCharges(medipenAction);
+                var nextRecharge = charges.GetNextRechargeTime(medipenAction).TotalSeconds;
+                if (currentCharges != 2)
+                    errors.Add($"Combat medipen had {currentCharges} charges after 1 use with 2x delay, expected 2.");
+                if (Math.Abs(nextRecharge - 80) > 0.5)
+                    errors.Add($"Combat medipen next recharge was {nextRecharge:0.#} s after reset, expected 80 s.");
+            }
+            else
+                errors.Add("CombatMedipenImplant could not be implanted or gave no action.");
 
             Assert.That(errors, Is.Empty, "\n" + string.Join("\n", errors));
         });

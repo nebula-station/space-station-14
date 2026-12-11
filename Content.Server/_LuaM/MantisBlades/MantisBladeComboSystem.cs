@@ -83,6 +83,7 @@ public sealed partial class MantisBladeComboSystem : EntitySystem
             return;
 
         comp.DashActionUid = _actions.AddAction(user, actionProto);
+        Dirty(user, comp); // Nebula edit
         if (comp.DashCooldown is { } cooldown && cooldown.End > _timing.CurTime)
             _actions.SetCooldown(comp.DashActionUid, cooldown.Start, cooldown.End);
     }
@@ -97,5 +98,6 @@ public sealed partial class MantisBladeComboSystem : EntitySystem
 
         _actions.RemoveAction(user, comp.DashActionUid);
         comp.DashActionUid = null;
+        Dirty(user, comp); // Nebula edit
     }
 }

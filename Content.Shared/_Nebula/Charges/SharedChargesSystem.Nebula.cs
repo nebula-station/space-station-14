@@ -27,4 +27,19 @@ public abstract partial class SharedChargesSystem
         Dirty(entity.Owner, entity.Comp1);
         UpdateChargeVisuals(entity);
     }
+
+    /// <summary>
+    /// Shifts the auto-recharge timer by the given delta (positive delays recharge, negative speeds it up).
+    /// </summary>
+    public void ShiftRechargeTime(Entity<LimitedChargesComponent?, AutoRechargeComponent?> entity, TimeSpan delta)
+    {
+        if (delta == TimeSpan.Zero
+            || !Resolve(entity.Owner, ref entity.Comp1, ref entity.Comp2, false)
+            || GetCurrentCharges(entity) >= entity.Comp1.MaxCharges)
+            return;
+
+        entity.Comp1.LastUpdate += delta;
+        Dirty(entity.Owner, entity.Comp1);
+        UpdateChargeVisuals(entity);
+    }
 }

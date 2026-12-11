@@ -43,18 +43,31 @@ public sealed partial class ImplantCooldownSystem : EntitySystem
         EnsureComp<ImplantActionComponent>(args.Action);
     }
 
-    [SubscribeLocalEvent]
+    [SubscribeLocalEvent(after: [typeof(SharedChargesSystem)])]
     private void OnActionPerformed(Entity<ImplantActionComponent> ent, ref ActionPerformedEvent args)
     {
         if (_actions.GetAction(ent.Owner) is not { } action
-            || action.Comp.Cooldown is not { } cooldown
-            || ResolveActionImplant(args.Performer, action.Owner, action.Comp) is not { } implant)
+            || ResolveActionImplant(args.Performer, action.Owner, action.Comp) is not { } implant
+            || HasComp<ImplantShieldArmComponent>(implant))
             return;
 
-        var length = cooldown.End - cooldown.Start;
-        var modified = ModifyCooldown(args.Performer, implant, length);
-        if (modified != length)
-            _actions.SetCooldown((action.Owner, action.Comp), cooldown.Start, cooldown.Start + modified);
+        if (action.Comp.Cooldown is { } cooldown)
+        {
+            var length = cooldown.End - cooldown.Start;
+            var modified = ModifyCooldown(args.Performer, implant, length);
+            if (modified != length)
+                _actions.SetCooldown((action.Owner, action.Comp), cooldown.Start, cooldown.Start + modified);
+
+            return;
+        }
+
+        if (TryComp<LimitedChargesComponent>(action.Owner, out var charges)
+            && TryComp<AutoRechargeComponent>(action.Owner, out var recharge))
+        {
+            var modified = ModifyCooldown(args.Performer, implant, recharge.RechargeDuration);
+            if (modified != recharge.RechargeDuration)
+                _charges.ShiftRechargeTime((action.Owner, charges, recharge), modified - recharge.RechargeDuration);
+        }
     }
 
     [SubscribeLocalEvent]
@@ -459,7 +472,7 @@ public sealed partial class ImplantCooldownSystem : EntitySystem
 
     private EntityUid? ResolveActionImplant(EntityUid performer, EntityUid actionUid, ActionComponent action)
     {
-        if (action.Container is { } container)
+        if (action.Container is { } container && container != performer)
             return container;
 
         if (TryComp<OpticalCamoComponent>(performer, out var camo) && camo.ActionUid == actionUid)

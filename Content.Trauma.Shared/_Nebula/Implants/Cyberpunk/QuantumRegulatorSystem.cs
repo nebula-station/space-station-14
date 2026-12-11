@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using Content.Medical.Common.Body;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Body;
 using Content.Shared.Popups;
 
@@ -9,6 +11,7 @@ namespace Content.Trauma.Shared._Nebula.Implants.Cyberpunk;
 
 public sealed partial class QuantumRegulatorSystem : EntitySystem
 {
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private BodySystem _body = default!;
     [Dependency] private ImplantCooldownSystem _cooldown = default!;
     [Dependency] private INetManager _net = default!;
@@ -18,7 +21,9 @@ public sealed partial class QuantumRegulatorSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnAction(Entity<QuantumRegulatorComponent> ent, ref QuantumRegulatorActionEvent args)
     {
-        if (args.Handled || _body.GetBody(ent) is not { } body)
+        if (args.Handled
+            || _body.GetBody(ent) is not { } body
+            || !HasComp<EnabledOrganComponent>(ent))
             return;
 
         args.Handled = true;
@@ -37,6 +42,13 @@ public sealed partial class QuantumRegulatorSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
+    private void OnDisabled(Entity<QuantumRegulatorComponent> ent, ref OrganDisabledEvent args)
+    {
+        if (_net.IsServer)
+            _ui.CloseUi(ent.Owner, QuantumRegulatorUiKey.Key, args.Body);
+    }
+
+    [SubscribeLocalEvent]
     private void HandleSelectMessage(Entity<QuantumRegulatorComponent> ent, ref QuantumRegulatorSelectMessage args)
     {
         if (_net.IsClient)
@@ -45,6 +57,8 @@ public sealed partial class QuantumRegulatorSystem : EntitySystem
         var implant = GetEntity(args.Implant);
         if (_body.GetBody(ent) is not { } body
             || args.Actor != body
+            || !HasComp<EnabledOrganComponent>(ent)
+            || !_actionBlocker.CanConsciouslyPerformAction(body)
             || _cooldown.IsOnCooldown(ent))
             return;
 

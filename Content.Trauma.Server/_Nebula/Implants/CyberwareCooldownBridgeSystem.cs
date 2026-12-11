@@ -25,11 +25,9 @@ public sealed partial class CyberwareCooldownBridgeSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
 
     [SubscribeLocalEvent]
-    private void OnOrganQuery(Entity<OrganComponent> ent, ref ImplantCooldownQueryEvent args)
+    private void OnOrganQuery(Entity<OrganComponentsComponent> ent, ref ImplantCooldownQueryEvent args)
     {
-        if (!TryComp<OrganComponentsComponent>(ent, out var organComps)
-            || organComps.OnAdd is not { } added
-            || _body.GetBody(ent) is not { } body)
+        if (ent.Comp.OnAdd is not { } added || _body.GetBody(ent) is not { } body)
             return;
 
         var now = _timing.CurTime;
@@ -47,11 +45,9 @@ public sealed partial class CyberwareCooldownBridgeSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnOrganReduce(Entity<OrganComponent> ent, ref ImplantCooldownReduceEvent args)
+    private void OnOrganReduce(Entity<OrganComponentsComponent> ent, ref ImplantCooldownReduceEvent args)
     {
-        if (!TryComp<OrganComponentsComponent>(ent, out var organComps)
-            || organComps.OnAdd is not { } added
-            || _body.GetBody(ent) is not { } body)
+        if (ent.Comp.OnAdd is not { } added || _body.GetBody(ent) is not { } body)
             return;
 
         var now = _timing.CurTime;
@@ -72,11 +68,9 @@ public sealed partial class CyberwareCooldownBridgeSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnOrganReset(Entity<OrganComponent> ent, ref ImplantCooldownResetEvent args)
+    private void OnOrganReset(Entity<OrganComponentsComponent> ent, ref ImplantCooldownResetEvent args)
     {
-        if (!TryComp<OrganComponentsComponent>(ent, out var organComps)
-            || organComps.OnAdd is not { } added
-            || _body.GetBody(ent) is not { } body)
+        if (ent.Comp.OnAdd is not { } added || _body.GetBody(ent) is not { } body)
             return;
 
         if (added.ContainsKey("CnsSandevistanUser")
