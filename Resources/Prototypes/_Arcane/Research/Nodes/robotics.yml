@@ -30,43 +30,6 @@
   position: -4,4
 
 - type: technology
-  id: SecurityCyborg
-  name: research-technology-sec-cyborg-name
-  description: research-technology-sec-cyborg-desc
-  icon:
-    sprite: Mobs/Silicon/chassis.rsi # Nebula edit
-    state: robot # Nebula edit
-  discipline: Robotics
-  tier: 3
-  pointCosts:
-  - type: General
-    amount: 20000
-  technologyPrerequisites:
-  - ArtificialIntelligence
-  - RiotSuppression
-  # recipeUnlocks: # Nebula edit
-  # - SecEndoskeleton # Nebula edit
-  position: -4,6
-
-- type: technology
-  id: ExplorationDrone
-  name: research-technology-exploration-drone-name
-  description: research-technology-exploration-drone-desc
-  icon:
-    sprite: Mobs/Silicon/drone.rsi # Nebula edit
-    state: shell # Nebula edit
-  discipline: Robotics
-  tier: 1
-  pointCosts:
-  - type: General
-    amount: 2500
-  technologyPrerequisites:
-  - Robotics
-  # recipeUnlocks: # Nebula edit
-  # - Drone # Nebula edit
-  position: -5,5
-
-- type: technology
   id: ArtificialIntelligence
   name: research-technology-artificial-intelligence-name
   description: research-technology-artificial-intelligence-desc

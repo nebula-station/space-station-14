@@ -189,7 +189,7 @@
     amount: 15000
   technologyPrerequisites:
   - AdvancedMining
-  # recipeUnlocks: # Nebula edit
-  # - MiningDrillSuper # Nebula edit
-  # - WeaponSuperPlasmaCutter # Nebula edit
+  recipeUnlocks:
+  - MiningDrillSuper
+  - WeaponSuperPlasmaCutter
   position: 6,8

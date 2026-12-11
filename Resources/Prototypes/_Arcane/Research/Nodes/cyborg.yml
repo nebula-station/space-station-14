@@ -142,7 +142,7 @@
     amount: 7500
   technologyPrerequisites:
   - BorgServices
-  - AdvancedSurgery
+  - SurgeryTools
   recipeUnlocks:
   - BorgModuleAdvancedSurgery
   - BorgModuleAdvancedOmniSurgery

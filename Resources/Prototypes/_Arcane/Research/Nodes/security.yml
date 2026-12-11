@@ -95,28 +95,6 @@
   position: -1,1
 
 - type: technology
-  id: CombatHUD
-  name: research-technology-combat-hud-name
-  description: research-technology-combat-hud-desc
-  icon:
-    sprite: _White/Clothing/Eyes/Goggles/thermal.rsi
-    state: icon
-  discipline: Security
-  tier: 4
-  announceChannels:
-  - Security
-  pointCosts:
-  - type: General
-    amount: 17500
-  technologyPrerequisites:
-  - BeamWeapons
-  - AnomalyShells
-  - NightVision
-  # recipeUnlocks: # Nebula edit
-  # - ClothingEyesThermalVisionGoggles # Nebula edit
-  position: -2,1
-
-- type: technology
   id: RiotSuppression
   name: research-technology-riot-suppression-name
   description: research-technology-riot-suppression-desc
@@ -367,8 +345,8 @@
   name: research-technology-energy-barriers
   description: research-technology-energy-barriers-desc
   icon:
-    sprite: Objects/Weapons/Melee/shields.rsi # Nebula edit
-    state: riot-icon # Nebula edit
+    sprite: _Arcane/Objects/Tools/EnergyDome/reinhardt.rsi
+    state: icon
   discipline: Security
   tier: 2
   announceChannels:
@@ -378,6 +356,6 @@
     amount: 12000
   technologyPrerequisites:
   - PortableMicrofusionWeaponry
-  # recipeUnlocks: # Nebula edit
-  # - EnergyDomeTurtle # Nebula edit
+  recipeUnlocks:
+  - EnergyDomeTurtle
   position: 3,0
