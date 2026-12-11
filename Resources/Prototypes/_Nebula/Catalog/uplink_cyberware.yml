@@ -481,8 +481,8 @@
       - NukeOpsUplink
 
 - type: listing
-  id: UplinkImplantRareBird
-  productEntity: ChestImplantRareBird
+  id: UplinkAutosurgeonRareBird
+  productEntity: AutosurgeonRareBird
   cost:
     Telecrystal: 30
   categories:
@@ -494,8 +494,8 @@
       - NukeOpsUplink
 
 - type: listing
-  id: UplinkImplantRareBirdNukeops
-  productEntity: ChestImplantRareBird
+  id: UplinkAutosurgeonRareBirdNukeops
+  productEntity: AutosurgeonRareBird
   cost:
     Telecrystal: 50
   categories:

@@ -117,6 +117,15 @@
 
 - type: entity
   parent: BaseAutosurgeonCyberwareSyndicate
+  id: AutosurgeonRareBird
+  name: autosurgeon (rare bird implant)
+  description: Installs a rare bird implant into the chest.
+  components:
+  - type: CyberAutoSurgeon
+    newOrgan: ChestImplantRareBird
+
+- type: entity
+  parent: BaseAutosurgeonCyberwareSyndicate
   id: AutosurgeonPeripheralInverter
   name: autosurgeon (peripheral inverter)
   description: Installs a peripheral inverter into the chest.
