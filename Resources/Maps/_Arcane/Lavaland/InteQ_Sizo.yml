@@ -6686,10 +6686,6 @@ entities:
     - type: Transform
       pos: 2.4593694,8.571491
       parent: 1
-    - type: ContainerContainer
-      containers:
-        toggleable-clothing: !type:Container
-          ents: []
 - proto: ClothingUniformJumpskirtInteQOperative
   entities:
   - uid: 946
