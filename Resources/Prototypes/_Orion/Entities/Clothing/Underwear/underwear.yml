@@ -236,7 +236,7 @@
   parent: ClothingUnderwearBase
   id: ClothingUnderwearPantiesSwimming
   name: swimming panties
-  description: Lightweight, quick‑drying panties designed for swimming and water activities.
+  description: Lightweight, quick-drying panties designed for swimming and water activities.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Underwear/panties_swimming.rsi

@@ -1,0 +1,21 @@
+name: Check Locale Characters
+
+on:
+  push:
+    branches: [master, staging, stable]
+  merge_group:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - "Resources/Locale/**"
+      - "Resources/Prototypes/**"
+      - "Resources/Fonts/**"
+      - "Tools/_Nebula/check_locale_chars.py"
+
+jobs:
+  check-locale-chars:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.0
+      - name: Check locale and prototype characters
+        run: python3 Tools/_Nebula/check_locale_chars.py
