@@ -10,7 +10,7 @@ namespace Content.IntegrationTests.Tests._ADT.Casino;
 
 public sealed class SlotMachineCasinoTest : InteractionTest
 {
-    public override PoolSettings PoolSettings => new() { Connected = true, DummyTicker = false };
+    public override PoolSettings PoolSettings => new() { Connected = true, DummyTicker = false, Dirty = true }; // Nebula edit
 
     [Test]
     public async Task TestCasinoBuiOpensAndSpins()
