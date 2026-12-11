@@ -7,3 +7,6 @@ ent-WeaponSuperPlasmaCutter = супер плазменный резак
 ent-WeaponSuperPlasmaCutterEmpty = { ent-WeaponSuperPlasmaCutter }
     .suffix = Пустой
     .desc = { ent-WeaponSuperPlasmaCutter.desc }
+
+ent-BulletSuperPlasmaCutter = заряд супер плазменного резака
+    .desc = Не так уж плохо, но попадать под него всё равно не хочется.

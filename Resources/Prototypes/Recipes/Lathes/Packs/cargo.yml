@@ -34,6 +34,8 @@
   - DrillHead # Trauma
   # Nebula start
   - MarkerBeacon
+  - MiningDrillSuper
+  - WeaponSuperPlasmaCutter
   # Nebula end
 
 - type: latheRecipePack
