@@ -6,6 +6,11 @@ requires-python = ">=3.12"
 dependencies = [
     "asyncpg>=0.30",
     "httpx>=0.27",
+    "mcp>=2.3.0",
+    "pymorphy3>=2.0.6",
+    "pymorphy3-dicts-ru>=2.4.417150.4580142",
+    "pyyaml>=6.0.2",
+    "snowballstemmer>=3",
 ]
 
 [dependency-groups]
@@ -13,6 +18,7 @@ dev = [
     "pytest>=8",
     "pytest-asyncio>=0.24",
 ]
+mcp = []
 
 [build-system]
 requires = ["hatchling"]

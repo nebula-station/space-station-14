@@ -1,0 +1,53 @@
+- type: entity
+  parent: BaseComputer
+  id: ComputerContrabandSell
+  name: contraband sale console
+  description: Sells confiscated contraband placed on a nearby contraband pad. The credits go to the security account.
+  components:
+  - type: Sprite
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: transfer
+    - map: ["computerLayerKeys"]
+      state: security_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
+  - type: Computer
+    board: ContrabandSellComputerCircuitboard
+  - type: ContrabandSellConsole
+  - type: AccessReader
+    access: [["Armory"]]
+  - type: ActivatableUIRequiresAccess
+  - type: ActivatableUI
+    key: enum.ContrabandSellConsoleUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ContrabandSellConsoleUiKey.Key:
+        type: ContrabandSellConsoleBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#e6e227"
+
+- type: entity
+  parent: BaseCargoPallet
+  id: ContrabandSellPad
+  name: contraband sale pad
+  description: Contraband placed here can be sold through a contraband sale console next to it.
+  components:
+  - type: ContrabandSellPad
+  - type: Sprite
+    sprite: Structures/cargo_pallets.rsi
+    color: "#ff8080"
+  - type: Icon
+    sprite: Structures/cargo_pallets.rsi
+    state: cargo_pallet_sell
+  - type: IconSmooth
+    key: contraband_sell_pad
+    base: cargo_pallet_sell_

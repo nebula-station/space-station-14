@@ -6,3 +6,6 @@ ent-NuclearReactorCrew = { "" }
 ent-NuclearReactorCrewRunning = ядерный реактор
     .desc = Корпус ядерного реактора со слотами для топливных стержней и других компонентов. Подождите, один из них разве не взрывался?
     .suffix = Бегущий
+
+ent-NuclearReactorEmptySmall = малый ядерный реактор
+    .desc = { ent-NuclearReactorCrewRunning.desc }

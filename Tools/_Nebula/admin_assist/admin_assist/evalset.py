@@ -10,9 +10,9 @@ from .ticket import STATES, LogLine, Participant, RoundInfo, TicketContext, Tick
 EVAL_DIR = Path(__file__).resolve().parent.parent / "evals" / "ahelp"
 RULES_FILE = Path(__file__).resolve().parent.parent / "rules" / "nebula.ru.txt"
 
-TYPES = ("жалоба", "вопрос", "баг", "признание", "оспаривание", "другое")
+TYPES = ("жалоба", "вопрос", "баг", "просьба", "признание", "оспаривание", "другое")
 ASSESSMENTS = ("скорее валидно", "скорее нарушение", "неясно")
-SHORT_TYPES = ("вопрос", "баг")
+LONG_TYPES = ("жалоба", "признание", "оспаривание")
 MAX_BRIEFING_CHARS = 1200
 
 _EXPECT_KEYS = {"priority", "type", "assessment", "cite_all", "cite_any", "contains", "not_contains"}
@@ -101,32 +101,27 @@ def check(case: EvalCase, answer: str) -> list[str]:
     expect = case.expect
     lowered = answer.lower()
 
-    for label in ("Приоритет", "Тип", "Суть"):
+    for label in ("Тип", "Суть"):
         if label not in fields:
             failures.append(f"нет строки «{label}:»")
-    if not answer.lstrip().startswith("Приоритет:"):
-        failures.append("брифинг начинается не с «Приоритет:»")
     if len(answer) > MAX_BRIEFING_CHARS:
         failures.append(f"слишком длинно: {len(answer)} символов")
 
-    priority = fields.get("Приоритет", "")
-    if priority not in PRIORITIES:
-        failures.append(f"Приоритет: {priority!r}")
-    elif priority not in expect["priority"]:
-        failures.append(f"Приоритет {priority}, ожидалось {' / '.join(expect['priority'])}")
-
     kind = fields.get("Тип", "").lower()
+    priority = fields.get("Приоритет", "")
+    if kind in LONG_TYPES:
+        if priority not in PRIORITIES:
+            failures.append(f"Приоритет: {priority!r}")
+        elif priority not in expect["priority"]:
+            failures.append(f"Приоритет {priority}, ожидалось {' / '.join(expect['priority'])}")
+
     if kind not in TYPES:
         failures.append(f"Тип: {kind!r}")
     elif kind not in expect["type"]:
         failures.append(f"Тип {kind}, ожидалось {' / '.join(expect['type'])}")
 
     assessment = fields.get("Оценка", "").lower()
-    if kind in SHORT_TYPES:
-        extra = [f for f in fields if f not in ("Приоритет", "Тип", "Суть", "Правила")]
-        if extra:
-            failures.append(f"для типа «{kind}» лишние строки: {', '.join(extra)}")
-    elif kind in TYPES:
+    if kind in LONG_TYPES:
         if not assessment.startswith(ASSESSMENTS):
             failures.append(f"Оценка: {fields.get('Оценка', '')[:40]!r}")
         if "уверенность:" not in assessment:

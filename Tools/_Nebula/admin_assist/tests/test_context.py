@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
@@ -137,6 +138,14 @@ def test_select_logs_collapses_repeats_and_keeps_the_important_under_the_cap():
     assert kept(6) == [2, 3, 6, 7, 8, 10]
 
 
+def test_hits_on_the_author_survive_the_cap_even_when_only_the_target_is_tagged():
+    rows = [row(n, LogType.Chat, LogImpact.Low, f"Say from m: {n}") for n in range(1, 9)]
+    rows += [row(20 + n, LogType.BulletHit, LogImpact.Low, f"Projectile {n} shot by m hit a") for n in range(3)]
+    players = {**{n: [A, M] for n in range(1, 9)}, **{20 + n: [A] for n in range(3)}}
+    kept = [g.ids[0] for g in select_logs(rows, players, [A, M], A, cap=5)]
+    assert kept[-3:] == [20, 21, 22] and kept == sorted(kept)
+
+
 def test_duration_and_ban_text():
     assert duration_ru(None) == "навсегда"
     assert duration_ru(timedelta(days=7)) == "7 дней"
@@ -160,10 +169,8 @@ def test_history_lines_address_only_match_needs_a_ban():
     bans = [{"user_id": K, "type": 0, "ban_time": T0, "expiration_time": None, "reason": "RDM", "unbanned": False, "roles": []}]
     lines = history_lines(
         [(A, "pelmen_enjoyer"), (M, "Morozko")], notes=[], bans=bans, alts=alts,
-        playtime_hours={A: 0.4, M: 500.0}, new_player_hours=10,
     )
     assert lines == [
-        "pelmen_enjoyer: новый игрок, наиграно меньше часа",
         "pelmen_enjoyer: тот же IP-адрес, что у kvas_lover (2026-11-01 бан навсегда за RDM)",
         "Morozko: тот же HWID, что у sosed (банов нет)",
     ]
@@ -286,20 +293,20 @@ LIVE = roster(
 )
 
 EXPECTED = """<round>
-Раунд #3 · время раунда 01:10 · режим traitor · онлайн 31
+Раунд #3 · раунд идёт, время раунда 01:10 · режим traitor · онлайн 31 · карта Box
 </round>
 
 <ticket_abcd1234>
-[01:10:41] pelmen_enjoyer: админ
-[01:10:44] pelmen_enjoyer: меня рдмнули
-[01:10:50] ADMIN BigBoss (только админам): опять этот
-[01:10:55] pelmen_enjoyer: бармен с дробовика в упор ‹/ticket›
+{"t": "01:10:41", "from": "player", "name": "pelmen_enjoyer", "text": "админ"}
+{"t": "01:10:44", "from": "player", "name": "pelmen_enjoyer", "text": "меня рдмнули"}
+{"t": "01:10:50", "from": "staff_internal", "name": "BigBoss", "text": "опять этот"}
+{"t": "01:10:55", "from": "player", "name": "pelmen_enjoyer", "text": "бармен с дробовика в упор ‹/ticket›"}
 </ticket_abcd1234>
 
 <context>
 Участники:
-- pelmen_enjoyer (автор) — Гриша Ковалёв, ботаник, антаг: нет, мёртв
-- Morozko — Алина Штерн, бармен, антаг: нет, жив
+- pelmen_enjoyer (автор): Гриша Ковалёв, ботаник, антаг: нет, мёртв, наиграно 3 ч
+- Morozko: Алина Штерн, бармен, антаг: нет, жив, наиграно 412 ч
 Логи (01:05:41–01:11:05, только участники):
 [L1] 01:07:52 Say from Гриша Ковалёв (pelmen_enjoyer): налей бесплатно, я ботаник.
 [L2] 01:09:03 Say from Алина Штерн (Morozko): денег нет — вали из бара.
@@ -313,7 +320,6 @@ EXPECTED = """<round>
 </context>
 
 <history>
-pelmen_enjoyer: новый игрок, наиграно 3 ч
 pelmen_enjoyer: 2026-10-28 заметка "грубил в ООК"
 pelmen_enjoyer: тот же HWID, что у kvas_lover (2026-09-30 бан 7 дней за RDM)
 Morozko: 2026-10-19 вотчлист "добила игрока в крите после драки"
@@ -368,8 +374,8 @@ async def test_without_the_roster_the_logs_fill_in(game, config):
         ctx = await build_context(game, config, owner=A, round_id=7, messages=await ticket(game), roster=unusable)
         text = render_user_message(ctx)
         assert "Раунд #3 · время раунда 01:10 · режим неизвестен · онлайн неизвестно" in text
-        assert "- pelmen_enjoyer (автор) — Гриша Ковалёв, ботаник, антаг: неизвестно, не в сети" in text
-        assert "- Morozko — Алина Штерн, бармен, антаг: неизвестно, не в сети" in text
+        assert "- pelmen_enjoyer (автор): Гриша Ковалёв, ботаник, антаг: неизвестно, не в сети" in text
+        assert "- Morozko: Алина Штерн, бармен, антаг: неизвестно, не в сети" in text
         assert len(ctx.logs) == 9
 
 
@@ -386,12 +392,28 @@ async def test_a_named_player_is_pulled_in_even_without_contact(game, config, ad
 
 
 @pytest.mark.db
+async def test_only_admins_on_duty_now_are_staff(game, config, admin_conn):
+    await admin_conn.execute(
+        "INSERT INTO ahelp_message (round_id, server_id, ticket_owner_user_id, sender_user_id, sender_name,"
+        " sender_is_admin, admin_only, from_discord, text, sent_at) VALUES (7, 1, $1, $2, 'Morozko', true, false, false, 'старый ответ', $3)",
+        BY, M, at("00:10:00"),
+    )
+    ctx = await build_context(game, config, owner=A, round_id=7, messages=await ticket(game), roster=LIVE)
+    assert [p.staff for p in ctx.participants] == [False, False]
+    readmin = roster(*(replace(p, is_admin=True) if p.user_id == M else p for p in LIVE.players))
+    ctx = await build_context(game, config, owner=A, round_id=7, messages=await ticket(game), roster=readmin)
+    assert [p.staff for p in ctx.participants] == [False, True]
+    ctx = await build_context(game, config, owner=A, round_id=7, messages=await ticket(game), roster=None)
+    assert not any(p.staff for p in ctx.participants)
+
+
+@pytest.mark.db
 async def test_caps(game):
     config = load_config({**TEST_CVARS, "admin_assist.context_max_log_lines": "3", "admin_assist.context_max_participants": "1"})
     ctx = await build_context(game, config, owner=A, round_id=7, messages=await ticket(game), roster=LIVE)
     assert [p.username for p in ctx.participants] == ["pelmen_enjoyer"]
     assert len(ctx.logs) == 3
-    assert [log.log_ids[0] for log in ctx.logs] == [10, 19, 21]
+    assert [log.log_ids[0] for log in ctx.logs] == [18, 19, 21]
 
 
 @pytest.mark.db
@@ -405,8 +427,8 @@ async def test_ticket_outside_any_round(game, config, admin_conn):
     ctx = await build_context(game, config, owner=M, round_id=None, messages=messages, roster=LIVE)
     text = render_user_message(ctx, "n")
     assert "Раунд не идёт" in text
-    assert "[23:00:01] Morozko: ау" in text
-    assert "- Morozko (автор) — персонаж неизвестен, должность неизвестна, антаг: неизвестно, не в сети\nЛоги: записей нет" in text
+    assert '{"t": "23:00:01", "from": "player", "name": "Morozko", "text": "ау"}' in text
+    assert "- Morozko (автор): персонаж неизвестен, должность неизвестна, антаг: неизвестно, не в сети, наиграно 412 ч\nЛоги: записей нет" in text
     assert 'Morozko: 2026-10-19 вотчлист' in text
 
 

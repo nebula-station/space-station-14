@@ -5,6 +5,7 @@
 using System.Linq;
 using System.Numerics;
 using System.Text.RegularExpressions;
+using Content.Client._Nebula.UserInterface.Controls;
 using Content.Client.UserInterface.Controls;
 using Content.Shared._Nebula.Administration;
 using Content.Shared.Administration;
@@ -25,6 +26,7 @@ public sealed class AdminAssistBriefingControl : BoxContainer
     private const int MinNameLength = 3;
     private const float TimelineHeight = 150;
     private const float BodyMaxHeight = 200;
+    private const float StepsMaxHeight = 180;
     private const float MinScrollHeight = 48;
     private const float BodyShare = 0.3f;
     private const float TimelineShare = 0.2f;
@@ -35,22 +37,29 @@ public sealed class AdminAssistBriefingControl : BoxContainer
     private static readonly Color Unconfirmed = Color.Yellow;
     private static readonly Color CitedColor = Color.Gold;
 
-    private static readonly Regex FieldRegex = new(@"^([А-ЯЁA-Z][а-яёa-z]+(?: [а-яёa-z]+)?):", RegexOptions.Compiled);
     private static readonly Regex CiteRegex = new(@"\bL\d+\b", RegexOptions.Compiled);
 
-    private readonly Label _title;
+    private readonly EllipsisLabel _title;
     private readonly Label _claimedBy;
     private readonly Button _claim;
     private readonly ConfirmButton _close;
-    private readonly Button _request;
     private readonly Button _toggle;
+    private readonly Button _dismiss;
     private readonly Button _up;
     private readonly Button _down;
     private readonly Label _voted;
     private readonly RichTextLabel _body;
     private readonly ScrollContainer _bodyScroll;
-    private readonly BoxContainer _actions;
-    private readonly Button _reply;
+    private readonly WrapContainer _actions;
+    private readonly Button _refuse;
+    private readonly Button _act;
+    private readonly Label _noDraft;
+    private readonly BoxContainer _sources;
+    private readonly Button _steps;
+    private readonly BoxContainer _stepsBox;
+    private readonly ScrollContainer _stepsScroll;
+    private readonly BoxContainer _asks;
+    private readonly LineEdit _ask;
     private readonly Button _ticketLogs;
     private readonly Button _timeline;
     private readonly BoxContainer _timelineBox;
@@ -71,15 +80,29 @@ public sealed class AdminAssistBriefingControl : BoxContainer
     public bool CanFollow { get; set; }
     public bool CanPlayerPanel { get; set; }
 
-    public bool CanRequest
+    public bool TicketsUi
     {
-        get => _request.Visible;
-        set => _request.Visible = value;
+        set
+        {
+            _claim.Visible = value;
+            _close.Visible = value;
+            _dismiss.Visible = !value;
+            if (!value)
+                _claimedBy.Visible = false;
+        }
     }
+
+    public Func<string, bool>? CanAct { get; set; }
 
     public event Action<long, short>? OnVote;
 
-    public event Action<NetUserId, string>? OnReply;
+    public event Action<NetUserId, long, string, bool>? OnReply;
+
+    public event Action<string, string>? OnAct;
+
+    public event Action<long, string>? OnAsk;
+
+    public event Action<long, int, AdminAssistStep>? OnStep;
 
     public event Action<long>? OnTicketLogs;
 
@@ -92,15 +115,19 @@ public sealed class AdminAssistBriefingControl : BoxContainer
     public event Action<NetUserId, bool>? OnClaim;
 
     public event Action<NetUserId>? OnClose;
-
-    public event Action<NetUserId>? OnRequestBriefing;
+    public event Action<NetUserId, long>? OnDismiss;
 
     public AdminAssistBriefingControl()
     {
         Orientation = LayoutOrientation.Vertical;
         Margin = new Thickness(0, 0, 0, 4);
 
-        _title = new Label { HorizontalExpand = true, StyleClasses = { "LabelSubText" } };
+        _title = new EllipsisLabel
+        {
+            HorizontalExpand = true,
+            Margin = new Thickness(0, 0, 8, 0),
+            StyleClasses = { "LabelSubText" },
+        };
         _claimedBy = new Label { StyleClasses = { "LabelSubText" }, Margin = new Thickness(0, 0, 4, 0), Visible = false };
         _claim = new Button
         {
@@ -115,11 +142,11 @@ public sealed class AdminAssistBriefingControl : BoxContainer
             StyleClasses = { "OpenLeft" },
             Margin = new Thickness(0, 0, 4, 0),
         };
-        _request = new Button
+        _dismiss = new Button
         {
-            Text = Loc.GetString("admin-assist-request"),
-            ToolTip = Loc.GetString("admin-assist-request-tooltip"),
-            Margin = new Thickness(0, 0, 4, 0),
+            Text = Loc.GetString("admin-assist-dismiss"),
+            ToolTip = Loc.GetString("admin-assist-dismiss-tooltip"),
+            StyleClasses = { "OpenBoth" },
         };
         _toggle = new Button { Text = Loc.GetString("admin-assist-briefing-hide"), StyleClasses = { "OpenRight" } };
         _up = new Button
@@ -144,11 +171,47 @@ public sealed class AdminAssistBriefingControl : BoxContainer
         _bodyScroll = new ScrollContainer { MaxHeight = BodyMaxHeight, HScrollEnabled = false, ReturnMeasure = true };
         _bodyScroll.AddChild(_body);
 
-        _reply = new Button
+        _refuse = new Button
         {
-            Text = Loc.GetString("admin-assist-briefing-reply"),
+            Text = Loc.GetString("admin-assist-briefing-refuse"),
             ToolTip = Loc.GetString("admin-assist-briefing-reply-tooltip"),
             StyleClasses = { "OpenRight" },
+        };
+        _act = new Button { StyleClasses = { "OpenBoth" } };
+        _noDraft = new Label
+        {
+            StyleClasses = { "LabelSubText" },
+            Margin = new Thickness(4, 0, 4, 2),
+            ClipText = true,
+        };
+        _sources = new BoxContainer { Orientation = LayoutOrientation.Vertical, Margin = new Thickness(4, 0, 4, 2) };
+        _steps = new Button
+        {
+            StyleClasses = { "OpenLeft" },
+            ToolTip = Loc.GetString("admin-assist-briefing-steps-tooltip"),
+            ToggleMode = true,
+        };
+        _stepsBox = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            Margin = new Thickness(8, 0, 4, 2),
+        };
+        _stepsScroll = new ScrollContainer { MaxHeight = StepsMaxHeight, HScrollEnabled = false, ReturnMeasure = true, Visible = false };
+        _stepsScroll.AddChild(_stepsBox);
+        _asks = new BoxContainer { Orientation = LayoutOrientation.Vertical, Margin = new Thickness(4, 0, 4, 2) };
+        _ask = new LineEdit
+        {
+            PlaceHolder = Loc.GetString("admin-assist-ask-placeholder"),
+            ToolTip = Loc.GetString("admin-assist-ask-tooltip"),
+            Margin = new Thickness(4, 0, 4, 2),
+        };
+        _ask.OnTextEntered += args =>
+        {
+            if (string.IsNullOrWhiteSpace(args.Text))
+                return;
+
+            OnAsk?.Invoke(SummaryId, args.Text);
+            _ask.Clear();
         };
         _ticketLogs = new Button
         {
@@ -160,7 +223,7 @@ public sealed class AdminAssistBriefingControl : BoxContainer
         {
             Text = Loc.GetString("admin-assist-briefing-timeline"),
             ToolTip = Loc.GetString("admin-assist-briefing-timeline-tooltip"),
-            StyleClasses = { "OpenLeft" },
+            StyleClasses = { "OpenBoth" },
             ToggleMode = true,
         };
         _timelineBox = new BoxContainer
@@ -185,60 +248,77 @@ public sealed class AdminAssistBriefingControl : BoxContainer
             StyleClasses = { "OpenLeft" },
         };
 
-        _actions = new BoxContainer { Orientation = LayoutOrientation.Horizontal, Margin = new Thickness(4, 0, 4, 2) };
-        _actions.AddChild(_reply);
-        _actions.AddChild(_ticketLogs);
-        _actions.AddChild(_timeline);
-        _actions.AddChild(new Control { MinWidth = 8 });
-        _actions.AddChild(_player);
-        _actions.AddChild(_follow);
-        _actions.AddChild(_note);
+        var ticketActions = new BoxContainer { Orientation = LayoutOrientation.Horizontal };
+        ticketActions.AddChild(_refuse);
+        ticketActions.AddChild(_act);
+        ticketActions.AddChild(_ticketLogs);
+        ticketActions.AddChild(_timeline);
+        ticketActions.AddChild(_steps);
+        ticketActions.AddChild(_voted);
+        ticketActions.AddChild(_up);
+        ticketActions.AddChild(_down);
+
+        var playerActions = new BoxContainer { Orientation = LayoutOrientation.Horizontal };
+        playerActions.AddChild(_player);
+        playerActions.AddChild(_follow);
+        playerActions.AddChild(_note);
+
+        _actions = new WrapContainer
+        {
+            Margin = new Thickness(4, 0, 4, 2),
+            SeparationOverride = 8,
+            CrossSeparationOverride = 2,
+        };
+        _actions.AddChild(ticketActions);
+        _actions.AddChild(playerActions);
 
         var header = new BoxContainer { Orientation = LayoutOrientation.Horizontal };
         header.AddChild(_title);
         header.AddChild(_claimedBy);
         header.AddChild(_claim);
         header.AddChild(_close);
-        header.AddChild(_request);
-        header.AddChild(_voted);
         header.AddChild(_toggle);
-        header.AddChild(_up);
-        header.AddChild(_down);
+        header.AddChild(_dismiss);
 
         AddChild(header);
         AddChild(_bodyScroll);
+        AddChild(_sources);
+        AddChild(_noDraft);
         AddChild(_actions);
+        AddChild(_stepsScroll);
         AddChild(_timelineScroll);
+        AddChild(_asks);
+        AddChild(_ask);
 
-        _toggle.OnPressed += _ =>
-        {
-            _bodyScroll.Visible = !_bodyScroll.Visible;
-            _actions.Visible = _bodyScroll.Visible;
-            _timelineScroll.Visible = _bodyScroll.Visible && _timeline.Pressed;
-            _toggle.Text = Loc.GetString(_bodyScroll.Visible ? "admin-assist-briefing-hide" : "admin-assist-briefing-show");
-        };
+        _toggle.OnPressed += _ => SetExpanded(!_bodyScroll.Visible);
+        _steps.OnToggled += args => _stepsScroll.Visible = args.Pressed;
         _claim.OnPressed += _ =>
         {
             if (_briefing != null)
                 OnClaim?.Invoke(_briefing.Channel, !_claimMine);
+        };
+        _dismiss.OnPressed += _ =>
+        {
+            if (_briefing != null)
+                OnDismiss?.Invoke(_briefing.Channel, _briefing.SummaryId);
         };
         _close.OnPressed += _ =>
         {
             if (_briefing != null)
                 OnClose?.Invoke(_briefing.Channel);
         };
-        _request.OnPressed += _ =>
-        {
-            if (_briefing != null)
-                OnRequestBriefing?.Invoke(_briefing.Channel);
-        };
         _up.OnPressed += _ => Vote(1);
         _down.OnPressed += _ => Vote(-1);
 
-        _reply.OnPressed += _ =>
+        _refuse.OnPressed += _ =>
         {
-            if (_briefing != null)
-                OnReply?.Invoke(_briefing.Channel, ReplyDraft(_briefing.Text));
+            if (_briefing is { Data.DraftNo: { } draft } briefing)
+                OnReply?.Invoke(briefing.Channel, briefing.SummaryId, draft, true);
+        };
+        _act.OnPressed += _ =>
+        {
+            if (_briefing?.Data is { ActionKind: { } kind, ActionPlayer: { } player })
+                OnAct?.Invoke(kind, player);
         };
         _ticketLogs.OnPressed += _ => OnTicketLogs?.Invoke(SummaryId);
         _timeline.OnToggled += args =>
@@ -278,9 +358,16 @@ public sealed class AdminAssistBriefingControl : BoxContainer
 
         var title = Loc.GetString("admin-assist-briefing-title",
             ("time", briefing.CreatedAt.ToLocalTime().ToString("HH:mm")));
+        if (briefing.Data.Title.Length > 0)
+            title += " · " + briefing.Data.Title;
+        if (briefing.Data.Confidence is { } confidence)
+            title += " · " + Loc.GetString("admin-assist-briefing-confidence", ("confidence", confidence));
         if (briefing.Unreliable)
             title += " · " + Loc.GetString("admin-assist-briefing-unreliable");
-        _title.Text = title;
+        if (briefing.Data.Note is { } note)
+            title += " · " + note;
+        _title.FullText = title;
+        _title.ToolTip = title;
         _title.FontColorOverride = briefing.Unreliable ? Color.Orange : null;
 
         SetVoted(voted);
@@ -290,6 +377,9 @@ public sealed class AdminAssistBriefingControl : BoxContainer
             _timeline.Pressed = false;
             _timelineScroll.Visible = false;
             _timelineBox.RemoveAllChildren();
+            _steps.Pressed = false;
+            _stepsScroll.Visible = false;
+            SetExpanded(true);
         }
 
         var keep = _briefing?.Participants.SequenceEqual(briefing.Participants) ?? false;
@@ -299,13 +389,109 @@ public sealed class AdminAssistBriefingControl : BoxContainer
         Render();
         _ticketLogs.Visible = CanLogs;
         _timeline.Visible = CanLogs;
-        _reply.StyleClasses.Remove("OpenRight");
-        _reply.StyleClasses.Remove("OpenBoth");
-        _reply.StyleClasses.Add(CanLogs ? "OpenRight" : "OpenBoth");
+        ShowDetails(briefing.Data);
         if (!keep)
         {
             _players.Clear();
             _player.Clear();
+        }
+    }
+
+    public void SetExpanded(bool expanded)
+    {
+        _bodyScroll.Visible = expanded;
+        _actions.Visible = expanded;
+        _sources.Visible = expanded;
+        _asks.Visible = expanded;
+        _ask.Visible = expanded;
+        _noDraft.Visible = expanded && _noDraft.Text is { Length: > 0 };
+        _stepsScroll.Visible = expanded && _steps.Pressed;
+        _timelineScroll.Visible = expanded && _timeline.Pressed;
+        _toggle.Text = Loc.GetString(expanded ? "admin-assist-briefing-hide" : "admin-assist-briefing-show");
+    }
+
+    private void ShowDetails(AdminAssistBriefingData data)
+    {
+        _refuse.Visible = data.DraftNo != null;
+        _refuse.ToolTip = data.DraftNo ?? string.Empty;
+        _noDraft.Text = data.Draft == null && data.NoDraft != null
+            ? Loc.GetString("admin-assist-briefing-no-draft", ("reason", data.NoDraft))
+            : string.Empty;
+        _noDraft.ToolTip = _noDraft.Text;
+        _noDraft.Visible = _bodyScroll.Visible && _noDraft.Text.Length > 0;
+
+        _act.Visible = data.ActionKind is { } kind
+                       && data.ActionPlayer is { Length: > 0 }
+                       && (CanAct?.Invoke(kind) ?? false);
+        if (_act.Visible)
+        {
+            _act.Text = Loc.GetString($"admin-assist-action-{data.ActionKind}");
+            _act.ToolTip = Loc.GetString("admin-assist-action-tooltip", ("player", data.ActionPlayer!));
+        }
+
+        _sources.RemoveAllChildren();
+        foreach (var source in data.Sources)
+        {
+            _sources.AddChild(new Label
+            {
+                Text = $"{source.Id} · {source.Title}",
+                ToolTip = source.Detail,
+                ClipText = true,
+                MouseFilter = MouseFilterMode.Pass,
+                StyleClasses = { "LabelSubText" },
+            });
+        }
+
+        _steps.Visible = data.Steps.Count > 0;
+        _steps.Text = Loc.GetString("admin-assist-briefing-steps", ("count", data.Steps.Count));
+        _stepsBox.RemoveAllChildren();
+        for (var i = 0; i < data.Steps.Count; i++)
+        {
+            _stepsBox.AddChild(StepRow(i, data.Steps[i]));
+        }
+    }
+
+    private Control StepRow(int index, AdminAssistStep step)
+    {
+        var line = new AdminAssistFoldLine($"{index + 1}. {step.Text}");
+        if (step.Link == AdminAssistStepLink.None || step.Link == AdminAssistStepLink.Logs && !CanLogs)
+            return line;
+
+        var row = new BoxContainer { Orientation = LayoutOrientation.Horizontal };
+        var open = new Button
+        {
+            Text = Loc.GetString("admin-assist-step-open"),
+            ToolTip = Loc.GetString($"admin-assist-step-{step.Link.ToString().ToLowerInvariant()}"),
+            StyleClasses = { "OpenBoth" },
+            VerticalAlignment = VAlignment.Top,
+        };
+        open.OnPressed += _ => OnStep?.Invoke(SummaryId, index, step);
+        row.AddChild(line);
+        row.AddChild(open);
+        return row;
+    }
+
+    public void SetAsks(List<AdminAssistAskEvent> asks)
+    {
+        _asks.RemoveAllChildren();
+        foreach (var ask in asks)
+        {
+            var message = new FormattedMessage();
+            message.PushTag(new MarkupNode("bold", null, null));
+            message.AddText(ask.Question);
+            message.Pop();
+            message.PushNewline();
+            message.AddText(ask.State switch
+            {
+                AdminAssistJobState.Done => ask.Answer,
+                AdminAssistJobState.Failed => ask.Detail,
+                _ when ask.Detail.Length > 0 => Loc.GetString("admin-assist-job-step", ("step", ask.Detail)),
+                _ => Loc.GetString("admin-assist-job-generating"),
+            });
+            var label = new RichTextLabel { MouseFilter = MouseFilterMode.Pass };
+            label.SetMessage(message, AllowedTags);
+            label.ToolTip = string.Join('\n', ask.Sources.Select(s => $"{s.Id} · {s.Title}").Concat(ask.Steps.Select(s => s.Text)));
+            _asks.AddChild(label);
         }
     }
 
@@ -380,7 +566,7 @@ public sealed class AdminAssistBriefingControl : BoxContainer
             ? _names.Where(n => n.Value != default).ToDictionary(n => n.Key, n => n.Value)
             : new Dictionary<string, NetUserId>();
         _body.SetMessage(
-            Format(_briefing.SummaryId, _briefing.Text, _briefing.CitedLines, _briefing.CheckedCitations, names),
+            Format(_briefing.SummaryId, _briefing.Data, _briefing.CitedLines, _briefing.CheckedCitations, names),
             AllowedTags);
     }
 
@@ -431,12 +617,6 @@ public sealed class AdminAssistBriefingControl : BoxContainer
         };
     }
 
-    public void SetRequested(bool pending)
-    {
-        _request.Disabled = pending;
-        _request.Text = Loc.GetString(pending ? "admin-assist-request-pending" : "admin-assist-request");
-    }
-
     public void SetClaim(AdminAssistClaim? claim, NetUserId me)
     {
         _claimMine = claim != null && claim.Admin == me;
@@ -466,37 +646,9 @@ public sealed class AdminAssistBriefingControl : BoxContainer
         _note.Disabled = player == null;
     }
 
-    public static string ReplyDraft(string text)
-    {
-        var fields = Fields(text);
-        var kind = fields.GetValueOrDefault("Тип", "").Trim().ToLowerInvariant();
-        var rule = fields.GetValueOrDefault("Правила", "").Trim();
-
-        if (kind.StartsWith("вопрос") && rule.Length > 0 && !rule.StartsWith("явно", StringComparison.OrdinalIgnoreCase))
-            return Loc.GetString("admin-assist-reply-draft-question", ("rule", rule));
-        if (kind.StartsWith("баг"))
-            return Loc.GetString("admin-assist-reply-draft-bug");
-        return Loc.GetString("admin-assist-reply-draft-default");
-    }
-
     public static string NoteDraft(AdminAssistBriefingEvent briefing)
     {
-        var gist = Fields(briefing.Text).GetValueOrDefault("Суть", "").Trim();
-        return Loc.GetString("admin-assist-note-draft", ("round", briefing.RoundNumber), ("gist", gist));
-    }
-
-    private static Dictionary<string, string> Fields(string text)
-    {
-        var fields = new Dictionary<string, string>();
-        foreach (var rawLine in text.Split('\n'))
-        {
-            var line = rawLine.TrimEnd('\r');
-            var field = FieldRegex.Match(line);
-            if (field.Success)
-                fields.TryAdd(field.Groups[1].Value, line[field.Length..]);
-        }
-
-        return fields;
+        return Loc.GetString("admin-assist-note-draft", ("round", briefing.RoundNumber), ("gist", briefing.Data.Gist));
     }
 
     private void Vote(short vote)
@@ -514,55 +666,40 @@ public sealed class AdminAssistBriefingControl : BoxContainer
 
     public static FormattedMessage Format(
         long summaryId,
-        string text,
+        AdminAssistBriefingData data,
         IReadOnlyDictionary<string, string> citedLines,
         IReadOnlyCollection<string> checkedCitations,
         IReadOnlyDictionary<string, NetUserId> names)
     {
         var nameRegex = NameRegex(names.Keys);
         var msg = new FormattedMessage();
-        var first = true;
-        foreach (var rawLine in text.Split('\n'))
+        AddSpans(msg, data.Gist, summaryId, citedLines, names, nameRegex);
+        foreach (var line in data.Lines)
         {
-            var line = rawLine.TrimEnd('\r');
-            if (!first)
-                msg.PushNewline();
-            first = false;
-
-            var field = FieldRegex.Match(line);
-            if (!field.Success)
-            {
-                AddSpans(msg, line, summaryId, citedLines, names, nameRegex);
-                continue;
-            }
-
+            msg.PushNewline();
             msg.PushTag(new MarkupNode("bold", null, null));
-            msg.AddText(field.Value);
+            msg.AddText($"{line.Label}:");
             msg.Pop();
-            line = line[field.Length..];
+            msg.AddText(" ");
 
-            switch (field.Groups[1].Value)
+            switch (line.Mark)
             {
-                case "Логи":
-                    msg.AddText(" ");
-                    AddMark(msg, HasChecked(line, checkedCitations) ? Mark.Confirmed : Mark.Unconfirmed);
-                    AddSpans(msg, line.TrimStart(), summaryId, citedLines, names, nameRegex);
+                case AdminAssistLineMark.Logs:
+                    AddMark(msg, HasChecked(line.Text, checkedCitations) ? Mark.Confirmed : Mark.Unconfirmed);
+                    AddSpans(msg, line.Text, summaryId, citedLines, names, nameRegex);
                     break;
-                case "Расхождения":
-                    var items = line.Split(';');
+                case AdminAssistLineMark.Claims:
+                    var items = line.Text.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
                     for (var i = 0; i < items.Length; i++)
                     {
                         if (i > 0)
-                            msg.AddText(";");
-                        var item = items[i];
-                        var lead = item.Length - item.TrimStart().Length;
-                        msg.AddText(item[..lead].Length > 0 ? item[..lead] : " ");
-                        AddMark(msg, HasChecked(item, checkedCitations) ? Mark.Contradicted : Mark.Unconfirmed);
-                        AddSpans(msg, item[lead..], summaryId, citedLines, names, nameRegex);
+                            msg.AddText("; ");
+                        AddMark(msg, HasChecked(items[i], checkedCitations) ? Mark.Contradicted : Mark.Unconfirmed);
+                        AddSpans(msg, items[i], summaryId, citedLines, names, nameRegex);
                     }
                     break;
                 default:
-                    AddSpans(msg, line, summaryId, citedLines, names, nameRegex);
+                    AddSpans(msg, line.Text, summaryId, citedLines, names, nameRegex);
                     break;
             }
         }

@@ -100,11 +100,22 @@ public sealed partial class ImplantShieldSystem : EntitySystem
         Retract((ent.Comp.Arm.Value, arm), ent.Owner);
         _damageable.ClearAllDamage(ent.Owner);
 
+        var body = _body.GetBody(ent.Comp.Arm.Value);
         if (arm.Action is { } action)
-            _actions.SetCooldown(action, arm.BrokenCooldown);
+        {
+            var duration = arm.BrokenCooldown;
+            if (body != null)
+            {
+                var cooldown = new GetImplantCooldownEvent(body.Value, duration);
+                RaiseLocalEvent(ent.Comp.Arm.Value, ref cooldown);
+                duration = cooldown.Cooldown;
+            }
 
-        if (_body.GetBody(ent.Comp.Arm.Value) is { } body)
-            _popup.PopupEntity(Loc.GetString("implant-shield-popup-broken"), body, body, PopupType.MediumCaution);
+            _actions.SetCooldown(action, duration);
+        }
+
+        if (body != null)
+            _popup.PopupEntity(Loc.GetString("implant-shield-popup-broken"), body.Value, body.Value, PopupType.MediumCaution);
     }
 
     /// <summary>

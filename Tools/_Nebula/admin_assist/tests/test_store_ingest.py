@@ -6,7 +6,8 @@ from uuid import uuid4
 import pytest
 
 from admin_assist.ingest import AHELP_CURSOR, OVERLAP, AhelpIngest
-from admin_assist.summary import PROMPT_VERSION, Summary
+from admin_assist.render import PROMPT_VERSION
+from admin_assist.result import Briefing, Line
 from admin_assist.tracker import Ticket, Tracker
 
 from .world import ADMIN, P, Q, ROUND, say, sec
@@ -110,8 +111,10 @@ def ticket(first: int = 1, at: float = 0, **changes) -> Ticket:
     return Ticket(**{**base, **changes})
 
 
-SUMMARY = Summary("Приоритет: ВЫСОКИЙ\n…", "ВЫСОКИЙ", "жалоба на игрока", True, ("ссылки на логи, которых нет: L9",),
-                  {"L1": (901,), "L2": (902, 903)}, 2, "fake-model", 0.0123)  # fmt: skip
+SUMMARY = Briefing(
+    "complaint", "убили", (Line("Логи", "petya ударил [L1]", "logs"),), priority="ВЫСОКИЙ", unreliable=True,
+    problems=("ссылки на логи, которых нет: L9",), citations={"L1": (901,), "L2": (902, 903)}, attempts=2, model="fake-model", cost_rub=0.0123,
+)
 
 
 async def test_cursors(store):
@@ -157,20 +160,27 @@ async def test_summary_is_stored_with_its_citations_and_the_ticket_state(admin_c
     await store.save_tickets([t])
     t.handled_through_id, t.summaries, t.priority = 4, 1, "ВЫСОКИЙ"
     owner, other = uuid4(), uuid4()
-    summary_id = await store.add_summary(t, SUMMARY, "detector", 4, [owner, other])
+    summary_id = await store.add_summary(
+        SUMMARY, owner=owner, round_id=ROUND, server_id=1, trigger="manual", through_message_id=4, logs_round_id=ROUND,
+        window=(sec(0), sec(5)), input_until=sec(6), participants=[owner, other], ticket=t,
+    )
 
     row = await admin_conn.fetchrow("SELECT * FROM admin_assist.ahelp_summary WHERE summary_id = $1", summary_id)
     assert (row["ticket_id"], row["through_message_id"], row["trigger"], row["model"], row["prompt_version"]) == (
-        t.ticket_id, 4, "detector", "fake-model", PROMPT_VERSION,
+        t.ticket_id, 4, "manual", "fake-model", PROMPT_VERSION,
     )  # fmt: skip
     assert (row["text"], row["priority"], row["kind"], row["unreliable"], row["attempts"], row["round_id"]) == (
-        SUMMARY.text, "ВЫСОКИЙ", "жалоба на игрока", True, 2, ROUND,
+        SUMMARY.text, "ВЫСОКИЙ", "complaint", True, 2, ROUND,
     )  # fmt: skip
     assert row["problems"] == ["ссылки на логи, которых нет: L9"]
     assert json.loads(row["citations"]) == {"L1": [901], "L2": [902, 903]}
     assert float(row["cost_rub"]) == pytest.approx(0.0123)
     assert row["delivered_at"] is None and row["delivery_ref"] is None
     assert row["participants"] == [owner, other]
+    assert (row["owner_user_id"], row["logs_round_id"], row["window_to"], row["input_until"]) == (owner, ROUND, sec(5), sec(6))
+    assert json.loads(row["fields"])["lines"] == [{"label": "Логи", "text": "petya ударил [L1]", "mark": "logs"}]
+    previous = await store.last_briefing(owner, ROUND, None)
+    assert (previous.summary_id, previous.through_message_id) == (summary_id, 4)
 
     (restored,) = await store.open_tickets(sec(-10))
     assert (restored.handled_through_id, restored.summaries, restored.priority) == (4, 1, "ВЫСОКИЙ")

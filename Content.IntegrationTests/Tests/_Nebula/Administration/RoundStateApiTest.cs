@@ -18,12 +18,12 @@ public sealed class RoundStateApiTest : GameTest
     private static readonly string[] RoundFields =
     [
         "ServerName", "RoundId", "RoundNumber", "RunLevel", "RoundDurationSeconds", "GamePreset", "MapId", "MapName",
-        "PlayerCount", "Players",
+        "PlayerCount", "Players", "Motd",
     ];
 
     private static readonly string[] PlayerFields =
     [
-        "UserId", "Username", "CharacterName", "JobId", "JobName", "AntagRoles", "State", "IsAdmin",
+        "UserId", "Username", "CharacterName", "JobId", "JobName", "AntagRoles", "State", "IsAdmin", "Objectives", "Briefing",
     ];
 
     private static readonly string[] States = ["lobby", "alive", "crit", "dead", "ghost"];

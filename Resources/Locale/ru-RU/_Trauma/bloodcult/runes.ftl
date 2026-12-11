@@ -2,7 +2,6 @@ cult-rending-already-summoning = Нельзя начать ритуал: он у
 cult-rending-drawing-finished = Геометр Крови закончил чертить руну конца рядом с { $area }!
 cult-rending-prevented = Кто-то остановил ритуал.
 cult-rending-started = Геометр Крови начал Ритуал разрыва измерений!
-cult-rending-target-alive = Нельзя начать ритуал: цель жива.
 cult-revive-rune-already-alive = Цель уже жива.
 cult-revive-rune-no-charges = Нельзя провести ритуал воскрешения: зарядов не осталось.
 cult-rune-cant-draw = Чтобы чертить, нужен пол!

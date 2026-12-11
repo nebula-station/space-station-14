@@ -3,14 +3,12 @@ from __future__ import annotations
 import logging
 
 from admin_assist.delivery import LogDelivery, SummaryPost, format_summary
-from admin_assist.summary import Summary
+from admin_assist.result import Briefing, Line
 from admin_assist.ticket import TicketMessage
 
-from .fakes import BRIEFING
 
-
-def summary(text: str = BRIEFING, *, problems: tuple[str, ...] = ()) -> Summary:
-    return Summary(text, "ОБЫЧНЫЙ", "жалоба на игрока", bool(problems), problems, {}, 1, "fake-model", 0.01)
+def summary(*, problems: tuple[str, ...] = ()) -> Briefing:
+    return Briefing("complaint", "убили без причины", (Line("Логи", "petya ударил vasya [L1]"),), priority="ОБЫЧНЫЙ", unreliable=bool(problems), problems=problems)
 
 
 def post(**kwargs) -> SummaryPost:
@@ -21,7 +19,7 @@ def post(**kwargs) -> SummaryPost:
 def test_summary_has_header_briefing_and_the_raw_ticket():
     text = format_summary(post(number=2))
     assert text.startswith("Брифинг #2 по тикету vasya, раунд 3\n")
-    assert BRIEFING in text and text.endswith("[01:10:41] vasya: меня убил petya без причины")
+    assert "Приоритет: ОБЫЧНЫЙ\nТип: жалоба\nСуть: убили без причины\nЛоги: petya ударил vasya [L1]" in text and text.endswith("[01:10:41] vasya: меня убил petya без причины")
 
 
 def test_unreliable_summary_says_so():

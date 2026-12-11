@@ -35,10 +35,10 @@ public sealed partial class MantisBladeComboComponent : Component
 /// <summary>
 /// Keeps the combo dash action of a mantis blade user and its cooldown between blade extensions.
 /// </summary>
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState] // Nebula edit
 public sealed partial class MantisBladeComboUserComponent : Component
 {
-    [ViewVariables]
+    [ViewVariables, AutoNetworkedField] // Nebula edit
     public EntityUid? DashActionUid;
 
     /// <summary>

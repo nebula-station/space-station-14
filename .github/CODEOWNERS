@@ -1,3 +1,13 @@
 # Last match in file takes precedence.
 
 * @DefinitelyNotMori
+
+# Admin Assist
+/Tools/_Nebula/admin_assist/ @DefinitelyNotMori @yellow-apple34
+*AdminAssist* @DefinitelyNotMori @yellow-apple34
+*admin-assist* @DefinitelyNotMori @yellow-apple34
+/Content.Client/_Nebula/Administration/Assist*.cs @DefinitelyNotMori @yellow-apple34
+/Content.Client/_Nebula/Administration/ClientAdminManager.Demo.cs @DefinitelyNotMori @yellow-apple34
+/Content.Server/_Nebula/Administration/Assist*.cs @DefinitelyNotMori @yellow-apple34
+/Content.Server/_Nebula/Administration/ServerApi.RoundState.cs @DefinitelyNotMori @yellow-apple34
+/Content.Server/_Nebula/Administration/ServerApi.Live.cs @DefinitelyNotMori @yellow-apple34

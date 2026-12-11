@@ -240,9 +240,10 @@ public sealed partial class TextScreenSystem : VisualizerSystem<TextScreenVisual
         if (CharStatePairs.TryGetValue(character.Value, out var value))
             return value;
 
-        // Or else it checks if its a normal letter or digit
-        if (char.IsLetterOrDigit(character.Value))
-            return character.Value.ToString().ToLower();
+        // Nebula edit
+        var glyph = char.ToLowerInvariant(character.Value);
+        if (glyph is (>= 'a' and <= 'z') or (>= 'а' and <= 'я') or 'ё' or (>= '0' and <= '9'))
+            return glyph.ToString();
 
         return null;
     }
@@ -466,7 +467,7 @@ public sealed partial class TextScreenSystem : VisualizerSystem<TextScreenVisual
 
         for (int i = 0; i < screen.Rows; i++)
         {
-            (var scrolled, var newChar) = UpdateScrollPosition(ent, i);
+            (var newChar, var scrolled) = UpdateScrollPosition(ent, i); // Nebula edit
 
             if (!scrolled)
                 continue;
@@ -494,7 +495,7 @@ public sealed partial class TextScreenSystem : VisualizerSystem<TextScreenVisual
                 SpriteSystem.LayerSetRsiState(
                     sprite,
                     TextMapKey + i + j,
-                    GetStateFromChar(screen.TextToDraw[i]![chr])
+                    GetStateFromChar(screen.TextToDraw[i]![chr]) ?? DefaultState // Nebula edit
                 );
             }
         }

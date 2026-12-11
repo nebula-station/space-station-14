@@ -130,13 +130,8 @@ MIGRATIONS="$(docker compose -f "$COMPOSE_FILE" exec -T "$DB_SERVICE" \
 echo "Applying Admin Assist database roles and schema..."
 docker compose -f "$COMPOSE_FILE" exec -T "$DB_SERVICE" \
     psql -v ON_ERROR_STOP=1 -U ss14 -d "$DB_NAME" \
-    -v ro_password=local_ro -v rw_password=local_rw \
-    -f /aa/ops/01_roles.sql
-docker compose -f "$COMPOSE_FILE" exec -T "$DB_SERVICE" \
-    psql -v ON_ERROR_STOP=1 -U ss14 -d "$DB_NAME" -f /aa/ops/02_admin_assist_schema.sql
-docker compose -f "$COMPOSE_FILE" exec -T "$DB_SERVICE" \
-    psql -v ON_ERROR_STOP=1 -U ss14 -d "$DB_NAME" \
-    -v game_role=ss14 -f /aa/ops/03_game_reads_briefings.sql
+    -v ro_password=local_ro -v rw_password=local_rw -v game_role=ss14 \
+    -f /aa/ops/admin_assist.sql
 
 echo "Starting Admin Assist sidecar..."
 (
@@ -169,13 +164,47 @@ echo "Building clients..."
     dotnet build Content.Trauma.Client -c Release
 )
 
-echo "Starting admin client on localhost and non-admin client on $LAN_IP..."
+echo "Starting admin client on localhost..."
 (
     cd "$REPO_ROOT"
     exec dotnet run --project Content.Trauma.Client -c Release --no-build -- \
         --connect --connect-address udp://127.0.0.1:1212
 ) >"$ADMIN_LOG" 2>&1 &
 ADMIN_PID=$!
+
+db() {
+    docker compose -f "$COMPOSE_FILE" exec -T "$DB_SERVICE" psql -v ON_ERROR_STOP=1 -U ss14 -d "$DB_NAME" -Atq "$@"
+}
+
+ADMIN_NAME=""
+for _ in $(seq 1 180); do
+    ADMIN_NAME="$(db -c "SELECT last_seen_user_name FROM player WHERE host(last_seen_address) IN ('127.0.0.1', '::1', '::ffff:127.0.0.1') ORDER BY last_seen_time DESC LIMIT 1" || true)"
+    [[ -n "$ADMIN_NAME" ]] && break
+    kill -0 "$ADMIN_PID" 2>/dev/null || break
+    sleep 1
+done
+if [[ -n "$ADMIN_NAME" ]]; then
+    db >/dev/null <<'SQL'
+INSERT INTO admin (user_id, title)
+SELECT user_id, 'Playtest' FROM player WHERE host(last_seen_address) IN ('127.0.0.1', '::1', '::ffff:127.0.0.1')
+ORDER BY last_seen_time DESC LIMIT 1 ON CONFLICT DO NOTHING;
+INSERT INTO admin_flag (flag, negative, admin_id)
+SELECT f, false, a.user_id FROM admin a, unnest(ARRAY['ADMINHELP', 'LOGS', 'VIEWNOTES', 'PERMISSIONS']) f ON CONFLICT DO NOTHING;
+SQL
+    MCP_PORT="$(python3 -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["admin_assist"].get("mcp_port", 0))' "$SERVER_CONFIG")"
+    if [[ "$MCP_PORT" != "0" ]]; then
+        MCP_TOKEN="$(cd "$SCRIPT_DIR" && uv run --quiet python -m admin_assist.mcp --config "$SERVER_CONFIG" token add "$ADMIN_NAME" 2>/dev/null | tail -n 1 || true)"
+        echo "MCP: claude mcp add --transport http admin-assist http://127.0.0.1:$MCP_PORT/mcp --header \"Authorization: Bearer $MCP_TOKEN\""
+    fi
+else
+    echo "The admin client did not connect in time: assist and MCP will have no rights."
+fi
+
+for _ in $(seq 1 60); do
+    grep -Fq "Content.Client.Lobby.LobbyState" "$ADMIN_LOG" && break
+    sleep 1
+done
+echo "Starting non-admin client on $LAN_IP..."
 (
     cd "$REPO_ROOT"
     exec dotnet run --project Content.Trauma.Client -c Release --no-build -- \

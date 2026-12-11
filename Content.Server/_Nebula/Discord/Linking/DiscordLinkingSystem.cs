@@ -2,9 +2,12 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Linq;
 using System.Threading.Tasks;
 using Content.Server._Nebula.Administration;
+using Content.Server.Players.PlayTimeTracking;
 using Content.Shared._Nebula.Discord.Linking;
+using Content.Shared._Nebula.Roles;
 using Robust.Server.Player;
 using Robust.Shared.Enums;
 using Robust.Shared.Network;
@@ -18,10 +21,12 @@ public sealed partial class DiscordLinkingSystem : EntitySystem
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private NebulaServerApi _nebulaServerApi = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private PlayTimeTrackingManager _tracking = default!;
 
     private readonly Dictionary<NetUserId, LinkStatus> _cachedPlayers = new();
-    private readonly Dictionary<NetUserId, TimeSpan> _lastCheck = new();
-    private static readonly TimeSpan RecheckDelay = TimeSpan.FromSeconds(10);
+    private readonly HashSet<ICommonSession> _refreshingPlayers = new();
+    private static readonly TimeSpan RecheckDelay = TimeSpan.FromSeconds(5);
+    private TimeSpan _nextRefresh;
 
     public override void Initialize()
     {
@@ -40,32 +45,57 @@ public sealed partial class DiscordLinkingSystem : EntitySystem
         _playerManager.PlayerStatusChanged -= OnPlayerStatusChanged;
     }
 
-    private async void OnVerifyStatusRequest(VerifyStatusRequest msg, EntitySessionEventArgs args)
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        var now = _timing.RealTime;
+        if (now < _nextRefresh)
+            return;
+
+        _nextRefresh = now + RecheckDelay;
+        foreach (var session in _playerManager.Sessions.Where(IsConnected).ToArray())
+            _ = RefreshPlayer(session);
+    }
+
+    private void OnVerifyStatusRequest(VerifyStatusRequest msg, EntitySessionEventArgs args)
     {
         var session = args.SenderSession;
-
-        if (!_cachedPlayers.TryGetValue(session.UserId, out var status) || !status.Linked)
-        {
-            var now = _timing.RealTime;
-            if (!_lastCheck.TryGetValue(session.UserId, out var last) || last + RecheckDelay <= now)
-            {
-                _lastCheck[session.UserId] = now;
-                await RefreshPlayer(session);
-                _cachedPlayers.TryGetValue(session.UserId, out status);
-            }
-        }
-
         if (IsConnected(session))
-            RaiseNetworkEvent(new VerifyStatusResponse { Verified = status?.Linked ?? false }, session);
+            SendStatus(session);
+    }
+
+    private void SendStatus(ICommonSession session)
+    {
+        RaiseNetworkEvent(new VerifyStatusResponse { Verified = IsUserLinked(session.UserId) }, session);
     }
 
     private async Task RefreshPlayer(ICommonSession session)
     {
-        var status = await _nebulaServerApi.GetLinkedUserDataOrNull(session.UserId);
+        if (!_refreshingPlayers.Add(session))
+            return;
 
-        // The player may have left while the bot was answering, Disconnected has already cleared the cache.
-        if (status != null && IsConnected(session))
+        try
+        {
+            var status = await _nebulaServerApi.GetLinkedUserDataOrNull(session.UserId);
+            if (!IsConnected(session))
+                return;
+
+            var previous = GetCachedUserInfo(session.UserId);
+            // Keep the known link during an API outage and suspend its playtime access.
+            status ??= new LinkStatus { Linked = previous.Linked, DiscordId = previous.DiscordId };
             _cachedPlayers[session.UserId] = status;
+
+            if (previous.Linked != status.Linked)
+                SendStatus(session);
+
+            if (previous.PlaytimeAccess != status.PlaytimeAccess)
+                _tracking.QueueSendTimers(session);
+        }
+        finally
+        {
+            _refreshingPlayers.Remove(session);
+        }
     }
 
     private static bool IsConnected(ICommonSession session)
@@ -82,14 +112,12 @@ public sealed partial class DiscordLinkingSystem : EntitySystem
                 break;
             case SessionStatus.Disconnected:
                 _cachedPlayers.Remove(args.Session.UserId);
-                _lastCheck.Remove(args.Session.UserId);
                 break;
         }
     }
 
     public void ForceUpdateUserData(NetUserId userId)
     {
-        _cachedPlayers.Remove(userId);
         if (_playerManager.TryGetSessionById(userId, out var session))
             _ = RefreshPlayer(session);
     }
@@ -98,6 +126,8 @@ public sealed partial class DiscordLinkingSystem : EntitySystem
     {
         return _cachedPlayers.GetValueOrDefault(userId) ?? new LinkStatus();
     }
+
+    public PlaytimeAccess GetPlaytimeAccess(NetUserId userId) => GetCachedUserInfo(userId).PlaytimeAccess;
 
     public bool IsUserLinked(NetUserId userId)
     {

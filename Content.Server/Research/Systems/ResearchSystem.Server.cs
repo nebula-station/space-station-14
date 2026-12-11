@@ -70,7 +70,7 @@ public sealed partial class ResearchSystem
     }
     // Nebula end
 
-    private void OnServerShutdown(EntityUid uid, ResearchServerComponent component, ComponentShutdown args)
+    private void OnServerShutdown(EntityUid uid, ResearchServerComponent component, ref ComponentShutdown args)
     {
         // Nebula start
         var survivingAuthority = GetNetworkServers(uid, component)

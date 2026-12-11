@@ -142,7 +142,7 @@ public abstract partial class SharedChargesSystem : EntitySystem
         {
             var duration = action.Comp2.RechargeDuration;
             var diff = (_timing.CurTime - action.Comp1.LastUpdate);
-            var remainder = (int) (diff / duration);
+            var remainder = Math.Max(0, (int) (diff / duration)); // Nebula edit
 
             action.Comp1.LastCharges += remainder;
             action.Comp1.LastUpdate += (remainder * duration);
@@ -271,6 +271,11 @@ public abstract partial class SharedChargesSystem : EntitySystem
             return TimeSpan.Zero;
         }
 
+        // Nebula start
+        if (entity.Comp1.LastUpdate > _timing.CurTime)
+            return entity.Comp1.LastUpdate + entity.Comp2.RechargeDuration - _timing.CurTime;
+        // Nebula end
+
         var nextChargeTime = timeRemaining.TotalSeconds % entity.Comp2.RechargeDuration.TotalSeconds;
         return TimeSpan.FromSeconds(nextChargeTime);
     }
@@ -292,7 +297,7 @@ public abstract partial class SharedChargesSystem : EntitySystem
 
         if (Resolve(entity.Owner, ref entity.Comp2, false) && entity.Comp2.RechargeDuration.TotalSeconds != 0.0)
         {
-            calculated = (int)((_timing.CurTime - entity.Comp1.LastUpdate).TotalSeconds / entity.Comp2.RechargeDuration.TotalSeconds);
+            calculated = Math.Max(0, (int)((_timing.CurTime - entity.Comp1.LastUpdate).TotalSeconds / entity.Comp2.RechargeDuration.TotalSeconds)); // Nebula edit
         }
 
         return Math.Clamp(entity.Comp1.LastCharges + calculated,

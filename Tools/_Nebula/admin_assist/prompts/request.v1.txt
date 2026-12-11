@@ -1,0 +1,10 @@
+{{SHARED}}
+
+# Task
+The player asks staff to do something. Give the admin the facts for a yes or no decision. The open item is given at the end of the input.
+- "facts": job, role, alive or ghost, lobby, time in round, playtime, anything that decides it. Only from the input.
+- "action": the admin button that fits: "respawn" (send to lobby), "follow", "playerpanel", "logs" or null. "player" is the username it applies to.
+- Write no reply to the player: the admin decides and answers requests personally.
+
+JSON:
+{"gist": "что просит игрок, одно предложение", "facts": ["..."], "action": {"kind": "respawn", "player": "username"}, "policy": "что говорит плейбук или правило, or null"}

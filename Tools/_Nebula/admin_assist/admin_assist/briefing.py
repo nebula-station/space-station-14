@@ -7,7 +7,6 @@ FIELDS = ("Приоритет", "Тип", "Суть", "Участники", "Л�
 PRIORITIES = ("ВЫСОКИЙ", "ОБЫЧНЫЙ", "НИЗКИЙ")
 
 _FIELD_LINE = re.compile(rf"^({'|'.join(FIELDS)}):[ \t]*(.*)$")
-_FENCE = re.compile(r"^```\w*\n|\n```$")
 
 _BRACKETS = re.compile(r"\[([^\[\]\n]{1,80})\]")
 _L = "LlЛл"
@@ -16,40 +15,6 @@ _ONE = re.compile(rf"[{_L}](\d{{1,6}})")
 _RANGE = re.compile(rf"[{_L}](\d{{1,6}})\s*[-–—]\s*[{_L}]?(\d{{1,6}})")
 _BARE = re.compile(r"(?<![^\W_])[LЛ](\d{1,6})\b")
 MAX_RANGE = 30
-
-
-def tidy(text: str) -> str:
-    text = text.strip()
-    text = _FENCE.sub("", text).strip()
-    return plain_dashes(plain_quotes(text.replace("**", "")))
-
-
-_PLAIN = str.maketrans({"«": '"', "»": '"', "„": '"', "“": '"', "”": '"', "‘": "'", "’": "'"})
-
-
-def plain_quotes(text: str) -> str:
-    return text.translate(_PLAIN).replace("…", "...")
-
-
-_QUOTED = re.compile(r"\"[^\"\n]*\"")
-_SPACED_DASH = re.compile(r"[ \t]*,?[ \t]+—[ \t]+")
-
-
-def plain_dashes(text: str) -> str:
-    parts = []
-    last = 0
-    for quote in _QUOTED.finditer(text):
-        parts.append(_unquoted_dashes(text[last:quote.start()]))
-        parts.append(quote.group(0))
-        last = quote.end()
-    parts.append(_unquoted_dashes(text[last:]))
-    return "".join(parts)
-
-
-def _unquoted_dashes(text: str) -> str:
-    text = _SPACED_DASH.sub(", ", text)
-    text = re.sub(r"(?m)^([ \t]*)—[ \t]*", r"\1- ", text)
-    return text.replace("—", "-")
 
 
 def parse_briefing(text: str) -> dict[str, str]:

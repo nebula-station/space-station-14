@@ -78,3 +78,5 @@ zzzz-genitive = { GENDER($ent) ->
     [epicene] них
     *[neuter] него
 }
+
+zzzz-a = { $ent }

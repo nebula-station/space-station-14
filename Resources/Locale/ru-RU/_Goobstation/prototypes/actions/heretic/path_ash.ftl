@@ -10,6 +10,3 @@ ent-ActionHereticNightwatcherRebirth = Возрождение Дозорного
     .desc = Истощает жизненную силу ближайших язычников, охваченных пламенем.
 ent-ActionHereticVolcanoBlast = Вулканический взрыв
     .desc = Заряжает взрыв огня, который переходит между ближайшими целями, поджигая их.
-
-ent-ActionHereticScorchedMantleToggleFlames = Переключить пламя
-    .desc = Переключает пассивное накопление стаков огня.

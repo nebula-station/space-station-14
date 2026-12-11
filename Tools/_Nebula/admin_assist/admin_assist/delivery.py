@@ -4,7 +4,7 @@ import logging
 from dataclasses import dataclass
 from typing import Protocol
 
-from .summary import UNRELIABLE, Summary
+from .result import UNRELIABLE, Briefing
 from .ticket import TicketMessage
 
 log = logging.getLogger(__name__)
@@ -14,7 +14,7 @@ log = logging.getLogger(__name__)
 class SummaryPost:
     owner_name: str
     round_number: int | None
-    summary: Summary
+    summary: Briefing
     messages: tuple[TicketMessage, ...]
     number: int = 1
 

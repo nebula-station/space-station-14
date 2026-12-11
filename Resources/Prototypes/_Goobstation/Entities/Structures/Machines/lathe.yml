@@ -76,6 +76,7 @@
     - NailgunStatic
     - NailsStatic
     - ReactorPartsBasic
+    - EngineeringExplosivesStatic
     # Nebula end
   - type: EmagLatheRecipes
     emagStaticPacks:
@@ -162,6 +163,7 @@
   - type: EmagLatheRecipes
     emagStaticPacks:
     - SalvageExplosivesStatic # Seismic charges - they're pretty cheap in salvage vendor anyway so why not
+    - SecurityPreciseDemolitionStatic
     emagDynamicPacks:
     - SecurityExplosives
   - type: MaterialStorage
@@ -272,6 +274,8 @@
     - GeneticsStatic
     # Nebula end
   - type: EmagLatheRecipes
+    emagStaticPacks:
+    - SecurityPreciseDemolitionStatic
     emagDynamicPacks:
     - MechBoardsSecurity
     - MechBoardsCargo
