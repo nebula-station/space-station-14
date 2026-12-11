@@ -113092,12 +113092,6 @@ entities:
       parent: 2
       pos: -17.5,32.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ExtendedEmergencyNitrogenTankFilled
   entities:
   - uid: 18497
@@ -159445,12 +159439,6 @@ entities:
       parent: 2
       pos: -12.5,43.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: NuclearReactorCrewRunning
   entities:
   - uid: 633
@@ -182470,12 +182458,6 @@ entities:
       parent: 2
       pos: -55.5,-47.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ScrapAirlock1
   entities:
   - uid: 28741
@@ -182763,24 +182745,12 @@ entities:
       parent: 2
       pos: -77.5,29.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
   - uid: 28790
     components:
     - type: Transform
       parent: 2
       pos: -64.5,30.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 28791
@@ -182806,12 +182776,6 @@ entities:
       parent: 2
       pos: -18.5,-3.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlass
   entities:
   - uid: 28795
@@ -198939,12 +198903,6 @@ entities:
       parent: 2
       pos: -28.5,14.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniqueLockerNanorepFilled
   entities:
   - uid: 31346

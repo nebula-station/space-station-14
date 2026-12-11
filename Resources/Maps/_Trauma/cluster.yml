@@ -35589,12 +35589,6 @@ entities:
       parent: 2
       pos: 26.5,-24.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ExtinguisherCabinetFilled
   entities:
   - uid: 5223
@@ -68109,12 +68103,6 @@ entities:
       parent: 2
       pos: -10.5,-0.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: Screen
   entities:
   - uid: 10011
@@ -68198,12 +68186,6 @@ entities:
       parent: 2
       pos: 36.5,10.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 10024
@@ -68219,12 +68201,6 @@ entities:
       parent: 2
       pos: -1.5,-1.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SheetGlass
   entities:
   - uid: 10026
@@ -74840,12 +74816,6 @@ entities:
       parent: 2
       pos: -1.5,21.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniformShortsRed
   entities:
   - uid: 10989

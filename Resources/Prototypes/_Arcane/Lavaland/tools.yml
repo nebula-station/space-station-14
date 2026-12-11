@@ -1,0 +1,93 @@
+- type: entity
+  name: super mining drill
+  parent: [ MiningDrill, BaseSalvageContraband ]
+  id: MiningDrillSuper
+  description: An even more efficient mining drill with faster mining speed and range.
+  components:
+  - type: Sprite
+    sprite: Objects/Tools/handdrilldiamond.rsi
+    state: handdrill
+    color: "#B2E7D2"
+  - type: MeleeWeapon
+    range: 2
+    attackRate: 5.5
+    damage:
+      types:
+        Piercing: 6
+        Structural: 31
+  - type: PhysicalComposition
+    materialComposition:
+      Gold: 500
+      Steel: 250
+      Plastic: 150
+      Silver: 100
+      Plasma: 100
+      BSCrystal: 100
+      Diamond: 50
+
+- type: entity
+  name: super plasma cutter
+  parent: [ WeaponPlasmaCutter, BaseSalvageContraband ]
+  id: WeaponSuperPlasmaCutter
+  description: A strong mining weapon that can mine even bigger tunnels through rocks.
+  components:
+  - type: Item
+    sprite: _Arcane/Lavaland/Objects/Weapons/Guns/Battery/super_cutter.rsi
+  - type: Sprite
+    sprite: _Arcane/Lavaland/Objects/Weapons/Guns/Battery/super_cutter.rsi
+    state: icon
+  - type: Gun
+    fireRate: 2
+  - type: Battery
+    maxCharge: 1000
+    startingCharge: 1000
+  - type: BatteryAmmoProvider
+    proto: BulletSuperPlasmaCutter
+    fireCost: 40
+  - type: StaticPrice
+    price: 2000
+  - type: PhysicalComposition
+    materialComposition:
+      Gold: 400
+      Steel: 200
+      Glass: 150
+      Plasma: 150
+      BSCrystal: 100
+      Silver: 100
+      Diamond: 50
+
+- type: entity
+  parent: WeaponSuperPlasmaCutter
+  id: WeaponSuperPlasmaCutterEmpty
+  suffix: Empty
+  components:
+  - type: Battery
+    startingCharge: 0
+
+- type: entity
+  id: BulletSuperPlasmaCutter
+  name: super cutter bolt
+  parent: BulletPlasmaCutter
+  categories: [ HideSpawnMenu ]
+  description: Not too bad, but you still don't want to get hit by it.
+  components:
+  - type: Fixtures
+    fixtures:
+      projectile:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        hard: false
+        mask:
+        - Opaque
+      fly-by:
+        shape: !type:PhysShapeCircle
+          radius: 2
+        layer:
+        - Impassable
+        - MidImpassable
+        - HighImpassable
+        - LowImpassable
+        hard: False
+  - type: Projectile
+    deleteOnCollide: false

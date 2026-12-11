@@ -1,0 +1,9 @@
+research-discipline-engineering = Engineering
+research-discipline-security = Security
+research-discipline-cargo = Cargo
+research-discipline-shaft = Mining
+research-discipline-scientific = Science
+research-discipline-robotics = Robotics
+research-discipline-medical = Medical
+research-discipline-service = Service
+research-discipline-syndicate = Syndicate

@@ -82069,12 +82069,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -40.5,-23.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ComputerRoboticsControl
   entities:
   - uid: 13399
@@ -96327,12 +96321,6 @@ entities:
       parent: 2
       pos: 39.5,-17.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ExtendedEmergencyOxygenTankFilled
   entities:
   - uid: 26
@@ -147590,12 +147578,6 @@ entities:
       parent: 2
       pos: 51.5,5.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: NuclearReactorCrewRunning
   entities:
   - uid: 982
@@ -163257,12 +163239,6 @@ entities:
       parent: 2
       pos: -26.5,-18.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: Screen
   entities:
   - uid: 25645
@@ -163504,12 +163480,6 @@ entities:
       parent: 2
       pos: -32.5,68.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 25689
@@ -163525,12 +163495,6 @@ entities:
       parent: 2
       pos: 38.5,46.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlass
   entities:
   - uid: 25691
@@ -178021,12 +177985,6 @@ entities:
       parent: 2
       pos: -37.5,23.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniformShortsRed
   entities:
   - uid: 13085

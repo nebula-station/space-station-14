@@ -24,7 +24,43 @@
   - type: Lathe
     idleState: icon
     runningState: icon
-    staticPacks:
+    # staticPacks: # Nebula edit
+    # - SharedBoardsStatic # Nebula edit
+    # - EngineeringBoardsStatic # Nebula edit
+    # - CircuitFloorsStatic # Nebula edit
+    # - ToolsStatic # Nebula edit
+    # - PartsStatic # Nebula edit
+    # - AtmosStatic # Nebula edit
+    # - CablesStatic # Nebula edit
+    # - MaterialsStatic # Nebula edit
+    # - LightsStatic # Nebula edit
+    # - PowerCellsStatic # Nebula edit
+    # - ElectronicsStatic # Nebula edit
+    # - MiscSignallersStatic # Nebula edit
+    # - NailgunStatic # Nebula edit
+    # - NailsStatic # Nebula edit
+    # - ReactorPartsBasic # Nebula edit
+    dynamicPacks:
+    - ConstructionBagOfHolding
+    - AdvancedTools
+    - AtmosTools
+    - EngineeringWeapons
+    - PowerCells
+    - MegaCells # Nebula edit
+    - Equipment
+    - SpecOpsGoogles
+    - EngineeringBoards
+    - SharedBoards
+    - CameraBoards
+    - ShuttleBoards
+    - BluespaceTheory
+    - ScienceClothing
+    - TraumaScienceClothing
+    - UpgradeKits
+    - ReactorCircuitboards
+    - CyberwareEngineering # Nebula edit
+    - AbductorEngineering # Nebula edit
+    # Nebula start
     - SharedBoardsStatic
     - EngineeringBoardsStatic
     - CircuitFloorsStatic
@@ -41,24 +77,7 @@
     - NailsStatic
     - ReactorPartsBasic
     - EngineeringExplosivesStatic
-    dynamicPacks:
-    - ConstructionBagOfHolding
-    - AdvancedTools
-    - AtmosTools
-    - EngineeringWeapons
-    - PowerCells
-    - Equipment
-    - SpecOpsGoogles
-    - EngineeringBoards
-    - SharedBoards
-    - CameraBoards
-    - ShuttleBoards
-    - BluespaceTheory
-    - ScienceClothing
-    - TraumaScienceClothing
-    - UpgradeKits
-    - ReactorCircuitboards
-    - CyberwareEngineering # Nebula edit
+    # Nebula end
   - type: EmagLatheRecipes
     emagStaticPacks:
     - NailgunEvilStatic
@@ -96,20 +115,21 @@
   - type: Lathe
     idleState: icon
     runningState: icon
-    staticPacks:
-    - ToolsStatic
-    - SharedBoardsStatic
-    - CargoBoardsStatic
-    - CablesStatic
-    - PowerCellsStatic
-    - MiningToolsStatic
-    - MiscSignallersStatic
-    - CargoStatic
-    - PartsStatic
+    # staticPacks: # Nebula edit
+    # - ToolsStatic # Nebula edit
+    # - SharedBoardsStatic # Nebula edit
+    # - CargoBoardsStatic # Nebula edit
+    # - CablesStatic # Nebula edit
+    # - PowerCellsStatic # Nebula edit
+    # - MiningToolsStatic # Nebula edit
+    # - MiscSignallersStatic # Nebula edit
+    # - CargoStatic # Nebula edit
+    # - PartsStatic # Nebula edit
     dynamicPacks:
     - AdvancedTools
     - Mining
     - PowerCells
+    - MegaCells # Nebula edit
     - Equipment
     # - ServiceWeapons
     - MiningWeapons
@@ -128,6 +148,17 @@
     # Nebula start
     - CyberwareCargo
     - CyberwareCommon
+    # Nebula end
+    # Nebula start
+    - ToolsStatic
+    - SharedBoardsStatic
+    - CargoBoardsStatic
+    - CablesStatic
+    - PowerCellsStatic
+    - MiningToolsStatic
+    - MiscSignallersStatic
+    - CargoStatic
+    - PartsStatic
     # Nebula end
   - type: EmagLatheRecipes
     emagStaticPacks:
@@ -167,27 +198,27 @@
     idleState: icon
     runningState: icon
     staticPacks:
-    - SharedBoardsStatic
-    - EngineeringBoardsStatic
-    - CircuitFloorsStatic
-    - MedicalBoardsStatic
-    - MedicalBoardsStaticGoob
-    - ToolsStatic
-    - PartsStatic
-    - AtmosStatic
-    - CablesStatic
-    - MaterialsStatic
-    - BasicChemistryStatic
-    - LightsStatic
-    - PowerCellsStatic
-    - ElectronicsStatic
-    - SurgeryStatic
+    # - SharedBoardsStatic # Nebula edit
+    # - EngineeringBoardsStatic # Nebula edit
+    # - CircuitFloorsStatic # Nebula edit
+    # - MedicalBoardsStatic # Nebula edit
+    # - MedicalBoardsStaticGoob # Nebula edit
+    # - ToolsStatic # Nebula edit
+    # - PartsStatic # Nebula edit
+    # - AtmosStatic # Nebula edit
+    # - CablesStatic # Nebula edit
+    # - MaterialsStatic # Nebula edit
+    # - BasicChemistryStatic # Nebula edit
+    # - LightsStatic # Nebula edit
+    # - PowerCellsStatic # Nebula edit
+    # - ElectronicsStatic # Nebula edit
+    # - SurgeryStatic # Nebula edit
     - ScienceStatic
-    - ScienceBoardsStatic
-    - ScienceExplosives
-    - GrenadeTriggersStatic
-    - MiscSignallersStatic
-    - GeneticsStatic
+    # - ScienceBoardsStatic # Nebula edit
+    # - ScienceExplosives # Nebula edit
+    # - GrenadeTriggersStatic # Nebula edit
+    # - MiscSignallersStatic # Nebula edit
+    # - GeneticsStatic # Nebula edit
     dynamicPacks:
     - AdvancedTools
     - ScienceEquipment
@@ -197,6 +228,7 @@
     - AtmosTools
     - EngineeringWeapons
     - PowerCells
+    - MegaCells # Nebula edit
     - Chemistry
     - Janitor
     - Equipment
@@ -219,6 +251,28 @@
     - Translators
     - TranslatorImplanters
     - CyberwareScience # Nebula edit
+    # Nebula start
+    - SharedBoardsStatic
+    - EngineeringBoardsStatic
+    - CircuitFloorsStatic
+    - MedicalBoardsStatic
+    - MedicalBoardsStaticGoob
+    - ToolsStatic
+    - PartsStatic
+    - AtmosStatic
+    - CablesStatic
+    - MaterialsStatic
+    - BasicChemistryStatic
+    - LightsStatic
+    - PowerCellsStatic
+    - ElectronicsStatic
+    - SurgeryStatic
+    - ScienceBoardsStatic
+    - ScienceExplosives
+    - GrenadeTriggersStatic
+    - MiscSignallersStatic
+    - GeneticsStatic
+    # Nebula end
   - type: EmagLatheRecipes
     emagStaticPacks:
     - SecurityPreciseDemolitionStatic
@@ -257,16 +311,16 @@
   - type: Lathe
     idleState: icon
     runningState: icon
-    staticPacks:
-    - ServiceBoardsStatic
-    - MaterialsStatic
-    - LightsStatic
-    - ServiceStatic
-    - PowerCellsStatic
-    - LatheMiscStatic
-    - ChemistryStatic
-    - TapeRecorderStatic
-    - CondimentStatic
+    # staticPacks: # Nebula edit
+    # - ServiceBoardsStatic # Nebula edit
+    # - MaterialsStatic # Nebula edit
+    # - LightsStatic # Nebula edit
+    # - ServiceStatic # Nebula edit
+    # - PowerCellsStatic # Nebula edit
+    # - LatheMiscStatic # Nebula edit
+    # - ChemistryStatic # Nebula edit
+    # - TapeRecorderStatic # Nebula edit
+    # - CondimentStatic # Nebula edit
     dynamicPacks:
     - Translators
     - Janitor
@@ -282,6 +336,21 @@
     # Nebula start
     - CyberwareService
     - CyberwareCommon
+    # Nebula end
+    # Nebula start
+    - BasicService
+    - Hydroponic
+    # Nebula end
+    # Nebula start
+    - ServiceBoardsStatic
+    - MaterialsStatic
+    - LightsStatic
+    - ServiceStatic
+    - PowerCellsStatic
+    - LatheMiscStatic
+    - ChemistryStatic
+    - TapeRecorderStatic
+    - CondimentStatic
     # Nebula end
   - type: EmagLatheRecipes
     emagStaticPacks:

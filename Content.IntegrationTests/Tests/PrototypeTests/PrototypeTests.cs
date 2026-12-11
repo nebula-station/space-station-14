@@ -9,6 +9,7 @@ using Robust.UnitTesting;
 
 namespace Content.IntegrationTests.Tests.PrototypeTests;
 
+[NonParallelizable] // Nebula edit
 public sealed class PrototypeTests : GameTest
 {
     /// <summary>

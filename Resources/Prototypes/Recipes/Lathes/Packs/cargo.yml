@@ -32,6 +32,11 @@
   - AdvancedMineralScannerEmpty
   - OreBagOfHolding
   - DrillHead # Trauma
+  # Nebula start
+  - MarkerBeacon
+  - MiningDrillSuper
+  - WeaponSuperPlasmaCutter
+  # Nebula end
 
 - type: latheRecipePack
   id: CargoBoards
@@ -39,3 +44,8 @@
   - OreProcessorIndustrialMachineCircuitboard
   - CargoTelepadMachineCircuitboard
   #- ShuttleGunKineticCircuitboard - Goobstation - Moved to MiningBoards
+  # Nebula start
+  - CargoRequestComputerCircuitboard
+  - CargoBountyComputerCircuitboard
+  - MaterialSiloMachineCircuitboard
+  # Nebula end

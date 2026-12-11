@@ -92078,12 +92078,6 @@ entities:
       parent: 2
       pos: -45.5,-25.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ExplosivesSignMed
   entities:
   - uid: 15094
@@ -143432,12 +143426,6 @@ entities:
       parent: 2
       pos: -61.5,-20.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: NuclearReactorCrewRunning
   entities:
   - uid: 11149
@@ -159007,12 +158995,6 @@ entities:
       parent: 2
       pos: 40.5,-35.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: Screen
   entities:
   - uid: 24725
@@ -159082,24 +159064,12 @@ entities:
       parent: 2
       pos: 20.5,22.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
   - uid: 24737
     components:
     - type: Transform
       parent: 2
       pos: 26.5,29.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 24738
@@ -159120,24 +159090,12 @@ entities:
       parent: 2
       pos: 6.5,14.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
   - uid: 24741
     components:
     - type: Transform
       parent: 2
       pos: -7.5,-14.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlass
   entities:
   - uid: 24742
@@ -175731,12 +175689,6 @@ entities:
       parent: 2
       pos: 2.5,-4.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniformShortsRedWithTop
   entities:
   - uid: 26974

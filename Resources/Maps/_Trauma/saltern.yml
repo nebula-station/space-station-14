@@ -59151,12 +59151,6 @@ entities:
       parent: 2
       pos: -17.5,-21.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: Screwdriver
   entities:
   - uid: 9406
@@ -59185,12 +59179,6 @@ entities:
       parent: 2
       pos: -11.5,16.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 9410
@@ -59206,12 +59194,6 @@ entities:
       parent: 2
       pos: -27.5,1.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlass
   entities:
   - uid: 9412
@@ -65456,12 +65438,6 @@ entities:
       parent: 2
       pos: 8.5,21.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniqueLockerNanorepFilled
   entities:
   - uid: 10296

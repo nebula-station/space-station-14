@@ -187344,12 +187344,6 @@ entities:
       parent: 2
       pos: -74.5,-11.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: NuclearReactorCrewRunning
   entities:
   - uid: 829
@@ -211056,12 +211050,6 @@ entities:
       parent: 2
       pos: -3.5,-31.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: Screen
   entities:
   - uid: 29625
@@ -211190,12 +211178,6 @@ entities:
       parent: 2
       pos: 51.5,3.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 29648
@@ -211221,12 +211203,6 @@ entities:
       parent: 2
       pos: -28.5,41.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlass
   entities:
   - uid: 29652
@@ -231348,12 +231324,6 @@ entities:
       parent: 2
       pos: -13.5,2.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniformShortsRed
   entities:
   - uid: 15390

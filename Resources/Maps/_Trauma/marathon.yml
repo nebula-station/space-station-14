@@ -55533,12 +55533,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 17.5,23.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ComputerRoboticsControl
   entities:
   - uid: 8
@@ -63947,12 +63941,6 @@ entities:
       parent: 2
       pos: -24.5,-33.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ExtinguisherCabinet
   entities:
   - uid: 10139
@@ -116887,12 +116875,6 @@ entities:
       parent: 2
       pos: 26.5,10.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: Screen
   entities:
   - uid: 17955
@@ -117015,12 +116997,6 @@ entities:
       parent: 2
       pos: -43.5,51.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 17978
@@ -117046,12 +117022,6 @@ entities:
       parent: 2
       pos: -28.5,22.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SheetGlass
   entities:
   - uid: 67
@@ -129409,12 +129379,6 @@ entities:
       parent: 2
       pos: 1.5,31.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniformShortsRed
   entities:
   - uid: 19792
