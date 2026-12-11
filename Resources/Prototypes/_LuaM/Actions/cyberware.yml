@@ -50,6 +50,7 @@
     itemIconStyle: NoItem
     sound: !type:SoundPathSpecifier
       path: /Audio/_Goobstation/Weapons/MantisBlades/mantis_extend.ogg
+  - type: ImplantAction # Nebula edit
   - type: TargetAction
     checkCanAccess: false
     range: 0
@@ -93,6 +94,7 @@
       path: /Audio/Effects/Footsteps/tacsuit_step_02.ogg
       params:
         volume: 1
+  - type: ImplantAction # Nebula edit
   - type: TargetAction
     checkCanAccess: false
     range: 0
@@ -140,6 +142,7 @@
     checkCanInteract: false
     useDelay: 60
     itemIconStyle: NoItem
+  - type: ImplantAction # Nebula edit
   - type: InstantAction
     event: !type:ActivateOpticalCamoEvent
 

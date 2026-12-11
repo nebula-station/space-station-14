@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Client.UserInterface.Controls;
-using Content.Shared.Body;
 using Content.Trauma.Shared._Nebula.Implants.Cyberpunk;
 using Robust.Client.UserInterface;
 
@@ -21,28 +20,45 @@ public sealed partial class QuantumRegulatorBoundUserInterface(EntityUid owner, 
         base.Open();
 
         _menu = this.CreateWindow<SimpleRadialMenu>();
-        _menu.SetButtons(GetOptions());
-        _menu.OpenOverMouseScreenPosition();
+        if (State is QuantumRegulatorBoundUiState state)
+            Populate(state);
     }
 
-    private IEnumerable<RadialMenuOptionBase> GetOptions()
+    protected override void UpdateState(BoundUserInterfaceState state)
     {
-        if (!EntMan.TryGetComponent<OrganComponent>(Owner, out var organ) || organ.Body is not { } body)
-            yield break;
+        base.UpdateState(state);
 
-        var cooldown = EntMan.System<ImplantCooldownSystem>();
-        foreach (var implant in cooldown.GetCoolingImplants(body))
+        if (state is QuantumRegulatorBoundUiState cast)
+            Populate(cast);
+    }
+
+    private void Populate(QuantumRegulatorBoundUiState state)
+    {
+        if (_menu == null)
+            return;
+
+        var options = new List<RadialMenuOptionBase>(state.Entries.Count);
+        foreach (var entry in state.Entries)
         {
-            yield return new RadialMenuActionOption<EntityUid>(Select, implant)
+            var icon = entry.IconProto is { } proto
+                ? RadialMenuIconSpecifier.With(proto)
+                : RadialMenuIconSpecifier.With(EntMan.GetEntity(entry.Implant));
+
+            options.Add(new RadialMenuActionOption<NetEntity>(Select, entry.Implant)
             {
-                IconSpecifier = RadialMenuIconSpecifier.With(implant),
-                ToolTip = EntMan.GetComponent<MetaDataComponent>(implant).EntityName,
-            };
+                IconSpecifier = icon,
+                ToolTip = entry.Name,
+            });
         }
+
+        _menu.SetButtons(options);
+        if (!_menu.IsOpen)
+            _menu.OpenOverMouseScreenPosition();
     }
 
-    private void Select(EntityUid implant)
+    private void Select(NetEntity implant)
     {
-        SendPredictedMessage(new QuantumRegulatorSelectMessage(EntMan.GetNetEntity(implant)));
+        SendMessage(new QuantumRegulatorSelectMessage(implant));
+        Close();
     }
 }

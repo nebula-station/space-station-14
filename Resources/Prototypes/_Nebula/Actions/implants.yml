@@ -54,6 +54,7 @@
   description: Make one of your recharging implants ready at once. Its next cooldown lasts twice as long.
   components:
   - type: Action
+    checkCanInteract: false
     itemIconStyle: BigAction
   - type: Sprite
     sprite: _Nebula/Objects/Specific/Medical/Cyberware/quantum_regulator.rsi

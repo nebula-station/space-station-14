@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Shared.Actions;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Trauma.Shared._Nebula.Implants.Cyberpunk;
@@ -23,6 +24,15 @@ public sealed partial class QuantumRegulatorActionEvent : InstantActionEvent;
 public enum QuantumRegulatorUiKey : byte
 {
     Key,
+}
+
+[Serializable, NetSerializable]
+public readonly record struct QuantumRegulatorEntry(NetEntity Implant, string Name, EntProtoId? IconProto = null);
+
+[Serializable, NetSerializable]
+public sealed class QuantumRegulatorBoundUiState(List<QuantumRegulatorEntry> entries) : BoundUserInterfaceState
+{
+    public List<QuantumRegulatorEntry> Entries { get; } = entries;
 }
 
 [Serializable, NetSerializable]

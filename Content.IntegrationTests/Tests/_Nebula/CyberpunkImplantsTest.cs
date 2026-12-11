@@ -2,13 +2,21 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Linq;
+using Content.Goobstation.Shared.Autosurgeon;
 using Content.Medical.Shared.Body;
+using Content.Server._LuaM.Sandevistan;
+using Content.Shared._LuaM.Cyberware;
+using Content.Shared._Nebula.CCVar;
+using Content.Shared._Nebula.Implants;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Body;
 using Content.Shared.Damage.Components;
+using Content.Shared.Examine;
 using Content.Trauma.Shared._Nebula.Implants.Cyberpunk;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -42,9 +50,28 @@ public sealed class CyberpunkImplantsTest
             var compat = entMan.System<CyberwareCompatibilitySystem>();
             var cooldown = entMan.System<ImplantCooldownSystem>();
             var actions = entMan.System<SharedActionsSystem>();
+            var examine = entMan.System<ExamineSystemShared>();
+            var ui = entMan.System<SharedUserInterfaceSystem>();
             var timing = IoCManager.Resolve<IGameTiming>();
 
+            if (NCCVars.HideInterfaceOnDeath.DefaultValue)
+                errors.Add("HideInterfaceOnDeath defaults to true, expected false.");
+
             var mob = entMan.SpawnAtPosition(Mob, map.GridCoords);
+
+            var rareBirdSurgeon = entMan.SpawnAtPosition("AutosurgeonRareBird", map.GridCoords);
+            var surgeonComp = entMan.GetComponent<AutoSurgeonComponent>(rareBirdSurgeon);
+            var unspentText = Loc.GetString("gun-cartridge-unspent");
+            var spentText = Loc.GetString("gun-cartridge-spent");
+
+            var beforeUse = examine.GetExamineText(rareBirdSurgeon, mob).ToMarkup();
+            if (!beforeUse.Contains(unspentText))
+                errors.Add($"Unused autosurgeon examine did not contain '{unspentText}': {beforeUse}");
+
+            surgeonComp.Used = true;
+            var afterUse = examine.GetExamineText(rareBirdSurgeon, mob).ToMarkup();
+            if (!afterUse.Contains(spentText))
+                errors.Add($"Used autosurgeon examine did not contain '{spentText}': {afterUse}");
 
             EntityUid Install(EntProtoId proto, ProtoId<OrganCategoryPrototype> partCategory)
             {
@@ -70,7 +97,7 @@ public sealed class CyberpunkImplantsTest
 
             ExpectBlocked("HeadImplantNewton", "without a mindshield");
 
-            Install("HeadImplantQuantumRegulator", Head);
+            var regulator = Install("HeadImplantQuantumRegulator", Head);
             ExpectBlocked("HeadImplantAxolotl", "next to the quantum regulator");
             if (!entMan.HasComponent<ImplantCooldownModifierComponent>(mob))
                 errors.Add("Quantum regulator gives no cooldown modifier.");
@@ -107,6 +134,62 @@ public sealed class CyberpunkImplantsTest
             }
             else
                 errors.Add("Face panel has no actions.");
+
+            // Quantum regulator opens BUI with server-side Sandevistan cooldown and resets it with 2x next cooldown.
+            var sandyOrgan = Install("OrganCNSTSFSandevistan", Torso);
+            var sandy = entMan.GetComponent<CnsSandevistanUserComponent>(mob);
+            sandy.RechargeAt = timing.CurTime + TimeSpan.FromSeconds(40);
+
+            var actionEv = new QuantumRegulatorActionEvent { Performer = mob };
+            entMan.EventBus.RaiseLocalEvent(regulator, actionEv);
+            if (!ui.IsUiOpen(regulator, QuantumRegulatorUiKey.Key, mob))
+                errors.Add("Quantum regulator UI did not open when Sandevistan was recharging.");
+
+            if (!ui.TryGetUiState<QuantumRegulatorBoundUiState>(regulator, QuantumRegulatorUiKey.Key, out var state)
+                || !state.Entries.Any(e => e.Implant == entMan.GetNetEntity(sandyOrgan)))
+                errors.Add("Quantum regulator UI state did not include recharging Sandevistan.");
+
+            var selectMsg = new QuantumRegulatorSelectMessage(entMan.GetNetEntity(sandyOrgan))
+            {
+                Actor = mob,
+                UiKey = QuantumRegulatorUiKey.Key,
+            };
+            entMan.EventBus.RaiseLocalEvent(regulator, selectMsg);
+
+            if (sandy.RechargeAt != null)
+                errors.Add("Quantum regulator did not clear Sandevistan RechargeAt.");
+            if (!cooldown.IsOnCooldown(regulator))
+                errors.Add("Quantum regulator did not go on cooldown after resetting an implant.");
+
+            var nextCdEv = new GetImplantCooldownEvent(mob, TimeSpan.FromSeconds(50), nameof(CnsSandevistanUserComponent));
+            entMan.EventBus.RaiseLocalEvent(mob, ref nextCdEv);
+            if (Math.Abs(nextCdEv.Cooldown.TotalSeconds - 85) > 0.1)
+                errors.Add($"Next Sandevistan cooldown was {nextCdEv.Cooldown.TotalSeconds:0.#} s, expected 85 s (50 * 0.85 * 2).");
+
+            // Optical camo mob-level action is tracked by ImplantCooldownSystem (separate mob since Subdermal slot holds chitin).
+            var camoMob = entMan.SpawnAtPosition(Mob, map.GridCoords);
+            var camoOrgan = entMan.SpawnAtPosition("OrganOpticalCamo", map.GridCoords);
+            if (body.GetOrgan(camoMob, Torso) is { } camoTorso && body.GetCategory(camoOrgan) is { } camoCat)
+            {
+                part.TryAddSlot(camoTorso, camoCat);
+                if (!part.InsertOrgan(camoTorso, camoOrgan))
+                    errors.Add("OrganOpticalCamo: could not be inserted.");
+            }
+            else
+                errors.Add("OrganOpticalCamo: no Torso or organ category.");
+
+            if (entMan.TryGetComponent<OpticalCamoComponent>(camoMob, out var camo) && camo.ActionUid is { } camoAction)
+            {
+                actions.SetCooldown(camoAction, TimeSpan.FromSeconds(60));
+                if (!cooldown.IsOnCooldown(camoOrgan))
+                    errors.Add("Optical camo cooldown was not detected.");
+
+                cooldown.ResetCooldown(camoOrgan);
+                if (cooldown.IsOnCooldown(camoOrgan))
+                    errors.Add("Optical camo cooldown was not reset.");
+            }
+            else
+                errors.Add("Optical camo gave no action.");
 
             Assert.That(errors, Is.Empty, "\n" + string.Join("\n", errors));
         });

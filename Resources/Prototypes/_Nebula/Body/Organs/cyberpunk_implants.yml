@@ -78,6 +78,7 @@
       enum.QuantumRegulatorUiKey.Key:
         type: QuantumRegulatorBoundUserInterface
         interactionRange: 0
+        requireInputValidation: false
 
 - type: entity
   parent: BaseCyberpunkImplantHead

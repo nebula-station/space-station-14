@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Ported from https://github.com/bluestarwing/monolith-ds/blob/169a1543ef/Content.Server/_LuaM/Cyberware/BulletAbsorbSystem.cs
 
+using Content.Shared._Nebula.Implants;
 using Content.Shared.Popups;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Reflect;
@@ -52,7 +53,11 @@ public sealed partial class BulletAbsorbSystem : EntitySystem
             return;
 
         args.Cancelled = true;
-        ent.Comp.NextAbsorb = _timing.CurTime + ent.Comp.Cooldown;
+        // Nebula start
+        var cooldown = new GetImplantCooldownEvent(ent, ent.Comp.Cooldown, nameof(BulletAbsorbComponent));
+        RaiseLocalEvent(ent, ref cooldown);
+        ent.Comp.NextAbsorb = _timing.CurTime + cooldown.Cooldown;
+        // Nebula end
         Dirty(ent);
 
         if (_net.IsServer)

@@ -2,6 +2,7 @@
 // Ported from https://github.com/bluestarwing/monolith-ds/blob/169a1543ef/Content.Server/_LuaM/Implants/InjectorImplantSystem.cs
 
 using Content.Shared._LuaM.Implants;
+using Content.Shared._Nebula.Implants;
 using Content.Shared.Body.Systems;
 using Content.Shared.Charges.Systems;
 using Content.Shared.Implants;
@@ -47,7 +48,11 @@ public sealed partial class InjectorImplantSystem : EntitySystem
         if (!Inject(ent, args.ImplantedEntity))
             return;
 
-        ent.Comp.NextAutoInject = _timing.CurTime + ent.Comp.AutoInjectCooldown;
+        // Nebula start
+        var cooldown = new GetImplantCooldownEvent(args.ImplantedEntity, ent.Comp.AutoInjectCooldown);
+        RaiseLocalEvent(ent, ref cooldown);
+        ent.Comp.NextAutoInject = _timing.CurTime + cooldown.Cooldown;
+        // Nebula end
         _charges.TryUseCharge(action);
     }
 

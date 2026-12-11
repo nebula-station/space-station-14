@@ -20,6 +20,7 @@ namespace Content.Trauma.Shared._Nebula.Implants.Cyberpunk;
 public sealed partial class GorillaArmsSystem : EntitySystem
 {
     [Dependency] private BodySystem _body = default!;
+    [Dependency] private ImplantCooldownSystem _cooldown = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private DashActionSystem _dash = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
@@ -46,7 +47,12 @@ public sealed partial class GorillaArmsSystem : EntitySystem
             return;
 
         args.Stage = GrabStage.Hard;
-        ent.Comp.NextHardGrab = now + ent.Comp.HardGrabCooldown;
+        var duration = ent.Comp.HardGrabCooldown;
+        var arms = _body.GetOrgans<GorillaSlamComponent>(ent.Owner);
+        if (arms.Count > 0)
+            duration = _cooldown.ModifyCooldown(ent.Owner, arms[0].Owner, duration);
+
+        ent.Comp.NextHardGrab = now + duration;
         Dirty(ent);
     }
 
