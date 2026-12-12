@@ -307,29 +307,6 @@
   position: -8,3
 
 - type: technology
-  id: IntegratedToolsets
-  name: research-technology-integrated-toolsets-name
-  description: research-technology-integrated-toolsets-desc
-  icon:
-    sprite: _Shitmed/Objects/Augments/arm.rsi
-    state: base
-  discipline: Robotics
-  tier: 5
-  announceChannels:
-  - Science
-  - Medical
-  pointCosts:
-  - type: General
-    amount: 12500
-  technologyPrerequisites:
-  - CombatImplants
-  - ExperimentalTools
-  # recipeUnlocks: # Nebula edit
-  # - AugmentToolPanelCasing # Nebula edit
-  # - AugmentUtilityPanelElectronics # Nebula edit
-  position: -8,2
-
-- type: technology
   id: CyberOrgans
   name: research-technology-cyber-organs-name
   description: research-technology-cyber-organs-desc
