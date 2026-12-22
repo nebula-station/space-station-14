@@ -137287,12 +137287,6 @@ entities:
       parent: 2
       pos: 23.5,61.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: Screwdriver
   entities:
   - uid: 21314
@@ -137313,12 +137307,6 @@ entities:
       parent: 2
       pos: 54.5,-2.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 21317
@@ -137339,24 +137327,12 @@ entities:
       parent: 2
       pos: -18.5,23.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
   - uid: 21320
     components:
     - type: Transform
       parent: 2
       pos: -35.5,-7.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlass
   entities:
   - uid: 21321
@@ -151222,12 +151198,6 @@ entities:
       parent: 2
       pos: -4.5,3.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniformScrubsColorPurple
   entities:
   - uid: 23329

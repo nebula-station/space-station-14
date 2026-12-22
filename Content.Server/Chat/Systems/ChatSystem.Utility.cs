@@ -206,7 +206,7 @@ public sealed partial class ChatSystem
             .Select(p => p.Channel);
     }
 
-    private string SanitizeMessagePeriod(string message)
+    public string SanitizeMessagePeriod(string message) // Nebula
     {
         if (string.IsNullOrEmpty(message))
             return message;

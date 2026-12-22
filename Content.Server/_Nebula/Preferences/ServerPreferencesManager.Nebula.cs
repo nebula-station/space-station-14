@@ -6,6 +6,7 @@ using System.Text.Json;
 using Content.Server.Database;
 using Content.Shared._Nebula.Roles;
 using Content.Shared.Roles;
+using Content.Shared.Humanoid;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 
@@ -13,6 +14,15 @@ namespace Content.Server.Preferences.Managers;
 
 public sealed partial class ServerPreferencesManager
 {
+    private HumanoidVisualLayers[] ReadMarkingLayerOrder(string? value)
+    {
+        if (value is null)
+            return [];
+
+        using var document = JsonDocument.Parse(value);
+        return _serialization.Read<HumanoidVisualLayers[]>(document.RootElement.ToDataNode(), notNullableOverride: true);
+    }
+
     /// <summary>
     /// Raised when a player selects another character or saves a profile.
     /// </summary>

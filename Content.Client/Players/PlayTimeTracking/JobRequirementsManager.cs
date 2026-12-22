@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Shared._Nebula.Roles; // Nebula edit
 using Content.Shared.CCVar;
 using Content.Shared.Players;
 using Content.Shared.Players.JobWhitelist;
@@ -29,6 +30,8 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
     private readonly List<ProtoId<AntagPrototype>> _antagBans = new();
     private readonly List<string> _jobWhitelists = new();
 
+    private PlaytimeAccess _playtimeAccess; // Nebula edit
+
     private ISawmill _sawmill = default!;
 
     public event Action? Updated;
@@ -50,6 +53,7 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
         if (e.NewLevel == ClientRunLevel.Initialize)
         {
             // Reset on disconnect, just in case.
+            _playtimeAccess = PlaytimeAccess.Normal; // Nebula edit
             _roles.Clear();
             _jobWhitelists.Clear();
             _jobBans.Clear();
@@ -70,6 +74,7 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
 
     private void RxPlayTime(MsgPlayTime message)
     {
+        _playtimeAccess = message.Access; // Nebula edit
         _roles.Clear();
 
         // NOTE: do not assign _roles = message.Trackers due to implicit data sharing in integration tests.
@@ -149,7 +154,7 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
 
         // Check other role requirements
         var reqs = _entManager.System<SharedRoleSystem>().GetRoleRequirements(job);
-        if (!CheckRoleRequirements(reqs, profile, out reason))
+        if (!CheckRoleRequirements(reqs, profile, _playtimeAccess.ForJob(_prototypes, job.ID), out reason)) // Nebula edit
             return false;
 
         return true;
@@ -176,14 +181,14 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
 
         // Check other role requirements
         var reqs = _entManager.System<SharedRoleSystem>().GetRoleRequirements(antag);
-        if (!CheckRoleRequirements(reqs, profile, out reason))
+        if (!CheckRoleRequirements(reqs, profile, _playtimeAccess, out reason)) // Nebula edit
             return false;
 
         return true;
     }
 
     // This must be private so code paths can't accidentally skip requirement overrides. Call this through IsAllowed()
-    private bool CheckRoleRequirements(HashSet<JobRequirement>? requirements, HumanoidCharacterProfile? profile, [NotNullWhen(false)] out FormattedMessage? reason)
+    private bool CheckRoleRequirements(HashSet<JobRequirement>? requirements, HumanoidCharacterProfile? profile, PlaytimeAccess access, [NotNullWhen(false)] out FormattedMessage? reason) // Nebula edit
     {
         reason = null;
 
@@ -193,6 +198,9 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
         var reasons = new List<string>();
         foreach (var requirement in requirements)
         {
+            if (access.Bypasses(requirement)) // Nebula edit
+                continue;
+
             if (requirement.Check(_entManager, _prototypes, profile, _roles, out var jobReason))
                 continue;
 

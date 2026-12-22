@@ -127184,12 +127184,6 @@ entities:
       parent: 2
       pos: 19.5,-28.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ScrapFaxMachine
   entities:
   - uid: 18647
@@ -127432,12 +127426,6 @@ entities:
     - type: Pullable
       prevFixedRotation: True
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SecurityWhistle
   entities:
   - uid: 18680
@@ -127470,12 +127458,6 @@ entities:
       parent: 2
       pos: 0.5,-39.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlass
   entities:
   - uid: 18685
@@ -138405,12 +138387,6 @@ entities:
       parent: 2
       pos: -17.5,-48.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniformShortsRed
   entities:
   - uid: 20395

@@ -65,3 +65,8 @@ heretic-ritual-ingredient-bonfire = костёр
 heretic-ritual-ingredient-gold-silver = золотой или серебряный слиток
 heretic-ritual-ingredient-grenade-casing = корпус гранаты
 heretic-ritual-ingredient-rag = влажная тряпка
+
+heretic-ritual-ingredient-unknown = неизвестный ингредиент
+heretic-ritual-ingredient-insuls-any = изолированные перчатки (в том числе бюджетные)
+heretic-ritual-ingredient-blood = лужа крови
+heretic-ritual-ingredient-vomit = лужа рвоты

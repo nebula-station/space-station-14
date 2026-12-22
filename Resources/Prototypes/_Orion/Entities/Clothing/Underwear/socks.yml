@@ -47,7 +47,7 @@
   parent: ClothingSocksBase
   id: ClothingSocksCandyCaneGreenKnee
   name: green candy cane knee-highs
-  description: Festive green candy cane patterned knee‑highs, perfect for the holiday season.
+  description: Festive green candy cane patterned knee-highs, perfect for the holiday season.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Socks/candycane_green_knee.rsi
@@ -65,7 +65,7 @@
   parent: ClothingSocksBase
   id: ClothingSocksCandyCaneGreenThigh
   name: green candy cane thigh-highs
-  description: Green candy cane patterned thigh‑highs for a bold festive statement.
+  description: Green candy cane patterned thigh-highs for a bold festive statement.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Socks/candycane_green_thigh.rsi
@@ -74,7 +74,7 @@
   parent: ClothingSocksBase
   id: ClothingSocksCandyCaneRedKnee
   name: red candy cane knee-highs
-  description: Vibrant red candy cane patterned knee‑highs, ideal for holiday outfits.
+  description: Vibrant red candy cane patterned knee-highs, ideal for holiday outfits.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Socks/candycane_red_knee.rsi
@@ -92,7 +92,7 @@
   parent: ClothingSocksBase
   id: ClothingSocksCandyCaneRedThigh
   name: red candy cane thigh-highs
-  description: Bold red candy cane patterned thigh‑highs to make a holiday fashion statement.
+  description: Bold red candy cane patterned thigh-highs to make a holiday fashion statement.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Socks/candycane_red_thigh.rsi
@@ -101,7 +101,7 @@
   parent: ClothingSocksBase
   id: ClothingSocksChristmasKnee
   name: Christmas knee-highs
-  description: Festive Christmas‑themed knee‑highs, perfect for holiday celebrations.
+  description: Festive Christmas-themed knee-highs, perfect for holiday celebrations.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Socks/christmas_knee.rsi
@@ -110,7 +110,7 @@
   parent: ClothingSocksBase
   id: ClothingSocksChristmas
   name: Christmas socks
-  description: Cheerful Christmas‑themed socks to spread holiday joy.
+  description: Cheerful Christmas-themed socks to spread holiday joy.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Socks/christmas_norm.rsi
@@ -119,7 +119,7 @@
   parent: ClothingSocksBase
   id: ClothingSocksChristmasThigh
   name: Christmas thigh-highs
-  description: Christmas patterned thigh‑highs for a festive and eye‑catching look.
+  description: Christmas patterned thigh-highs for a festive and eye-catching look.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Socks/christmas_thigh.rsi
@@ -128,7 +128,7 @@
   parent: ClothingSocksBase
   id: ClothingSocksCommieKnee
   name: commie knee-highs
-  description: Knee‑highs with a commie‑themed design, offering a unique retro style.
+  description: Knee-highs with a commie-themed design, offering a unique retro style.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Socks/commie_knee.rsi
@@ -137,7 +137,7 @@
   parent: ClothingSocksBase
   id: ClothingSocksCommieThigh
   name: commie thigh-highs
-  description: Thigh‑highs featuring a commie design for a bold and distinctive look.
+  description: Thigh-highs featuring a commie design for a bold and distinctive look.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Socks/commie_thigh.rsi

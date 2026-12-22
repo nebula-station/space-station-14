@@ -15242,11 +15242,6 @@ entities:
       parent: 15
       pos: -56.5,21.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - CivilianServices
 - proto: BlastDoor
   entities:
   - uid: 698
@@ -126773,11 +126768,6 @@ entities:
       parent: 15
       pos: -46.5,28.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - CivilianServices
 - proto: SecurityWhistle
   entities:
   - uid: 25123
@@ -137813,11 +137803,6 @@ entities:
       parent: 15
       pos: -55.5,-15.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - CivilianServices
 - proto: UprightPianoInstrument
   entities:
   - uid: 2724

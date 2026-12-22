@@ -16,6 +16,7 @@ marking-DemonCowEars = Cow ears
 marking-DemonEars = Demonic ears
 marking-EarsArcanaAlt = Arcana ears (alt)
 marking-EarsArcana = Arcana ears
+marking-DemonHugeEars = Huge ears
 marking-DemonCowHorns = Cow horns
 marking-DemonHornsDeer = Deer antlers
 marking-DemonHornsSmall = Small horns

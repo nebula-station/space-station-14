@@ -72,7 +72,7 @@ public sealed partial class NCCVars
     ///     Whether the game interface fades out when the player dies, leaving the chat and the top menu.
     /// </summary>
     public static readonly CVarDef<bool> HideInterfaceOnDeath =
-        CVarDef.Create("nebula.hud.hide_on_death", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("nebula.hud.hide_on_death", false, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
     ///     Whether security night vision outlines squad members in the color of their mob state, through walls.

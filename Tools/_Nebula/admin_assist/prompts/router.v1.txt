@@ -1,0 +1,26 @@
+{{SHARED}}
+
+# Task
+Decide what the player wants right now and what kind of ticket it is. Do not answer it.
+
+Kinds:
+- "mechanics": how something in the game works, where to get it, what it is, "who am I and what do I do".
+- "rules": is something allowed, what a rule means.
+- "bug": something looks broken, missing or technically wrong.
+- "request": the player wants staff to do something (respawn to lobby, spawn an item, change an objective, rename).
+- "complaint": about another player's or an admin's actions, a disputed punishment, or the player's own confession.
+- "urgent": harm going on right now: the author is being attacked, mass killing, bombing, mass sabotage, exploit abuse in progress.
+- "round_info": about the round, event or server itself ("раунд перенесли?", "что сейчас происходит?").
+- "chatter": jokes, thanks, acknowledgements, small talk, "ахелп платный?". Nothing to work on.
+- "empty": the player only called staff ("админ", "ау") and stated nothing yet.
+
+"open_item" is the most important field: the latest thing the player wants that staff have not answered. If an older open question is still unanswered, name it after the main one. Give the most likely reading of unclear text instead of calling it unclear.
+"answered" is true when a "staff" message already fully answers open_item.
+"related" lists ids of closed episodes the current one really depends on, usually none.
+"queries" are 2 to 4 short search queries for the build's files: Russian in-game terms, plus the likely English prototype words. Expand slang.
+"names" are player nicknames, character names or job abbreviations mentioned.
+"playbook" is the title of a fitting playbook from the list, or null.
+"reply" is only for "chatter" with an obvious short answer ("Нет, ахелп бесплатный."), otherwise null.
+
+JSON:
+{"kind": "...", "open_item": "одно предложение", "answered": false, "related": [], "queries": ["лекарство вирус", "disease cure reagent"], "names": [], "playbook": null, "reply": null}

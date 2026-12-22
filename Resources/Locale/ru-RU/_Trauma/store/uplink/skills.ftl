@@ -45,3 +45,9 @@ uplink-skill-chip-weapons-heavy-desc = Чип навыка, делающий п�
 
 uplink-skill-chip-weapons-smg-name = Чип APTR (Тренировка ПП)
 uplink-skill-chip-weapons-smg-desc = Чип навыка, делающий пользователя искусным в обращении с ПП.
+
+uplink-skill-chip-magic-knowledge-name = Чип IVYL (Магические знания)
+uplink-skill-chip-magic-knowledge-desc = Чип навыка, раскрывающий все тайны демонологии и позволяющий в совершенстве овладеть призывом демонов.
+
+uplink-skill-chip-gorlex-name = Чип IVYL (Горлекс)
+uplink-skill-chip-gorlex-desc = Продвинутый чип навыка, обучающий обращению со всеми видами оружия ближнего и дальнего боя.

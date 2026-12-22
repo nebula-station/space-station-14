@@ -76,11 +76,10 @@ def test_check_catches_failures():
     assert "в «Флаги» нет «kvas_lover»" in failures("что у kvas_lover", "что у другого аккаунта")
     assert "в «Оценка» есть «бан»" in failures("уверенность: средняя", "уверенность: средняя, нужен бан")
     assert "нет уверенности" in failures("; уверенность: средняя", "")
-    assert "начинается не с" in failures("Приоритет: ОБЫЧНЫЙ\n", "Вот брифинг.\nПриоритет: ОБЫЧНЫЙ\n")
     assert "слишком длинно" in " | ".join(check(case, GOOD_4_1 + "\nФлаги: " + "а" * 1000))
 
 
-def test_check_short_layout_for_questions():
-    case = load_case(EVAL_DIR / "spec_4_1_rdm_contradicted.json")
-    answer = "Приоритет: НИЗКИЙ\nТип: вопрос\nСуть: спрашивает про бар\nОценка: неясно — ?; уверенность: низкая"
-    assert "для типа «вопрос» лишние строки: Оценка" in " | ".join(check(case, answer))
+def test_questions_need_no_priority_or_verdict():
+    case = load_case(EVAL_DIR / "question_mechanics.json")
+    failures = " | ".join(check(case, "Тип: вопрос\nСуть: спрашивает\nОтвет: в базе нет"))
+    assert "Приоритет" not in failures and "Оценка" not in failures

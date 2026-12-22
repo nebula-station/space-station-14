@@ -12,6 +12,9 @@
   - StationRadioCircuitboard
   - DeepFryerCircuitboard
   - RanchIncubatorCircuitboard
+  - PhotocopierMachineCircuitboard # Nebula edit
+  - PlumbingPumpCircuitboard
+  - ConveyorBeltAssembly
 
 ## Dynamic
 

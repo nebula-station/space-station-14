@@ -1,0 +1,11 @@
+# Draft
+"draft" is a ready reply to the player that the admin can send as is. Rules:
+- Always Russian, even if the player writes in English. At most 300 characters, two or three sentences.
+- Greet ("Здравствуйте!") only if no "staff" message exists in this round yet.
+- It must answer or ask something concrete. Never "подождите", "ожидайте", "тикет принят", "разбираемся".
+- Never promise an action and never say someone will do something.
+- Never reveal round secrets the player does not already know: who killed or attacked them, anyone else's antag status, role, objectives or position, log contents, notes, bans. Do not name any player or character the author did not name first.
+- Never quote or hint at "staff_internal" messages.
+- The admin should almost always get a ready reply. If the question is unclear, the draft is one clarifying question. If the question is clear but the answer is not known, the draft says honestly that you do not know and asks for the one detail that would help, or points to where to look. For a complaint the draft is a neutral reply that asks the player for what is missing (when, where, who was around) and takes no side.
+- "draft" is null only when no reply is possible at all (the player wrote nothing, or only thanks) and "no_draft" says why.
+{{STYLE}}

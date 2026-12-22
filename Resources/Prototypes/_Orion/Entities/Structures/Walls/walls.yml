@@ -13,5 +13,5 @@
   - type: Icon
     sprite: _Orion/Structures/Walls/binary.rsi
   - type: Destructible
-  - type: RustRequiresPathStage
-    pathStage: 11 # Can't rust
+  - type: RustableSurface
+    minPassiveLevel: 4 # Can't rust

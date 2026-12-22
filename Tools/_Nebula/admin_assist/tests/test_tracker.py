@@ -3,6 +3,9 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
+import pytest
+
+from admin_assist.config import load_config
 from admin_assist.tracker import MAX_DETECTOR_CALLS, MAX_FAILURES, Tracker
 
 P = UUID("00000000-0000-0000-0000-0000000000a1")
@@ -13,6 +16,11 @@ T0 = datetime(2026, 11, 1, 18, 0, tzinfo=timezone.utc)
 
 def sec(n: float) -> datetime:
     return T0 + timedelta(seconds=n)
+
+
+@pytest.fixture
+def config():
+    return load_config({"admin_assist.auto_mode": "all"})
 
 
 def msg(msg_id: int, at: float, *, owner: UUID = P, admin: bool = False, round_id: int | None = 7) -> dict:
@@ -168,3 +176,11 @@ def test_a_player_who_never_stops_writing_is_summarised_after_a_few_detector_cal
     tracker.observe(msg(last, (last - 1) * step))
     assert kinds(tracker, (last - 1) * step + 1) == []
     assert kinds(tracker, (last - 1) * step + config.detector_debounce_s) == [("summarise", "forced")]
+
+
+def test_nothing_is_due_while_auto_mode_is_off():
+    config = load_config({})
+    tracker = Tracker(config)
+    tracker.observe(msg(1, 0))
+    assert kinds(tracker, config.detector_force_s + 1) == []
+    assert kinds(tracker, config.ticket_gap_s + 1) == [] and tracker.tickets == []

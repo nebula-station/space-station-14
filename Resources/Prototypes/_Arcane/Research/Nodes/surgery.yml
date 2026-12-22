@@ -1,0 +1,42 @@
+- type: technology
+  id: SurgeryTools
+  name: research-technology-surgery-tools-name
+  description: research-technology-surgery-tools-desc
+  icon:
+    sprite: _Shitmed/Objects/Specific/Medical/Surgery/e-scalpel.rsi
+    state: e-scalpel-on
+  discipline: Medical
+  tier: 4
+  announceChannels:
+  - Medical
+  pointCosts:
+  - type: General
+    amount: 10000
+  technologyPrerequisites:
+  - MedicalEquipment
+  recipeUnlocks:
+  - EnergyScalpel
+  - EnergyCautery
+  - AdvancedRetractor
+  - AutodocCircuitboard
+  position: 4,11
+
+- type: technology
+  id: SurgeryToolsAdvanced
+  name: research-technology-surgery-tools-advanced-name
+  description: research-technology-surgery-tools-advanced-desc
+  icon:
+    sprite: _Shitmed/Objects/Specific/Medical/Surgery/omnimed.rsi
+    state: omnimed
+  discipline: Medical
+  tier: 4
+  announceChannels:
+  - Medical
+  pointCosts:
+  - type: General
+    amount: 10000
+  technologyPrerequisites:
+  - SurgeryTools
+  recipeUnlocks:
+  - OmnimedTool
+  position: 4,12

@@ -90525,12 +90525,6 @@ entities:
       parent: 2
       pos: 9.5,38.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ScrapCamera
   entities:
   - uid: 13628
@@ -90624,12 +90618,6 @@ entities:
       parent: 2
       pos: -24.5,42.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 13645
@@ -90650,12 +90638,6 @@ entities:
       parent: 2
       pos: -69.5,66.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlass
   entities:
   - uid: 13648
@@ -100671,12 +100653,6 @@ entities:
       parent: 2
       pos: -35.5,60.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniformShortsRed
   entities:
   - uid: 15183

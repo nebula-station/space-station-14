@@ -92,12 +92,15 @@ def test_requirements_pin_every_locked_runtime_package_without_markers():
     lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
     packages = {p["name"]: p for p in lock["package"]}
 
-    def runtime(name: str, seen: set[str]) -> set[str]:
-        if name in seen:
-            return seen
+    def runtime(name: str, seen: set[str], extras: tuple[str, ...] = ()) -> set[str]:
+        package = packages[name]
+        deps = [] if name in seen else list(package.get("dependencies", []))
+        for extra in extras:
+            deps += package.get("optional-dependencies", {}).get(extra, [])
         seen.add(name)
-        for dep in packages[name].get("dependencies", []):
-            runtime(dep["name"], seen)
+        for dep in deps:
+            if not re.search(r"sys_platform == '(?:win32|emscripten)'", dep.get("marker", "")):
+                runtime(dep["name"], seen, tuple(dep.get("extra", ())))
         return seen
 
     wanted = {name: packages[name]["version"] for name in runtime("admin-assist", set()) - {"admin-assist"}}

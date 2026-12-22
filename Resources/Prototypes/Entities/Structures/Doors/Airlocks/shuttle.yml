@@ -97,8 +97,24 @@
   - type: Fixtures
     fixtures:
       fix1:
+        # Nebula start
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.49,-0.49,0.49,0.49"
+        density: 100
+        mask:
+        - FullTileMask
+        # Nebula end
         layer:     #removed opaque from the layer, allowing lasers to pass through glass airlocks
         - GlassAirlockLayer
+      # Nebula start
+      docking:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.2
+          position: "0,-0.5"
+        hard: false
+      # Nebula end
 
 - type: entity
   id: AirlockShuttleAssembly

@@ -1,3 +1,4 @@
+using Content.Client._Nebula.Bodycam; // Nebula
 using Content.Client._Nebula.Stylesheets;
 using Content.Client.Administration.Managers;
 using Content.Client.Audio.Midi;
@@ -31,6 +32,7 @@ using Content.Shared.IoC;
 using Content.Shared.Players.PlayTimeTracking;
 using Content.Shared.Players.RateLimiting;
 using Content.Client._Nebula.Discord.Linking;
+using Content.Client._Arcane.JoinQueue;
 
 namespace Content.Client.IoC
 {
@@ -72,6 +74,8 @@ namespace Content.Client.IoC
             collection.Register<MidiFileCollectionManager>();
             collection.Register<DiscordLinkingManager>(); // Nebula
             collection.Register<NebulaThemeManager>(); // Nebula
+            collection.Register<BodycamFootageManager>(); // Nebula
+            collection.Register<JoinQueueManager>(); // Nebula edit
         }
     }
 }

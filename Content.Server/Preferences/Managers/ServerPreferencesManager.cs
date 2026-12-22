@@ -210,7 +210,7 @@ namespace Content.Server.Preferences.Managers
                     Color.FromHex(profile.EyeColor),
                     Color.FromHex(profile.SkinColor),
                     markings
-                ),
+                ) { MarkingLayerOrder = ReadMarkingLayerOrder(profile.MarkingLayerOrder) }, // Nebula edit
                 spawnPriority,
                 jobs,
                 (PreferenceUnavailableMode) profile.PreferenceUnavailable,

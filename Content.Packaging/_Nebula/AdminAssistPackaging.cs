@@ -10,12 +10,16 @@ namespace Content.Packaging;
 public static class AdminAssistPackaging
 {
     private const string SourceDir = "Tools/_Nebula/admin_assist";
+    private const string GuideDir = "Resources/ServerInfo";
     private static readonly string[] PythonVersions = ["3.12", "3.13", "3.14"];
 
     public static async Task WriteSidecar(string rid, AssetPass pass, CancellationToken cancel)
     {
         foreach (var (path, file) in Files(SourceDir))
             pass.InjectFileFromDisk($"admin_assist/{path}", file);
+
+        foreach (var (path, file) in Files(GuideDir).Where(f => f.Path.EndsWith(".xml")))
+            pass.InjectFileFromDisk($"admin_assist/resources/ServerInfo/{path}", file);
 
         var arch = rid switch { "linux-x64" => "x86_64", "linux-arm64" => "aarch64", _ => null };
         if (arch == null)

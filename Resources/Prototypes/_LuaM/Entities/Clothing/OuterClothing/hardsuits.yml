@@ -45,7 +45,6 @@
     sprintModifier: 0.85
   - type: HeldSpeedModifier
   - type: ToggleableClothing
-    clothingPrototypes:
-      head: ClothingHeadHelmetHardsuitLuaMAyaks
+    clothingPrototype: ClothingHeadHelmetHardsuitLuaMAyaks
   - type: StaminaResistance
     damageCoefficient: 0.5

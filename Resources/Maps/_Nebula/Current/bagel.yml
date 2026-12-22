@@ -124760,12 +124760,6 @@ entities:
       parent: 2
       pos: -42.5,-10.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ScrapCamera
   entities:
   - uid: 19102
@@ -124994,12 +124988,6 @@ entities:
       parent: 2
       pos: -26.5,2.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
     - type: MaterialStorage
       materialWhiteList:
       - Glass
@@ -125035,12 +125023,6 @@ entities:
       parent: 2
       pos: -4.5,-35.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlass
   entities:
   - uid: 19139
@@ -138976,12 +138958,6 @@ entities:
       parent: 2
       pos: 4.5,-27.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
     - type: MaterialStorage
       materialWhiteList:
       - Cloth

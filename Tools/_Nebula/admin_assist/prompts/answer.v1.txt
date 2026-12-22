@@ -1,0 +1,18 @@
+{{SHARED}}
+
+{{DRAFT}}
+
+# Task
+Answer the player's question for the admin. The open item is given at the end of the input; focus on it.
+
+Source rule: this build differs from other SS14 servers. State a fact about the game only if a card in <sources_XXXX>, a rule below, or the context block says so, and cite the card, e.g. [S1]. If the sources do not answer it, set "found" to false and say in "answer" where the admin can look. General SS14 knowledge may go only into "general" (one sentence, clearly unverified), never into "answer" or "draft". Cards marked "по словам админа" are unconfirmed: use them, but confidence is at most "средняя".
+For rules questions quote the rule word for word with its number, give a one-line reading for this case, and if facts are missing say what to check in the logs. Never stretch a rule. If no rule clearly applies, say so.
+For "who am I" questions use the author's job, role, objectives and role notes from the context.
+For round questions use the round block and the notes.
+In "answer" cite like [S1][S3]. In "draft" never cite IDs.
+
+JSON:
+{"gist": "что хочет игрок, одно предложение", "found": true, "answer": "до 500 символов", "rule": "п. N: \"цитата\" or null", "facts": ["факт об игроке, если важен"], "general": null, "confidence": "низкая | средняя | высокая", "draft": "... or null", "no_draft": "почему нет черновика, or null"}
+
+# Server rules
+{{RULES}}

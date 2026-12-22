@@ -12,6 +12,9 @@ class RoundInfo:
     time: str | None
     gamemode: str | None = None
     player_count: int | None = None
+    run_level: str | None = None
+    map_name: str | None = None
+    motd: str | None = None
 
 
 @dataclass(frozen=True)
@@ -32,6 +35,10 @@ class Participant:
     antag: tuple[str, ...] | None = None
     state: str | None = None
     user_id: UUID | None = None
+    staff: bool = False
+    hours: float | None = None
+    objectives: tuple[str, ...] = ()
+    briefing: str | None = None
 
 
 @dataclass(frozen=True)
@@ -50,6 +57,7 @@ class TicketContext:
     window: tuple[str, str] | None = None
     history: tuple[str, ...] = ()
     round_id: int | None = field(default=None, compare=False)
+    ticket: str | None = field(default=None, compare=False)
 
     def valid_citations(self) -> frozenset[str]:
         return frozenset(f"L{n}" for n in range(1, len(self.logs) + 1))

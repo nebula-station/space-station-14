@@ -6,7 +6,7 @@ from collections.abc import Sequence
 
 from .kidmesh import KidMeshError
 from .render import detector_system_prompt, render_detector_message
-from .summary import Chat
+from .router import Chat
 from .ticket import TicketMessage
 
 log = logging.getLogger(__name__)

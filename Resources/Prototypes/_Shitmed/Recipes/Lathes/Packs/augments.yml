@@ -5,3 +5,11 @@
   recipes:
   - AugmentPowerCellSlotCasing
   - AugmentRechargerCasing
+
+# Nebula start
+- type: latheRecipePack
+  id: ToolAugments
+  recipes:
+  - AugmentStrengthCasing
+  - AugmentStrengthElectronics
+# Nebula end

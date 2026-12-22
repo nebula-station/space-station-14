@@ -82,7 +82,10 @@ public sealed partial class HumanoidProfileSystem
         // THANK YOU FOR NOT STORING THESE ANYWHERE!!!!!
         var eyeColor = GetEyeColor(organs) ?? Color.Black;
         var skinColor = GetSkinColor(organs) ?? Color.White; // curse of yakub
-        var appearance = new HumanoidCharacterAppearance(eyeColor, skinColor, markings);
+        var appearance = new HumanoidCharacterAppearance(eyeColor, skinColor, markings)
+        {
+            MarkingLayerOrder = _visualBody.GetMarkingLayerOrder(ent.Owner), // Nebula edit
+        };
         return new HumanoidCharacterProfile(
             Name(ent),
             ent.Comp.Species,

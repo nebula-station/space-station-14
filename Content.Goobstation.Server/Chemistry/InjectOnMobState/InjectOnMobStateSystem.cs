@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using Content.Shared._Nebula.Implants;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Mobs;
@@ -44,6 +45,10 @@ public sealed partial class InjectOnMobStateSystem : EntitySystem
         }
 
         _solutionContainers.TryAddSolution(targetSoln.Value, solution);
-        ent.Comp.NextUse = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.Cooldown);
+        // Nebula start
+        var cooldown = new GetImplantCooldownEvent(ent, TimeSpan.FromSeconds(ent.Comp.Cooldown), nameof(InjectOnMobStateComponent));
+        RaiseLocalEvent(ent, ref cooldown);
+        ent.Comp.NextUse = _timing.CurTime + cooldown.Cooldown;
+        // Nebula end
     }
 }

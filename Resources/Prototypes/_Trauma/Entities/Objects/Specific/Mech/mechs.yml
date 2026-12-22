@@ -151,6 +151,9 @@
   - type: Fixtures
     fixtures:
       fix1:
+        shape: # Nebula edit
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.25,0.25,0.25"
         density: 500
         mask:
         - ItemMask

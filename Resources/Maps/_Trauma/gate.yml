@@ -157438,12 +157438,6 @@ entities:
       parent: 2
       pos: 77.5,63.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 5784
@@ -172190,12 +172184,6 @@ entities:
       parent: 2
       pos: -20.5,81.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniformShortsRed
   entities:
   - uid: 1021

@@ -196,6 +196,9 @@ public sealed partial class InnerBodyAnomalySystem : SharedInnerBodyAnomalySyste
 
     private void OnCompShutdown(Entity<InnerBodyAnomalyComponent> ent, ref ComponentShutdown args)
     {
+        if (TerminatingOrDeleted(ent)) // Nebula edit
+            return;
+
         RemoveAnomalyFromBody(ent);
     }
 

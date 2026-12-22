@@ -65734,12 +65734,6 @@ entities:
       parent: 2
       pos: -15.5,31.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ExplosivesSignMed
   entities:
   - uid: 9443
@@ -115086,12 +115080,6 @@ entities:
       parent: 2
       pos: -3.5,24.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ScrapAirlock1
   entities:
   - uid: 16477
@@ -115307,12 +115295,6 @@ entities:
       parent: 2
       pos: -11.5,60.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 16509
@@ -126272,12 +126254,6 @@ entities:
       parent: 2
       pos: 23.5,2.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniqueLockerBlueshieldOfficerFilled
   entities:
   - uid: 18121

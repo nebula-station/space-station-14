@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Shared._Nebula.Roles; // Nebula edit
 using Content.Shared.Preferences;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -21,11 +22,12 @@ public static class JobRequirements
         [NotNullWhen(false)] out FormattedMessage? reason,
         IEntityManager entManager,
         IPrototypeManager protoManager,
-        HumanoidCharacterProfile? profile)
+        HumanoidCharacterProfile? profile,
+        PlaytimeAccess access = PlaytimeAccess.Normal) // Nebula edit
     {
         var sys = entManager.System<SharedRoleSystem>();
         var requirements = sys.GetRoleRequirements(job);
-        return TryRequirementsMet(requirements, playTimes, out reason, entManager, protoManager, profile);
+        return TryRequirementsMet(requirements, playTimes, out reason, entManager, protoManager, profile, access); // Nebula edit
     }
 
     /// <summary>
@@ -41,7 +43,8 @@ public static class JobRequirements
         [NotNullWhen(false)] out FormattedMessage? reason,
         IEntityManager entManager,
         IPrototypeManager protoManager,
-        HumanoidCharacterProfile? profile)
+        HumanoidCharacterProfile? profile,
+        PlaytimeAccess access = PlaytimeAccess.Normal) // Nebula edit
     {
         reason = null;
         if (requirements == null)
@@ -49,6 +52,9 @@ public static class JobRequirements
 
         foreach (var requirement in requirements)
         {
+            if (access.Bypasses(requirement)) // Nebula edit
+                continue;
+
             if (!requirement.Check(entManager, protoManager, profile, playTimes, out reason))
                 return false;
         }

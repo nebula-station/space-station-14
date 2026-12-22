@@ -1,27 +1,45 @@
 from __future__ import annotations
 
+import asyncio
+import json
+from dataclasses import replace
 from uuid import UUID
 
 import httpx
 import pytest
 
 from admin_assist.kidmesh import KidMeshError
-from admin_assist.logtypes import LogImpact, LogType
-from admin_assist.service import REQUEST_BRIEFING, REQUEST_CLOSE, UNAVAILABLE_TEXT, Service
+from admin_assist.service import (
+    FOLLOWUP_NOTE,
+    REQUEST_BRIEFING,
+    REQUEST_CLOSE,
+    REQUEST_DRAFT,
+    REQUEST_EVENT_BRIEF,
+    UNAVAILABLE_TEXT,
+    Service,
+    utcnow,
+)
 
-from .fakes import BRIEFING, FakeDelivery, FakeLLM
-from .world import P, Q, ROUND, log, request, say, sec
+from .fakes import FakeDelivery, FakeLLM
+from .world import ADMIN, NAMES, P, Q, ROUND, request, say, sec
 
 RULES = "1.1 Не убивать без причины (тестовые правила)."
-NO_CITES = BRIEFING.replace(" [L1]", "").replace(" [L2]", "")
+DOWN = KidMeshError("all models failed")
 
 
-class Clock:
-    def __init__(self) -> None:
-        self.at = sec(0)
+def routed(kind: str = "mechanics", **kwargs) -> str:
+    return json.dumps({"kind": kind, "open_item": "как менять руки", **kwargs}, ensure_ascii=False)
 
-    def __call__(self):
-        return self.at
+
+def answered(text: str = "Клавиша X.") -> str:
+    return json.dumps({"gist": "как менять руки", "found": True, "answer": "Клавиша X.", "confidence": "средняя", "draft": text}, ensure_ascii=False)
+
+
+COMPLAINT = json.dumps(
+    {"priority": "ОБЫЧНЫЙ", "type": "жалоба", "gist": "vasya жалуется, что его убили", "participants": "vasya", "logs": "в логах этого нет",
+     "rules": "явно применимого правила нет", "assessment": "неясно", "confidence": "низкая", "check": "чат"},
+    ensure_ascii=False,
+)  # fmt: skip
 
 
 class Harness:
@@ -29,30 +47,46 @@ class Harness:
         self.config, self.game, self.store, self.conn = config, game, store, conn
         self.llm = FakeLLM(**scripts)
         self.delivery = FakeDelivery()
-        self.clock = Clock()
+        self.at = sec(0)
+        self.on_sleep = None
         self.service = self.new_service()
 
     def new_service(self) -> Service:
-        return Service(self.config, self.game, self.store, self.llm, self.delivery, httpx.AsyncClient(), rules=RULES, now=self.clock)
+        return Service(
+            self.config, self.game, self.store, self.llm, self.delivery, httpx.AsyncClient(), rules=RULES,
+            now=lambda: self.at, sleep=self.sleep,
+        )  # fmt: skip
+
+    async def sleep(self, seconds: float) -> None:
+        self.at += sec(seconds) - sec(0)
+        if self.on_sleep is not None:
+            await self.on_sleep()
+        await asyncio.sleep(0)
 
     async def tick(self, at: float, *, service: Service | None = None) -> None:
         service = service or self.service
-        self.clock.at = sec(at)
+        self.at = sec(at)
         await service.ahelp_tick()
         await service.drain()
 
+    async def press(self, at: float, **kwargs) -> int:
+        request_id = await request(self.conn, kwargs.pop("owner", P), REQUEST_BRIEFING, at, **kwargs)
+        await self.tick(at + 1)
+        return request_id
+
     async def summaries(self) -> list[dict]:
         rows = await self.conn.fetch("SELECT * FROM admin_assist.ahelp_summary ORDER BY summary_id")
-        return [dict(r) for r in rows]
+        return [{**dict(r), "fields": json.loads(r["fields"])} for r in rows]
 
-    async def ticket(self) -> dict:
-        return dict(await self.conn.fetchrow("SELECT * FROM admin_assist.ahelp_ticket ORDER BY ticket_id DESC LIMIT 1"))
+    async def jobs(self) -> list[tuple[str, str, str]]:
+        rows = await self.conn.fetch("SELECT trigger, state, detail FROM admin_assist.ahelp_briefing_job ORDER BY job_id")
+        return [tuple(r) for r in rows]
 
 
 @pytest.fixture
 async def make(config, world, world_game, store):
-    async def build(**scripts) -> Harness:
-        harness = Harness(config, world_game, store, world, **scripts)
+    async def build(mode: str = "off", **scripts) -> Harness:
+        harness = Harness(replace(config, auto_mode=mode), world_game, store, world, **scripts)
         await harness.service.start()
         return harness
 
@@ -62,300 +96,267 @@ async def make(config, world, world_game, store):
 pytestmark = pytest.mark.db
 
 
-async def test_ticket_is_detected_summarised_stored_and_delivered(make, world):
-    await log(world, 1, "Петя hit Вася using монтировка", -30, [Q, P], type_=LogType.Damaged, impact=LogImpact.Medium)
-    await log(world, 2, "Петя caused Вася state to change from Alive to Critical", -20, [Q, P], type_=LogType.Damaged, impact=LogImpact.High)
-    h = await make(done_typing="DONE", ahelp_summary=BRIEFING)
+async def test_press_makes_a_briefing_with_a_draft(make, world):
+    h = await make(ahelp_router=routed("rules"), ahelp_answer=answered())
+    last = await say(world, P, "как менять руки", 0)
+    request_id = await h.press(20)
+    assert await h.jobs() == [("manual", "done", "")]
+    (row,) = await h.summaries()
+    assert (row["owner_user_id"], row["round_id"], row["through_message_id"], row["input_until"]) == (P, ROUND, last, sec(0))
+    assert (row["kind"], row["fields"]["draft"], row["trigger"]) == ("rules", "Клавиша X.", "manual")
+    job = await world.fetchrow("SELECT * FROM admin_assist.ahelp_briefing_job")
+    assert (job["request_id"], job["kind"], job["summary_id"]) == (request_id, "rules", row["summary_id"])
+    run = await world.fetchrow("SELECT * FROM admin_assist.ahelp_run")
+    assert run["summary_id"] == row["summary_id"] and "как менять руки" in run["prompts"]
 
-    first = await say(world, P, "меня убил petya", 0)
-    last = await say(world, P, "вообще без причины", 1)
-    await h.tick(2)
+
+async def test_nothing_runs_by_itself_while_auto_is_off(make, world):
+    h = await make(done_typing="DONE")
+    await say(world, P, "админ", 0)
+    for at in (10, 80, 300):
+        await h.tick(at)
+    assert h.llm.calls == [] and await h.jobs() == []
+
+
+async def test_refresh_sees_everything_and_marks_what_is_new(make, world):
+    h = await make(ahelp_router=routed("rules"), ahelp_answer=answered())
+    await say(world, P, "как менять руки", 0)
+    await h.press(20)
+    await request(world, P, REQUEST_CLOSE, 100)
+    await say(world, P, "и ещё как бросать вещи", 110)
+    await h.press(130)
+    assert len(await h.summaries()) == 2
+    prompt = h.llm.calls[-1][1]
+    assert "как менять руки" in prompt and "как бросать" in prompt and prompt.count('"new": true}') == 1
+    assert "<previous_" in prompt
+
+
+async def test_a_press_after_the_round_changed_still_sees_the_player(make, world):
+    h = await make(ahelp_router=routed("rules"), ahelp_answer=answered())
+    await world.execute("INSERT INTO round (round_id, number, server_id, start_date) VALUES (8, 4, 1, $1)", sec(60))
+    await say(world, P, "что со взрывом?", 0)
+    await h.press(120, round_id=8)
+    (row,) = await h.summaries()
+    assert (row["round_id"], row["logs_round_id"]) == (8, ROUND)
+
+    await h.press(3600, round_id=8)
+    assert (await h.jobs())[-1] == ("manual", "empty", "Нечего разбирать: игрок не писал в этом раунде")
+
+
+async def test_empty_channels_say_why(make, world):
+    h = await make()
+    await h.press(5, owner=Q)
+    await say(world, P, "зайди в дискорд", 10, admin=True)
+    await h.press(20)
+    assert [j[1:] for j in await h.jobs()] == [
+        ("empty", "Нечего разбирать: игрок не писал в этом раунде"),
+        ("empty", "Нечего разбирать: в канале только сообщения админов"),
+    ]
     assert h.llm.calls == []
-    assert (await h.ticket())["last_player_message_id"] == last
-
-    await h.tick(1 + h.config.detector_debounce_s)
-    assert [f for f, _ in h.llm.calls] == ["done_typing"]
-    await h.tick(2 + h.config.detector_debounce_s)
-    assert [f for f, _ in h.llm.calls] == ["done_typing", "ahelp_summary"]
-    prompt = h.llm.calls[1][1]
-    assert RULES in prompt and "меня убил petya" in prompt and "[L2]" in prompt
-
-    (post,) = h.delivery.summaries
-    assert (post.owner_name, post.round_number, post.number) == ("vasya", 3, 1)
-    assert [m.text for m in post.messages] == ["меня убил petya", "вообще без причины"]
-    assert not post.summary.unreliable and post.summary.priority == "ОБЫЧНЫЙ"
-
-    (row,) = await h.summaries()
-    assert (row["trigger"], row["through_message_id"], row["unreliable"], row["delivery_ref"]) == ("detector", last, False, "msg-1")
-    assert row["delivered_at"] is not None and row["round_id"] == ROUND
-    ticket = await h.ticket()
-    assert (ticket["first_message_id"], ticket["handled_through_id"], ticket["summaries"], ticket["priority"]) == (first, last, 1, "ОБЫЧНЫЙ")
-    assert ticket["briefing_trigger"] == "detector" and ticket["briefing_started_at"] is not None
-
-    for later in (30, 80, 300):
-        await h.tick(later)
-    assert len(h.llm.calls) == 2 and len(h.delivery.summaries) == 1 and h.delivery.alerts == []
 
 
-async def test_wait_verdict_holds_the_summary_until_the_forced_timer(make, world):
-    h = await make(done_typing="WAIT", ahelp_summary=NO_CITES)
-    await say(world, P, "админ", 0)
-    await h.tick(h.config.detector_debounce_s)
-    await h.tick(30)
-    await h.tick(h.config.detector_force_s - 1)
-    assert [f for f, _ in h.llm.calls] == ["done_typing"]
-    assert (await h.ticket())["briefing_started_at"] is None
-    await h.tick(h.config.detector_force_s)
-    assert h.llm.count("ahelp_summary") == 1
-    assert (await h.summaries())[0]["trigger"] == "forced"
-    assert (await h.ticket())["briefing_trigger"] == "forced"
-
-
-async def test_detector_that_cannot_be_asked_costs_only_time(make, world):
-    h = await make(done_typing=KidMeshError("down"), ahelp_summary=NO_CITES)
-    await say(world, P, "админ", 0)
-    await h.tick(h.config.detector_debounce_s)
-    await h.tick(20)
-    assert h.llm.count("done_typing") == 1 and h.delivery.alerts == []
-    await h.tick(h.config.detector_force_s)
-    assert len(h.delivery.summaries) == 1
-
-
-async def test_briefing_that_cites_missing_lines_is_delivered_marked_unreliable(make, world):
-    h = await make(done_typing="DONE", ahelp_summary=BRIEFING)
-    await say(world, P, "админ", 0)
-    await h.tick(10)
-    await h.tick(11)
-    assert h.llm.count("ahelp_summary") == 2
-    (post,) = h.delivery.summaries
-    assert post.summary.unreliable and post.summary.problems == ("ссылки на логи, которых нет: L1, L2",)
-    (row,) = await h.summaries()
-    assert row["unreliable"] and row["attempts"] == 2 and row["problems"] == list(post.summary.problems)
-
-
-async def test_model_down_means_one_alert_a_few_tries_and_then_giving_up(make, world):
-    down = KidMeshError("all models failed")
-    h = await make(done_typing="DONE", ahelp_summary=[down, down, down, NO_CITES])
-    first = await say(world, P, "админ", 0)
-    await h.tick(10)
-    await h.tick(11)
+async def test_a_dead_model_is_a_visible_failure_and_the_next_press_retries(make, world):
+    h = await make(ahelp_router=[DOWN, routed("rules")], ahelp_answer=answered())
+    await say(world, P, "как менять руки", 0)
+    await h.press(20)
+    assert await h.jobs() == [("manual", "failed", "Ошибка: модель не ответила")]
     assert h.delivery.alerts == [(UNAVAILABLE_TEXT, False)]
-    await h.tick(12)
-    assert h.llm.count("ahelp_summary") == 1
-    await h.tick(11 + 15)
-    await h.tick(26 + 30)
-    assert h.llm.count("ahelp_summary") == 3
-    await h.tick(56 + 45)
-    assert h.llm.count("ahelp_summary") == 3 and h.delivery.summaries == []
-    assert h.delivery.alerts == [(UNAVAILABLE_TEXT, False)]
-    assert (await h.ticket())["handled_through_id"] == first and await h.summaries() == []
-
-    second = await say(world, P, "ну хоть кто-нибудь", 150)
-    await h.tick(160)
-    await h.tick(161)
-    assert len(h.delivery.summaries) == 1
-    assert (await h.summaries())[0]["through_message_id"] == second
+    await h.press(40)
+    assert (await h.jobs())[1][:2] == ("manual", "done")
 
 
-async def test_follow_up_briefings_stop_once_staff_are_in_the_thread(make, world):
-    h = await make(done_typing="DONE", ahelp_summary=NO_CITES)
-    await say(world, P, "админ", 0)
-    await h.tick(10)
-    await h.tick(11)
-    await say(world, P, "ещё вот что", 20)
-    await h.tick(30)
-    await h.tick(31)
-    assert [p.number for p in h.delivery.summaries] == [1, 2]
-    assert [m.text for m in h.delivery.summaries[1].messages] == ["админ", "ещё вот что"]
-
-    await say(world, P, "сейчас посмотрю", 40, admin=True)
-    await say(world, P, "спасибо", 45)
-    for at in (55, 56, 45 + h.config.detector_force_s):
-        await h.tick(at)
-    assert len(h.delivery.summaries) == 2 and h.llm.count("done_typing") == 2
+async def test_chatter_is_one_line_without_a_second_call(make, world):
+    h = await make(ahelp_router=routed("chatter", reply="Нет, ахелп бесплатный."))
+    await say(world, P, "ахелп платный?", 0)
+    await h.press(20)
+    (row,) = await h.summaries()
+    assert row["fields"]["gist"] == "не требует разбора" and row["fields"]["draft"] == "Нет, ахелп бесплатный."
+    assert [f for f, _ in h.llm.calls] == ["ahelp_router"]
 
 
-async def test_thread_opened_by_staff_is_never_summarised(make, world):
-    h = await make(done_typing="DONE", ahelp_summary=BRIEFING)
-    await say(world, P, "зайди в дискорд", 0, admin=True)
-    await say(world, P, "ок, а что случилось?", 5)
-    for at in (15, 16, 5 + h.config.detector_force_s):
-        await h.tick(at)
-    assert h.llm.calls == [] and h.delivery.summaries == []
-    assert (await h.ticket())["opened_by_staff"]
+async def test_typing_is_waited_for(make, world):
+    h = await make(ahelp_router=routed("rules"), ahelp_answer=answered())
+    await say(world, P, "а вот", 0)
+    seen = []
+
+    async def on_sleep():
+        seen.append((await h.jobs())[0][1])
+        if len(seen) == 4:
+            await say(world, P, "как менять руки?", 23)
+
+    h.on_sleep = on_sleep
+    await h.press(20, typing=True)
+    assert set(seen) == {"waiting_typing"}
+    assert "как менять руки?" in h.llm.calls[0][1]
+    (row,) = await h.summaries()
+    assert row["input_until"] == sec(23)
 
 
-async def test_a_player_who_never_stops_writing_still_gets_a_briefing(make, world):
-    h = await make(done_typing="WAIT", ahelp_summary=NO_CITES)
-    step = h.config.detector_debounce_s + 1
-    at = 0.0
-    for n in range(12):
-        at = n * step
-        await say(world, P, f"и ещё {n}", at)
-        await h.tick(at + h.config.detector_debounce_s)
-        await h.tick(at + h.config.detector_debounce_s + 0.5)
-    assert h.llm.count("ahelp_summary") >= 1
-    assert h.llm.count("done_typing") <= 4 * h.config.ticket_max_summaries
-    assert all(len(prompt) < 20_000 for _, prompt in h.llm.calls)
+async def test_the_typing_wait_has_an_end(make, world):
+    h = await make(ahelp_router=routed("rules"), ahelp_answer=answered())
+    await say(world, P, "а вот", 0)
+    await h.press(20, typing=True)
+    assert (h.at - sec(21)).total_seconds() == pytest.approx(h.config.typing_wait_s, abs=0.6)
+    assert (await h.jobs())[0][1] == "done"
 
 
-async def test_restart_neither_repeats_a_briefing_nor_drops_a_waiting_ticket(make, world):
-    h = await make(done_typing="DONE", ahelp_summary=NO_CITES)
-    await say(world, P, "админ", 0)
-    await h.tick(10)
-    await h.tick(11)
-    await say(world, Q, "и мне помогите", 12)
-    await h.tick(13)
-    assert len(h.delivery.summaries) == 1
+async def test_a_message_right_after_the_briefing_refreshes_it_once(make, world):
+    h = await make(ahelp_router=routed("rules"), ahelp_answer=answered())
+    await say(world, P, "меня убили", 0)
+    await h.press(20)
+    await say(world, P, "это был клоун", 40)
+    await h.tick(41)
+    await say(world, P, "и мим", 60)
+    await h.tick(61)
+    assert [j[0] for j in await h.jobs()] == ["manual", "followup"]
+    rows = await h.summaries()
+    assert rows[1]["fields"]["note"] == FOLLOWUP_NOTE and rows[0]["fields"]["note"] is None
 
+
+async def test_a_late_message_does_not_refresh(make, world):
+    h = await make(ahelp_router=routed("rules"), ahelp_answer=answered())
+    await say(world, P, "меня убили", 0)
+    await h.press(20)
+    await say(world, P, "спустя время", 200)
+    await h.tick(201)
+    assert len(await h.jobs()) == 1
+
+
+async def test_second_press_joins_the_running_job(make, world):
+    h = await make(ahelp_router=routed("rules"), ahelp_answer=answered())
+    await say(world, P, "меня убили", 0)
+    await request(world, P, REQUEST_BRIEFING, 20)
+    await request(world, P, REQUEST_BRIEFING, 20.5)
+    await h.tick(21)
+    assert len(await h.jobs()) == 1 and len(await h.summaries()) == 1
+
+
+async def test_requests_left_from_before_a_restart(make, world, store):
+    h = await make(ahelp_router=routed("rules"), ahelp_answer=answered())
+    await say(world, P, "меня убили", 0)
+    await say(world, Q, "и меня", 0)
+    stuck = await store.add_job(P, ROUND, 1, "manual", "generating", request_id=900)
+    await world.execute("UPDATE admin_assist.ahelp_briefing_job SET created_at = $2 WHERE job_id = $1", stuck, sec(-600))
+    await world.execute("SELECT setval('ahelp_ticket_request_ahelp_ticket_request_id_seq', 1000)")
+    await request(world, P, REQUEST_BRIEFING, 10)
+    await request(world, Q, REQUEST_BRIEFING, 290)
+    h.at = sec(300)
     again = h.new_service()
     await again.start()
-    await h.tick(14, service=again)
-    assert len(h.delivery.summaries) == 1
-    await h.tick(12 + h.config.detector_debounce_s, service=again)
-    await h.tick(13 + h.config.detector_debounce_s, service=again)
-    assert [p.owner_name for p in h.delivery.summaries] == ["vasya", "petya"]
-    assert len(await h.summaries()) == 2
+    await again.drain()
+    assert [j[:2] for j in await h.jobs()] == [("manual", "failed"), ("manual", "failed"), ("manual", "done")]
+    assert (await h.jobs())[0][2] == (await h.jobs())[1][2] == "Сайдкар перезапускался"
+
+    third = h.new_service()
+    await third.start()
+    await third.drain()
+    assert len(await h.jobs()) == 3
 
 
-async def test_summary_that_cannot_be_delivered_is_still_stored(make, world):
-    h = await make(done_typing="DONE", ahelp_summary=NO_CITES)
-    h.delivery.fail_summaries = True
-    await say(world, P, "админ", 0)
+async def test_triage_only_routes(make, world):
+    h = await make("triage", done_typing="DONE", ahelp_router=routed("bug"))
+    await say(world, P, "шлюз не открывается", 0)
+    for at in (10, 11, 60, 300):
+        await h.tick(at)
+    assert [f for f, _ in h.llm.calls] == ["done_typing", "ahelp_router"]
+    assert await h.jobs() == [("auto", "triaged", "как менять руки")] and await h.summaries() == []
+    assert await world.fetchval("SELECT kind FROM admin_assist.ahelp_briefing_job") == "bug"
+
+
+@pytest.mark.parametrize(("mode", "kind", "made"), [
+    ("urgent", "complaint", True), ("urgent", "rules", False), ("prepare", "rules", True), ("prepare", "request", False), ("all", "rules", True),
+])  # fmt: skip
+async def test_auto_modes(make, world, mode, kind, made):
+    h = await make(mode, done_typing="DONE", ahelp_router=routed(kind), ahelp_answer=answered(), ahelp_complaint=COMPLAINT)
+    await say(world, P, "текст", 0)
     await h.tick(10)
     await h.tick(11)
+    assert len(await h.summaries()) == (1 if made else 0)
+    assert (await h.jobs())[0][:2] == ("auto", "done" if made else "triaged")
+
+
+async def test_auto_never_runs_for_staff_or_channels_staff_opened(make, world):
+    h = await make("all", done_typing="DONE", ahelp_router=routed("rules"), ahelp_answer=answered())
+    await say(world, Q, "зайди в дискорд", 0, admin=True)
+    await say(world, Q, "ок", 5)
+    await say(world, P, "я тут админ", -50, admin=True)
+    await world.execute("UPDATE ahelp_message SET sender_user_id = ticket_owner_user_id WHERE ticket_owner_user_id = $1", P)
+    await say(world, P, "а теперь без прав", 1)
+    for at in (12, 13, 120):
+        await h.tick(at)
+    assert await h.summaries() == []
+
+
+async def test_drafts_that_were_sent_are_measured(make, world):
+    h = await make(ahelp_router=routed("rules"), ahelp_answer=answered())
+    await say(world, P, "как менять руки", 0)
+    await h.press(20)
     (row,) = await h.summaries()
-    assert row["delivered_at"] is None and row["delivery_ref"] is None
-    await h.tick(12)
-    assert h.llm.count("ahelp_summary") == 1
+    await request(world, P, REQUEST_DRAFT, 30, summary_id=row["summary_id"], text="Клавиша X.")
+    await h.tick(31)
+    await say(world, P, "Клавиша Z.", 40, admin=True)
+    await h.tick(41)
+    use = await world.fetchrow("SELECT * FROM admin_assist.draft_use")
+    assert (use["admin_user_id"], use["sent_text"], use["distance"]) == (ADMIN, "Клавиша Z.", 1)
 
 
-async def test_in_game_votes_are_read_back_as_feedback(make, world):
-    h = await make(done_typing="DONE", ahelp_summary=NO_CITES)
-    await say(world, P, "админ", 0)
-    await h.tick(10)
-    await h.tick(11)
-    summary_id = await world.fetchval("SELECT max(summary_id) FROM admin_assist.ahelp_summary")
-    admin = UUID(int=77)
-
-    async def feedback() -> dict:
-        return {r["voter"]: r["vote"] for r in await world.fetch("SELECT voter, vote FROM admin_assist.summary_feedback")}
-
-    from admin_assist.service import utcnow
-
-    h.clock.at = utcnow()
-    await world.execute(
-        "INSERT INTO ahelp_briefing_vote (summary_id, admin_user_id, vote, voted_at) VALUES ($1, $2, -1, now()),"
-        " ($3, $2, 1, now())",
-        summary_id, admin, summary_id + 1000,
-    )  # fmt: skip
-    await h.service.feedback_tick()
-    assert await feedback() == {f"ss14:{admin}": -1}
-    await h.service.feedback_tick()
-    assert await feedback() == {f"ss14:{admin}": -1}
+async def test_the_event_brief_of_this_round_reaches_the_model(make, world):
+    h = await make(ahelp_router=routed("rules"), ahelp_answer=answered())
+    await request(world, ADMIN, REQUEST_EVENT_BRIEF, -300, text="ПВП тест имплантов")
+    await say(world, P, "что происходит?", 0)
+    await h.press(20)
+    assert "ПВП тест имплантов" in h.llm.calls[0][1]
 
 
 async def test_only_the_configured_server_is_read(config, world, world_game, store):
-    from dataclasses import replace
-
-    h = Harness(replace(config, server_name="nebula"), world_game, store, world, done_typing="DONE", ahelp_summary=BRIEFING)
+    h = Harness(replace(config, server_name="nebula"), world_game, store, world, ahelp_router=routed())
     await h.service.start()
     await say(world, Q, "я с другого сервера", 0, server_id=2, round_id=None)
-    await h.tick(10)
-    await h.tick(h.config.detector_force_s)
-    assert h.llm.calls == []
+    await request(world, Q, REQUEST_BRIEFING, 10, server_id=2, round_id=None)
+    await h.tick(11)
+    assert h.llm.calls == [] and await h.jobs() == []
 
 
-async def test_closed_ticket_gets_a_new_briefing_when_the_player_writes_again(make, world):
-    h = await make(done_typing="DONE", ahelp_summary=NO_CITES)
-    await say(world, P, "меня убили", 0)
+async def test_an_old_schema_is_noticed(store, admin_conn):
+    assert await store.check_schema() is None
+    await admin_conn.execute("ALTER TABLE admin_assist.draft_use RENAME TO draft_use_old")
+    try:
+        assert "draft_use" in await store.check_schema()
+    finally:
+        await admin_conn.execute("ALTER TABLE admin_assist.draft_use_old RENAME TO draft_use")
+
+
+async def test_in_game_votes_are_read_back_as_feedback(make, world):
+    h = await make(ahelp_router=routed("rules"), ahelp_answer=answered())
+    await say(world, P, "админ", 0)
+    await h.press(20)
+    summary_id = await world.fetchval("SELECT max(summary_id) FROM admin_assist.ahelp_summary")
+    admin = UUID(int=77)
+    h.at = utcnow()
+    await world.execute(
+        "INSERT INTO ahelp_briefing_vote (summary_id, admin_user_id, vote, voted_at) VALUES ($1, $2, -1, now())", summary_id, admin
+    )
+    await h.service.feedback_tick()
+    assert await world.fetchval("SELECT vote FROM admin_assist.summary_feedback") == -1
+    assert NAMES[P] == h.delivery.summaries[0].owner_name
+
+
+def test_shown_steps_keep_the_newest_within_the_server_limit():
+    from admin_assist.service import STEPS_CHARS, shown_steps
+
+    steps = [f"шаг {n} " + "я" * 150 for n in range(8)]
+    text = shown_steps(steps)
+    assert len(text) <= STEPS_CHARS and text.endswith(steps[-1]) and "шаг 7" in text and "шаг 0" not in text
+    assert text.startswith("… ранее шагов: ")
+    assert shown_steps(["коротко", "ещё"]) == "коротко\nещё"
+
+
+async def test_an_auto_briefing_that_failed_is_retried(make, world):
+    h = await make("all", done_typing="DONE", ahelp_router=routed("rules"), ahelp_answer=[DOWN, answered()])
+    await say(world, P, "как менять руки", 0)
     await h.tick(10)
     await h.tick(11)
-    await say(world, P, "разберусь", 20, admin=True)
-    await request(world, P, REQUEST_CLOSE, 30)
-    await h.tick(31)
-
-    await say(world, P, "опять убили", 40)
-    await h.tick(50)
-    await h.tick(51)
-    assert [p.number for p in h.delivery.summaries] == [1, 1]
-    assert [m.text for m in h.delivery.summaries[1].messages] == ["опять убили"]
-
-
-async def test_message_right_after_a_close_is_a_new_ticket_even_in_the_same_poll(make, world):
-    h = await make(done_typing="DONE", ahelp_summary=NO_CITES)
-    await say(world, P, "меня убили", 0)
-    await h.tick(10)
-    await h.tick(11)
-    await say(world, P, "смотрю", 20, admin=True)
-    await say(world, P, "опять убили", 32)
-    await h.tick(33)
-    await request(world, P, REQUEST_CLOSE, 30)
-    await h.tick(43)
-    await h.tick(44)
-    assert [m.text for m in h.delivery.summaries[-1].messages] == ["опять убили"]
-    assert len(h.delivery.summaries) == 2
-
-
-async def test_briefing_being_made_when_the_ticket_is_closed_is_dropped(make, world):
-    h = await make(done_typing="DONE", ahelp_summary=NO_CITES)
-    await say(world, P, "меня убили", 0)
-    await h.tick(10)
-    ticket = h.service._tracker.get(P, ROUND)
-    h.service._closed[(P, ROUND)] = sec(5)
-    await h.service._summarise(ticket, "detector")
-    assert h.delivery.summaries == [] and await h.summaries() == []
-
-
-async def test_briefing_by_hand_of_an_already_briefed_ticket_does_nothing(make, world):
-    h = await make(done_typing="DONE", ahelp_summary=NO_CITES)
-    await say(world, P, "меня убили", 0)
-    await h.tick(10)
-    await h.tick(11)
-    await say(world, P, "смотрю", 20, admin=True)
-    await say(world, P, "вот ещё", 25)
-    for at in (35, 36, 25 + h.config.detector_force_s):
+    assert await h.summaries() == []
+    for at in (200, 201, 400, 401):
         await h.tick(at)
-    assert len(h.delivery.summaries) == 1
-
-    await request(world, P, REQUEST_BRIEFING, 120)
-    await h.tick(121)
-    await h.tick(130)
-    assert len(h.delivery.summaries) == 1
-
-
-async def test_briefing_by_hand_of_a_ticket_that_went_quiet(make, world):
-    h = await make(done_typing="DONE", ahelp_summary=NO_CITES)
-    await say(world, P, "давно было", 0)
-    later = 2 * h.config.ticket_gap_s
-    await h.tick(later)
-    assert h.service._tracker.get(P, ROUND) is None and h.delivery.summaries == []
-
-    await request(world, P, REQUEST_BRIEFING, later + 1)
-    await h.tick(later + 2)
-    (post,) = h.delivery.summaries
-    assert [m.text for m in post.messages] == ["давно было"]
-    await h.tick(later + 3)
-    assert h.service._tracker.get(P, ROUND) is None
-
-
-async def test_briefing_by_hand_while_one_is_being_made_does_nothing(make, world):
-    h = await make(done_typing="WAIT", ahelp_summary=NO_CITES)
-    await say(world, P, "меня убили", 0)
-    await h.tick(1)
-    ticket = h.service._tracker.get(P, ROUND)
-    ticket.briefing = True
-    await request(world, P, REQUEST_BRIEFING, 2)
-    await h.service.requests_tick()
-    assert not ticket.wanted
-
-
-async def test_old_or_foreign_requests_do_nothing(make, world):
-    h = await make(done_typing="WAIT", ahelp_summary=NO_CITES)
-    await say(world, P, "меня убили", 0)
-    await say(world, Q, "и меня", 0, server_id=2)
-    await request(world, P, REQUEST_BRIEFING, -600)
-    await request(world, Q, REQUEST_BRIEFING, 0, server_id=2)
-    h.service._server_id = 1
-    await h.tick(1)
-    assert h.llm.count("ahelp_summary") == 0
+    assert len(await h.summaries()) == 1

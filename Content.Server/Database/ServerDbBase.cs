@@ -222,6 +222,7 @@ namespace Content.Server.Database
             profile.ERPStatus = humanoid.ERPStatus.ToString();
             profile.JobAlternateTitles = SerializeJobAltTitles(humanoid);
             profile.Wardrobe = SerializeWardrobe(humanoid);
+            profile.MarkingLayerOrder = SerializeMarkingLayerOrder(appearance);
             // Nebula end
             profile.Age = humanoid.Age;
             profile.Sex = humanoid.Sex.ToString();

@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Server._Nebula.Discord.Linking; // Nebula edit
 using Content.Server.Database;
 using Content.Shared.CCVar;
 using Content.Shared.Players.PlayTimeTracking;
@@ -57,6 +58,7 @@ public delegate void CalcPlayTimeTrackersCallback(ICommonSession player, HashSet
 public sealed partial class PlayTimeTrackingManager : ISharedPlaytimeManager, IPostInjectInit
 {
     [Dependency] private IServerDbManager _db = default!;
+    [Dependency] private IEntityManager _entities = default!; // Nebula edit
     [Dependency] private IServerNetManager _net = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -215,7 +217,8 @@ public sealed partial class PlayTimeTrackingManager : ISharedPlaytimeManager, IP
 
         var msg = new MsgPlayTime
         {
-            Trackers = roles
+            Trackers = roles,
+            Access = _entities.System<DiscordLinkingSystem>().GetPlaytimeAccess(pSession.UserId), // Nebula edit
         };
 
         _net.ServerSendMessage(msg, pSession.Channel);

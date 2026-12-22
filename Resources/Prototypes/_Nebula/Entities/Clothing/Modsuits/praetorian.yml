@@ -11,7 +11,7 @@
   name: Praetorian modsuit control unit
   description: The main controller for a Praetorian modsuit.
   components:
-  - type: ToggleableClothing
+  - type: MultiToggleableClothing
     clothingPrototypes:
       head: ClothingModsuitHelmetPraetorian
       gloves: ClothingModsuitGauntletsPraetorian

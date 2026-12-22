@@ -25,7 +25,7 @@ public sealed partial class AdminAssistBriefingSystem
         try
         {
             lines = await _db.GetAdminAssistTimeline(
-                briefing.RoundId,
+                briefing.LogsRoundId,
                 Participants(briefing).Select(p => p.UserId).ToList(),
                 after,
                 before,

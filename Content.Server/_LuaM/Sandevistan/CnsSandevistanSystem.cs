@@ -4,6 +4,7 @@
 using Content.Server._LuaM.Cyberware;
 using Content.Shared._LuaM.Cyberware;
 using Content.Shared._LuaM.Sandevistan;
+using Content.Shared._Nebula.Implants;
 using Content.Shared.Abilities;
 using Content.Shared.Actions;
 using Content.Shared.Damage.Systems;
@@ -217,7 +218,11 @@ public sealed partial class CnsSandevistanSystem : EntitySystem
         comp.RunningSound = _audio.Stop(comp.RunningSound);
 
         // Start recharge when the Sandevistan shuts down.
-        comp.RechargeAt = _timing.CurTime + comp.RechargeDuration;
+        // Nebula start
+        var cooldown = new GetImplantCooldownEvent(uid, comp.RechargeDuration, nameof(CnsSandevistanUserComponent));
+        RaiseLocalEvent(uid, ref cooldown);
+        comp.RechargeAt = _timing.CurTime + cooldown.Cooldown;
+        // Nebula end
 
         if (comp.Overlay != null)
         {

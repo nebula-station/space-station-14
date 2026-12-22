@@ -4,6 +4,7 @@
 
 using System.Linq;
 using Content.Shared.Humanoid.Markings;
+using Content.Shared.Humanoid.Prototypes;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -11,6 +12,26 @@ namespace Content.Shared.Humanoid;
 
 public sealed partial class HumanoidCharacterAppearance
 {
+    /// <summary>
+    /// Custom marking layer order, from back to front. An empty list uses the species' sprite order.
+    /// </summary>
+    [DataField]
+    public HumanoidVisualLayers[] MarkingLayerOrder { get; set; } = [];
+
+    public HumanoidCharacterAppearance WithMarkingLayerOrder(HumanoidVisualLayers[] order)
+    {
+        return new(EyeColor, SkinColor, Markings) { MarkingLayerOrder = order };
+    }
+
+    private HumanoidVisualLayers[] ValidateMarkingLayerOrder(ProtoId<SpeciesPrototype> species, IPrototypeManager prototypes, MarkingManager markings)
+    {
+        if (MarkingLayerOrder.Length == 0 || !prototypes.HasIndex(species))
+            return [];
+
+        var layers = markings.GetMarkingData(species).Values.SelectMany(data => data.Layers);
+        return MarkingLayerOrder.Intersect(layers).ToArray();
+    }
+
     private static List<Marking> PickNebulaLayerMarkings(
         HumanoidVisualLayers layer,
         ProtoId<MarkingsGroupPrototype> group,

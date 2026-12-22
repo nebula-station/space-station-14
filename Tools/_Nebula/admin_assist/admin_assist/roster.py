@@ -20,6 +20,8 @@ class RosterPlayer:
     antag: tuple[str, ...]
     state: str
     is_admin: bool
+    objectives: tuple[str, ...] = ()
+    briefing: str | None = None
 
 
 @dataclass(frozen=True)
@@ -33,6 +35,7 @@ class RoundState:
     map_name: str | None
     player_count: int
     players: tuple[RosterPlayer, ...]
+    motd: str | None = None
 
     def by_user(self) -> dict[UUID, RosterPlayer]:
         return {p.user_id: p for p in self.players}
@@ -48,6 +51,8 @@ def parse_round_state(data: dict) -> RoundState:
             antag=tuple(a.get("Name") or a["Id"] for a in p.get("AntagRoles") or ()),
             state=p["State"],
             is_admin=bool(p.get("IsAdmin")),
+            objectives=tuple(str(o) for o in p.get("Objectives") or ()),
+            briefing=p.get("Briefing") or None,
         )
         for p in data.get("Players") or ()
     )
@@ -61,6 +66,7 @@ def parse_round_state(data: dict) -> RoundState:
         map_name=data.get("MapName") or None,
         player_count=int(data.get("PlayerCount") or len(players)),
         players=players,
+        motd=data.get("Motd") or None,
     )
 
 

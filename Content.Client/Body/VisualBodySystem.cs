@@ -30,6 +30,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<VisualBodyComponent, AfterAutoHandleStateEvent>(OnMarkingLayerOrderState); // Nebula edit
         InitializeGenitals(); // Nebula - WolfGate
 
         SubscribeLocalEvent<VisualOrganComponent, OrganGotInsertedEvent>(OnOrganGotInserted);
@@ -168,15 +169,17 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
     private IEnumerable<Marking> AllMarkings(Entity<VisualOrganMarkingsComponent> ent)
     {
-        var censorNudity = _cfg.GetCVar(CCVars.AccessibilityClientCensorNudity) || _cfg.GetCVar(CCVars.AccessibilityServerCensorNudity); // Nebula - WolfGate
+        var censorNudity = _cfg.GetCVar(CCVars.AccessibilityClientCensorNudity) || _cfg.GetCVar(CCVars.AccessibilityServerCensorNudity); // Nebula - WolfGate, moved up
         var hideGenitals = censorNudity || GenitalsCovered(ent); // Nebula - WolfGate
         foreach (var (layer, markings) in ent.Comp.Markings) // Nebula - WolfGate
         {
+            // Nebula - WolfGate, genitals are not drawn under the nudity censor or under clothing
             if (hideGenitals && GenitalLayers.IsGenital(layer))
                 continue;
 
             foreach (var marking in markings)
             {
+                // Nebula - WolfGate, child markings like the back half of breasts are stored on the parent's layer
                 if (hideGenitals && _marking.TryGetMarking(marking, out var markingProto) && GenitalLayers.IsGenital(markingProto.BodyPart))
                     continue;
 
@@ -212,6 +215,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         if (!Resolve(target, ref target.Comp, false)) // Trauma - no shit test fails
             return;
 
+        var markingAnchors = GetMarkingLayerAnchors(target); // Nebula edit
         var applied = new List<Marking>();
         foreach (var marking in AllMarkings(ent))
         {
@@ -222,8 +226,11 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
                 || !_sprite.TryGetLayer(target, index, out var bodypartLayer, true))
                 continue;
 
+            index = GetMarkingLayerIndex(target, markingAnchors, proto.BodyPart, index); // Nebula edit
+
             ent.Comp.MarkingsDisplacement.TryGetValue(proto.BodyPart, out var displacement);
 
+            var visible = bodypartLayer.Visible && !IsMarkingHidden(ent, target, proto.BodyPart); // Nebula edit
             var numDisplacements = 0;
             for (var i = 0; i < proto.Sprites.Count; i++)
             {
@@ -247,7 +254,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
                     spriteLayer = _sprite.AddLayer(target, sprite, index + i + numDisplacements + 1);
                     _sprite.LayerMapSet(target, layerId, spriteLayer);
                     _sprite.LayerSetSprite(target, spriteLayer, rsi);
-                    _sprite.LayerSetVisible(target, spriteLayer, bodypartLayer.Visible);
+                    _sprite.LayerSetVisible(target, spriteLayer, visible); // Nebula edit
                 }
 
                 if (marking.MarkingColors is not null && i < marking.MarkingColors.Count)

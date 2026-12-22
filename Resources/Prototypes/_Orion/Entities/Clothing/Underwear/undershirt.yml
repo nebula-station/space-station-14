@@ -290,7 +290,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtAlien
   name: alien shirt
-  description: A shirt featuring an alien design, perfect for sci‑fi fans and cosmic style.
+  description: A shirt featuring an alien design, perfect for sci-fi fans and cosmic style.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_alien.rsi
@@ -308,7 +308,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtBand
   name: band shirt
-  description: A classic band‑themed shirt, great for music lovers and concert fashion.
+  description: A classic band-themed shirt, great for music lovers and concert fashion.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_band.rsi
@@ -326,7 +326,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtBowlingCyan
   name: cyan bowling shirt
-  description: A vibrant cyan bowling‑style shirt for a retro, sporty look.
+  description: A vibrant cyan bowling-style shirt for a retro, sporty look.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_bowling_cyan.rsi
@@ -335,7 +335,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtBowlingGrey
   name: grey bowling shirt
-  description: A sleek grey bowling‑style shirt offering a modern, casual vibe.
+  description: A sleek grey bowling-style shirt offering a modern, casual vibe.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_bowling_grey.rsi
@@ -344,7 +344,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtBowlingPink
   name: pink bowling shirt
-  description: A cheerful pink bowling‑style shirt perfect for a fun, eye‑catching outfit.
+  description: A cheerful pink bowling-style shirt perfect for a fun, eye-catching outfit.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_bowling_pink.rsi
@@ -353,7 +353,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtBowlingRed
   name: red bowling shirt
-  description: A bold red bowling‑style shirt making a strong fashion statement.
+  description: A bold red bowling-style shirt making a strong fashion statement.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_bowling_red.rsi
@@ -362,7 +362,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtClown
   name: clown shirt
-  description: A whimsical clown‑themed shirt for a playful and theatrical style.
+  description: A whimsical clown-themed shirt for a playful and theatrical style.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_clown.rsi
@@ -371,7 +371,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtCommie
   name: commie shirt
-  description: A shirt with a commie‑themed design, offering a unique retro‑inspired look.
+  description: A shirt with a commie-themed design, offering a unique retro-inspired look.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_commie.rsi
@@ -380,7 +380,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtCowboy
   name: cowboy shirt
-  description: A classic cowboy‑style shirt, perfect for western fashion and rustic charm.
+  description: A classic cowboy-style shirt, perfect for western fashion and rustic charm.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_cowboy.rsi
@@ -389,7 +389,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtCowboyNavy
   name: navy cowboy shirt
-  description: A navy blue cowboy‑style shirt adding a sophisticated twist to western wear.
+  description: A navy blue cowboy-style shirt adding a sophisticated twist to western wear.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_cowboy_navy.rsi
@@ -398,7 +398,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtCowboyRed
   name: red cowboy shirt
-  description: A striking red cowboy‑style shirt for a bold western look.
+  description: A striking red cowboy-style shirt for a bold western look.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_cowboy_red.rsi
@@ -407,7 +407,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtCowboyShort
   name: short-sleeved cowboy shirt
-  description: A short‑sleeved cowboy‑style shirt ideal for warm weather and casual western style.
+  description: A short-sleeved cowboy-style shirt ideal for warm weather and casual western style.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_cowboy_short.rsi
@@ -416,7 +416,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtCowboyShortNavy
   name: navy short-sleeved cowboy shirt
-  description: A navy blue short‑sleeved cowboy shirt combining comfort with western flair.
+  description: A navy blue short-sleeved cowboy shirt combining comfort with western flair.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_cowboy_short_navy.rsi
@@ -425,7 +425,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtCowboyShortRed
   name: red short-sleeved cowboy shirt
-  description: A red short‑sleeved cowboy shirt for a vibrant western look in warm weather.
+  description: A red short-sleeved cowboy shirt for a vibrant western look in warm weather.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_cowboy_short_red.rsi
@@ -434,7 +434,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtCowboyShortWhite
   name: white short-sleeved cowboy shirt
-  description: A crisp white short‑sleeved cowboy shirt perfect for a clean, classic western style.
+  description: A crisp white short-sleeved cowboy shirt perfect for a clean, classic western style.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_cowboy_short_white.rsi
@@ -443,7 +443,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtCowboyWhite
   name: white cowboy shirt
-  description: A pristine white cowboy‑style shirt exuding classic western elegance.
+  description: A pristine white cowboy-style shirt exuding classic western elegance.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_cowboy_white.rsi
@@ -470,7 +470,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtJerseyBlue
   name: blue jersey shirt
-  description: A sporty blue jersey‑style shirt, perfect for casual wear or team spirit.
+  description: A sporty blue jersey-style shirt, perfect for casual wear or team spirit.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_jersey_blue.rsi
@@ -479,7 +479,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtJerseyRed
   name: red jersey shirt
-  description: A vibrant red jersey‑style shirt ideal for showing support or staying casual and comfy.
+  description: A vibrant red jersey-style shirt ideal for showing support or staying casual and comfy.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_jersey_red.rsi
@@ -487,8 +487,8 @@
 - type: entity
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtLong
-  name: long‑sleeved shirt
-  description: A versatile long‑sleeved shirt suitable for cooler weather or a polished look.
+  name: long-sleeved shirt
+  description: A versatile long-sleeved shirt suitable for cooler weather or a polished look.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_long.rsi
@@ -496,8 +496,8 @@
 - type: entity
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtLongStriped
-  name: striped long‑sleeved shirt
-  description: A stylish striped long‑sleeved shirt adding a classic touch to any outfit.
+  name: striped long-sleeved shirt
+  description: A stylish striped long-sleeved shirt adding a classic touch to any outfit.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_long_striped.rsi
@@ -505,8 +505,8 @@
 - type: entity
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtLongStripedBlue
-  name: blue striped long‑sleeved shirt
-  description: A blue striped long‑sleeved shirt for a fresh, preppy vibe.
+  name: blue striped long-sleeved shirt
+  description: A blue striped long-sleeved shirt for a fresh, preppy vibe.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_long_striped_blue.rsi
@@ -515,7 +515,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtLover
   name: lover shirt
-  description: A romantic lover‑themed shirt perfect for expressing affection or style.
+  description: A romantic lover-themed shirt perfect for expressing affection or style.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_lover.rsi
@@ -524,7 +524,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtMatroska
   name: matroska shirt
-  description: A matros shirt, featuring colorful, folk‑inspired patterns.
+  description: A matros shirt, featuring colorful, folk-inspired patterns.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_matroska.rsi
@@ -533,7 +533,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtMeat
   name: meat shirt
-  description: A quirky meat‑themed shirt for those who appreciate bold, unconventional fashion.
+  description: A quirky meat-themed shirt for those who appreciate bold, unconventional fashion.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_meat.rsi
@@ -542,7 +542,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtNanoTrasen
   name: NanoTrasen shirt
-  description: An official NanoTrasen‑branded shirt, perfect for employees or fans of the corporation.
+  description: An official NanoTrasen-branded shirt, perfect for employees or fans of the corporation.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_nano.rsi
@@ -551,7 +551,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtPeace
   name: peace shirt
-  description: A peaceful, harmony‑inspired shirt featuring symbols or messages of peace.
+  description: A peaceful, harmony-inspired shirt featuring symbols or messages of peace.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_peace.rsi
@@ -560,7 +560,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtPogoman
   name: Pogoman shirt
-  description: A playful Pogoman‑themed shirt, referencing internet culture and fun memes.
+  description: A playful Pogoman-themed shirt, referencing internet culture and fun memes.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_pogoman.rsi
@@ -569,7 +569,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtPolo
   name: polo shirt
-  description: A classic polo shirt offering a smart‑casual look for everyday wear.
+  description: A classic polo shirt offering a smart-casual look for everyday wear.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_polo.rsi
@@ -577,7 +577,7 @@
 - type: entity
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtQuestion
-  name: question‑marked shirt
+  name: question-marked shirt
   description: A mysterious shirt featuring question marks, sparking curiosity and intrigue.
   components:
   - type: Sprite
@@ -595,8 +595,8 @@
 - type: entity
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtShortSleeves
-  name: short‑sleeved shirt
-  description: A relaxed short‑sleeved shirt perfect for everyday comfort and style.
+  name: short-sleeved shirt
+  description: A relaxed short-sleeved shirt perfect for everyday comfort and style.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_short_sleeves.rsi
@@ -605,7 +605,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtSkull
   name: skull shirt
-  description: A bold skull‑patterned shirt for an edgy, gothic, or punk‑inspired look.
+  description: A bold skull-patterned shirt for an edgy, gothic, or punk-inspired look.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_skull.rsi
@@ -721,8 +721,8 @@
 - type: entity
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtTieDye
-  name: tie‑dye shirt
-  description: A colorful tie‑dye shirt offering a vibrant, retro‑inspired look.
+  name: tie-dye shirt
+  description: A colorful tie-dye shirt offering a vibrant, retro-inspired look.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_tiedye.rsi
@@ -731,7 +731,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtShirtUK
   name: UK shirt
-  description: A shirt featuring UK‑inspired patterns or colors, perfect for showing national pride.
+  description: A shirt featuring UK-inspired patterns or colors, perfect for showing national pride.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/shirt_uk.rsi
@@ -740,7 +740,7 @@
   parent: ClothingShirtBase
   id: ClothingUndershirtSwimming
   name: swimming suit
-  description: A lightweight, quick‑drying shirt designed for swimming and water activities.
+  description: A lightweight, quick-drying shirt designed for swimming and water activities.
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Underwear/Undershirt/swimming.rsi

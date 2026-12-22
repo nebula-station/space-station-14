@@ -11,6 +11,7 @@ using Content.Server.Database;
 using Content.Shared._Nebula.Administration;
 using Content.Shared.Database;
 using Robust.Shared.Network;
+using ServerBriefingSystem = Content.Server._Nebula.Administration.Systems.AdminAssistBriefingSystem;
 
 namespace Content.IntegrationTests.Tests._Nebula.Administration;
 
@@ -69,6 +70,9 @@ public sealed class AdminAssistBriefingTest : GameTest
                 AdminUserId = Guid.NewGuid(),
                 Kind = kind,
                 RequestedAt = DateTime.UtcNow,
+                PlayerTyping = true,
+                SummaryId = 7,
+                Text = "подсказка",
             }));
         }
     }
@@ -79,36 +83,57 @@ public sealed class AdminAssistBriefingTest : GameTest
         var db = Server.ResolveDependency<IServerDbManager>();
 
         Assert.That(await db.GetAdminAssistBriefings(1, 0, 50), Is.Empty);
+        Assert.That(await db.GetAdminAssistJobs(1, DateTime.UtcNow, 50), Is.Empty);
     }
 
     [Test]
-    public async Task DraftsComeFromTheBriefingFields()
+    public async Task JobStatesAreAlwaysShown()
     {
-        const string question = "Приоритет: НИЗКИЙ\nТип: вопрос\nСуть: можно ли казнить без суда\nПравила: п. 4.2: \"Казнь только по приговору.\"";
-        const string noRule = "Приоритет: НИЗКИЙ\nТип: вопрос\nСуть: где взять карту\nПравила: явно применимого правила нет";
-        const string bug = "Приоритет: НИЗКИЙ\nТип: баг\nСуть: застрял в стене";
-        const string complaint = "Приоритет: ОБЫЧНЫЙ\nТип: жалоба\nСуть: Bob утверждает, что его убил Alice\nЛоги: [L3]";
-
         await Client.WaitAssertion(() =>
         {
-            var loc = IoCManager.Resolve<ILocalizationManager>();
+            var channel = new NetUserId(Guid.NewGuid());
+            AdminAssistJobEvent Job(AdminAssistJobState state, string detail = "", string? kind = null) =>
+                new(channel, state, detail, kind, "Boss", false);
+
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(AdminAssistBriefingControl.ReplyDraft(question), Does.Contain("п. 4.2: \"Казнь только по приговору.\""));
-                Assert.That(AdminAssistBriefingControl.ReplyDraft(noRule),
-                    Is.EqualTo(loc.GetString("admin-assist-reply-draft-default")));
-                Assert.That(AdminAssistBriefingControl.ReplyDraft(bug),
-                    Is.EqualTo(loc.GetString("admin-assist-reply-draft-bug")));
-                Assert.That(AdminAssistBriefingControl.ReplyDraft(complaint),
-                    Is.EqualTo(loc.GetString("admin-assist-reply-draft-default")));
+                foreach (var state in new[]
+                         {
+                             AdminAssistJobState.Queued,
+                             AdminAssistJobState.WaitingTyping,
+                             AdminAssistJobState.Generating,
+                         })
+                {
+                    Assert.That(AdminAssistJobLine.IsRunning(state), Is.True);
+                    Assert.That(AdminAssistJobLine.Text(Job(state), false), Is.Not.Empty);
+                }
 
-                var briefing = new AdminAssistBriefingEvent(new NetUserId(Guid.NewGuid()), 1, 42, DateTime.UtcNow,
-                    complaint, "ОБЫЧНЫЙ", false, new(), [], [], false);
-                var note = AdminAssistBriefingControl.NoteDraft(briefing);
-                Assert.That(note, Does.Contain("42"));
-                Assert.That(note, Does.Contain("Bob утверждает, что его убил Alice"));
+                Assert.That(AdminAssistJobLine.Text(Job(AdminAssistJobState.Queued), false), Does.Contain("Boss"));
+                Assert.That(AdminAssistJobLine.Text(Job(AdminAssistJobState.Failed, "причина"), false), Is.EqualTo("причина"));
+                Assert.That(AdminAssistJobLine.Text(Job(AdminAssistJobState.Empty, "причина"), false), Is.EqualTo("причина"));
+                Assert.That(AdminAssistJobLine.Text(Job(AdminAssistJobState.Generating), true), Does.Contain("90"));
+                Assert.That(AdminAssistJobLine.Text(Job(AdminAssistJobState.Done), false), Is.Empty);
+                Assert.That(AdminAssistPriority.KindText("round_info"), Is.Not.Empty);
+                Assert.That(AdminAssistPriority.KindText("banana"), Is.Empty);
             }
+
+            var briefing = new AdminAssistBriefingEvent(channel, 1, 42, DateTime.UtcNow,
+                new AdminAssistBriefingData { Gist = "Bob утверждает, что его убил Alice" }, "ОБЫЧНЫЙ", false, new(), [], [], 0, false);
+            var note = AdminAssistBriefingControl.NoteDraft(briefing);
+            Assert.That(note, Does.Contain("42"));
+            Assert.That(note, Does.Contain("Bob утверждает, что его убил Alice"));
         });
+    }
+
+    [Test]
+    public void JobStatesFromTheSidecarAreKnown()
+    {
+        foreach (var state in new[] { "queued", "waiting_typing", "generating", "done", "empty", "failed", "triaged" })
+        {
+            Assert.That(ServerBriefingSystem.ParseState(state), Is.Not.Null, state);
+        }
+
+        Assert.That(ServerBriefingSystem.ParseState("other"), Is.Null);
     }
 
     [Test]
@@ -130,16 +155,25 @@ public sealed class AdminAssistBriefingTest : GameTest
     public void MarksComeFromCheckedCitations()
     {
         var bob = new NetUserId(Guid.NewGuid());
-        const string text = "Суть: Bob утверждает, что его убил Alice\n"
-                            + "Логи: Alice ударила Bob [L3]\n"
-                            + "Расхождения: Bob говорит, что не нападал, но [L2] показывает удар; Bob говорит, что был в баре\n"
-                            + "Оценка: неясно [L9]";
+        var data = new AdminAssistBriefingData
+        {
+            Gist = "Bob утверждает, что его убил Alice",
+            Lines =
+            [
+                new AdminAssistLine("Логи", "Alice ударила Bob [L3]", AdminAssistLineMark.Logs),
+                new AdminAssistLine(
+                    "Расхождения",
+                    "Bob говорит, что не нападал, но [L2] показывает удар; Bob говорит, что был в баре",
+                    AdminAssistLineMark.Claims),
+                new AdminAssistLine("Оценка", "неясно [L9]", AdminAssistLineMark.None),
+            ],
+        };
         var cited = new Dictionary<string, string> { ["L2"] = "Bob hit Alice", ["L3"] = "Alice hit Bob" };
         var names = new Dictionary<string, NetUserId> { ["Bob"] = bob };
 
-        var withNames = AdminAssistBriefingControl.Format(1, text, cited, ["L2", "L3"], names);
-        var noLogs = AdminAssistBriefingControl.Format(1, text, new Dictionary<string, string>(), ["L2", "L3"], names);
-        var nothingChecked = AdminAssistBriefingControl.Format(1, text, cited, [], names);
+        var withNames = AdminAssistBriefingControl.Format(1, data, cited, ["L2", "L3"], names);
+        var noLogs = AdminAssistBriefingControl.Format(1, data, new Dictionary<string, string>(), ["L2", "L3"], names);
+        var nothingChecked = AdminAssistBriefingControl.Format(1, data, cited, [], names);
 
         string Marks(Robust.Shared.Utility.FormattedMessage msg) => string.Concat(msg.Nodes
             .Where(n => n.Name == null)

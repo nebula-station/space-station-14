@@ -44,6 +44,9 @@ public sealed partial class LayerMarkingItem
     private Slider? _sizeSlider;
     private Label? _sizeLabel;
 
+    /// <summary>
+    /// A size slider under markings with more than one size step, e.g. breasts. Shown even when the colors are forced.
+    /// </summary>
     private void UpdateSizeControl(bool selected)
     {
         if (_markingPrototype.SizedStates is not { Steps.Count: > 1 } sized)

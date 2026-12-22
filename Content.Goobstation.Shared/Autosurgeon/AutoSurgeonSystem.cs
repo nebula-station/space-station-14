@@ -86,7 +86,7 @@ public sealed partial class AutoSurgeonSystem : EntitySystem
         _audio.Stop(ent.Comp.ActiveSound);
         ent.Comp.ActiveSound = null;
 
-        if (args.Cancelled || ent.Comp.Used || args.Target is not {} target)
+        if (args.Cancelled || args.Handled || ent.Comp.Used || args.Target is not {} target) // Nebula edit
             return;
 
         var coords = Transform(target).Coordinates;
@@ -108,7 +108,7 @@ public sealed partial class AutoSurgeonSystem : EntitySystem
                 if (_body.GetCategory(newPart) is not {} category || !_part.HasOrganSlot(parent, category))
                 {
                     // you are missing its slot sorry chud
-                    PredictedDel(newPart);
+                    Del(newPart);
                     continue;
                 }
 
@@ -150,7 +150,7 @@ public sealed partial class AutoSurgeonSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnExamined(Entity<AutoSurgeonComponent> ent, ref ExaminedEvent args)
     {
-        var key = ent.Comp.Used ? "un" : "";
+        var key = ent.Comp.Used ? "" : "un"; // Nebula edit
         args.PushMarkup(Loc.GetString($"gun-cartridge-{key}spent"));
     }
 }

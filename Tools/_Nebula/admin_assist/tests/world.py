@@ -41,11 +41,12 @@ async def say(c, owner: UUID, text: str, at: float, *, admin: bool = False, roun
     return await c.fetchval(f"INSERT INTO ahelp_message ({columns}) VALUES ({values}) RETURNING ahelp_message_id", *args)
 
 
-async def request(c, owner: UUID, kind: int, at: float, *, round_id: int | None = ROUND, server_id: int = 1) -> None:
-    await c.execute(
-        "INSERT INTO ahelp_ticket_request (round_id, server_id, ticket_owner_user_id, admin_user_id, kind, requested_at)"
-        " VALUES ($1, $2, $3, $4, $5, $6)",
-        round_id, server_id, owner, ADMIN, kind, sec(at),
+async def request(c, owner: UUID, kind: int, at: float, *, round_id: int | None = ROUND, server_id: int = 1,
+                  typing: bool = False, summary_id: int | None = None, text: str | None = None) -> int:  # fmt: skip
+    return await c.fetchval(
+        "INSERT INTO ahelp_ticket_request (round_id, server_id, ticket_owner_user_id, admin_user_id, kind, requested_at,"
+        " player_typing, summary_id, text) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING ahelp_ticket_request_id",
+        round_id, server_id, owner, ADMIN, kind, sec(at), typing, summary_id, text,
     )  # fmt: skip
 
 

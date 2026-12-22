@@ -36,8 +36,6 @@ class Ticket:
     failures: int = 0
     retry_at: datetime | None = None
     busy: bool = False
-    briefing: bool = False
-    wanted: bool = False
 
     @property
     def pending(self) -> bool:
@@ -59,6 +57,7 @@ class Tracker:
         self._force = timedelta(seconds=config.detector_force_s)
         self._stale = timedelta(seconds=config.ticket_stale_s)
         self._max_summaries = config.ticket_max_summaries
+        self._auto = config.auto_mode != "off"
         self._open: dict[tuple[UUID, int | None], Ticket] = {}
 
     @property
@@ -71,16 +70,6 @@ class Tracker:
 
     def get(self, owner: UUID, round_id: int | None) -> Ticket | None:
         return self._open.get((owner, round_id))
-
-    def close(self, owner: UUID, round_id: int | None) -> Ticket | None:
-        return self._open.pop((owner, round_id), None)
-
-    def rebuild(self, owner: UUID, round_id: int | None, server_id: int | None, thread: Iterable[Mapping]) -> Ticket | None:
-        self._open.pop((owner, round_id), None)
-        ticket = None
-        for row in thread:
-            ticket = self.observe({**row, "ticket_owner_user_id": owner, "round_id": round_id, "server_id": server_id})
-        return ticket
 
     def observe(self, message: Mapping) -> Ticket:
         key = (message["ticket_owner_user_id"], message["round_id"])
@@ -108,7 +97,7 @@ class Tracker:
         return ticket
 
     def _wants_summary(self, ticket: Ticket) -> bool:
-        if ticket.opened_by_staff or not ticket.pending or ticket.summaries >= self._max_summaries:
+        if not self._auto or ticket.opened_by_staff or not ticket.pending or ticket.summaries >= self._max_summaries:
             return False
         return ticket.summaries == 0 or ticket.first_staff_reply_at is None
 
@@ -116,9 +105,6 @@ class Tracker:
         actions = []
         for key, ticket in list(self._open.items()):
             if ticket.busy:
-                continue
-            if ticket.wanted:
-                actions.append(Action("summarise", ticket, "manual"))
                 continue
             if now - ticket.last_message_at > self._gap:
                 del self._open[key]

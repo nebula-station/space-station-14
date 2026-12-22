@@ -31,9 +31,8 @@
     walkModifier: 0.9
     sprintModifier: 0.9
   - type: HeldSpeedModifier
-  - type: ToggleableClothing # Goobstation - Modsuits change
-    clothingPrototypes:
-      head: ClothingHeadHelmetHEV
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetHEV
   - type: ClothingGrantComponent
     component: # same as CE suit
       - type: SupermatterImmune
@@ -130,7 +129,7 @@
     - HeadSide
 
 - type: entity
-  parent: [ ClothingOuterBaseToggleable, BaseMinorContraband ]
+  parent: [ ClothingOuterStorageBase, BaseMinorContraband ]
   id: ClothingOuterArmorHereticCostume
   name: occult robes
   description: A ragged, dusty set of robes. Strange smudgy eyes line the inside.
@@ -140,12 +139,15 @@
     state: icon
   - type: Clothing
     sprite: _Goobstation/Heretic/Clothing/OuterClothing/eldritch_armor.rsi
-  - type: ToggleableClothing # Goobstation - Modsuits change
-    clothingPrototypes:
-      head: ClothingHeadHatHoodHereticCostume
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHatHoodHereticCostume
   - type: Tag
     tags:
       - HereticCostume
+  - type: ContainerContainer
+    containers:
+      toggleable-clothing: !type:ContainerSlot
+      storagebase: !type:Container
 
 - type: entity
   parent: ClothingOuterArmorHereticCostume
@@ -158,8 +160,7 @@
   - type: Clothing
     sprite: _Goobstation/Heretic/Clothing/OuterClothing/void_armor.rsi
   - type: ToggleableClothing
-    clothingPrototypes:
-      head: ClothingHeadHatHoodHereticVoidCostume
+    clothingPrototype: ClothingHeadHatHoodHereticVoidCostume
 
 - type: entity
   parent: ClothingOuterArmorHereticCostume
@@ -172,8 +173,7 @@
   - type: Clothing
     sprite: _Goobstation/Heretic/Clothing/OuterClothing/ashen_armor.rsi
   - type: ToggleableClothing
-    clothingPrototypes:
-      head: ClothingHeadHatHoodHereticAshCostume
+    clothingPrototype: ClothingHeadHatHoodHereticAshCostume
 
 - type: entity
   parent: ClothingOuterArmorHereticCostume
@@ -186,8 +186,7 @@
   - type: Clothing
     sprite: _Goobstation/Heretic/Clothing/OuterClothing/flesh_armor.rsi
   - type: ToggleableClothing
-    clothingPrototypes:
-      head: ClothingHeadHatHoodHereticFleshCostume
+    clothingPrototype: ClothingHeadHatHoodHereticFleshCostume
 
 - type: entity
   parent: ClothingOuterArmorHereticCostume
@@ -200,5 +199,4 @@
   - type: Clothing
     sprite: _Goobstation/Heretic/Clothing/OuterClothing/blade_armor.rsi
   - type: ToggleableClothing
-    clothingPrototypes:
-      head: ClothingHeadHatHoodHereticBladeCostume
+    clothingPrototype: ClothingHeadHatHoodHereticBladeCostume

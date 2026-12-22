@@ -46,8 +46,7 @@
   - type: Clothing
     sprite: _Goobstation/Clothing/OuterClothing/Wintercoats/bso_winter_coat.rsi
   - type: ToggleableClothing
-    clothingPrototypes:
-      head: ClothingHeadHatHoodWinterBso
+    clothingPrototype: ClothingHeadHatHoodWinterBso
 
 # Blueshield hardsuit
 
@@ -86,8 +85,7 @@
     walkModifier: 0.9
   - type: HeldSpeedModifier
   - type: ToggleableClothing
-    clothingPrototypes:
-      head: ClothingHeadHelmetHardsuitBlueshield
+    clothingPrototype: ClothingHeadHelmetHardsuitBlueshield
   - type: ModifyDelayedKnockdown
     delayDelta: 2
     knockdownTimeDelta: -2

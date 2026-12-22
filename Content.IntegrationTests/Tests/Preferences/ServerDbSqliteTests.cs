@@ -21,7 +21,7 @@ using Robust.UnitTesting;
 namespace Content.IntegrationTests.Tests.Preferences
 {
     [TestFixture]
-    public sealed class ServerDbSqliteTests : GameTest
+    public sealed partial class ServerDbSqliteTests : GameTest
     {
         [TestPrototypes]
         private const string Prototypes = @"

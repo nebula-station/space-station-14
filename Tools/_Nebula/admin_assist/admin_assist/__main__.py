@@ -9,18 +9,27 @@ import sys
 import threading
 from collections.abc import Callable
 from pathlib import Path
-from typing import BinaryIO
+from typing import TYPE_CHECKING, BinaryIO
 
 import httpx
 
 from .config import Config, ConfigError, load_config, read_cvars, read_stdin_cvars
+from .context import record_scope
 from .db import GameDb, own_pool
 from .delivery import LogDelivery
+from .httpapi import HttpApi
 from .kidmesh import KidMesh
+from .knowledge import Knowledge
 from .ledger import PgLedger
+from .live import LiveApi
 from .modelwatch import ModelWatch
+from .notes import read_notes, read_playbooks
+from .pipeline import Pipeline
 from .service import Service
 from .store import Store
+
+if TYPE_CHECKING:
+    from .mcp import Desk
 
 log = logging.getLogger("admin_assist")
 
@@ -36,6 +45,42 @@ def read_rules(config: Config) -> str:
     if not rules:
         raise ConfigError(f"admin_assist.rules_file={config.rules_file!r} is empty")
     return rules
+
+
+ROOT = Path(__file__).resolve().parent.parent
+REPO = [ROOT, *ROOT.parents][:4][-1]
+GUIDE_DIR = ROOT / "resources" / "ServerInfo"
+CACHE_FILE = ROOT / ".cache" / "knowledge.sqlite"
+
+
+def resources_dir(config: Config) -> Path | None:
+    candidates = [Path(config.resources_dir)] if config.resources_dir else [ROOT.parent / "Resources", REPO / "Resources"]
+    return next((c for c in candidates if (c / "Prototypes").is_dir()), None)
+
+
+def source_dir(config: Config) -> Path | None:
+    candidate = Path(config.source_dir) if config.source_dir else REPO
+    return candidate if (candidate / "Content.Server").is_dir() else None
+
+
+def open_knowledge(config: Config, rules: str) -> Knowledge | None:
+    resources = resources_dir(config)
+    if resources is None:
+        log.warning("no game Resources found (admin_assist.resources_dir): questions are answered without the knowledge index")
+        return None
+    return Knowledge.open(resources, rules, CACHE_FILE, guide=GUIDE_DIR if GUIDE_DIR.is_dir() else None)
+
+
+async def build_knowledge(config: Config, rules: str, service: Service, desk: Desk | None = None) -> None:
+    try:
+        kb = await asyncio.to_thread(open_knowledge, config, rules)
+    except Exception:
+        log.exception("the knowledge index could not be built: questions are answered without it")
+        return
+    if kb is not None:
+        await service.set_knowledge(kb)
+        if desk is not None:
+            desk.kb = kb
 
 
 def check(config: Config) -> None:
@@ -81,11 +126,37 @@ async def main(argv: list[str] | None = None) -> None:
     game = await GameDb.connect(config.game_dsn, config.db_statement_timeout_ms)
     own = await own_pool(config.own_dsn, config.db_statement_timeout_ms)
     http = httpx.AsyncClient(timeout=config.kidmesh_timeout_s)
+    api: HttpApi | None = None
+    knowledge: asyncio.Future | None = None
+    mcp: asyncio.Future | None = None
     try:
         delivery = LogDelivery()
         llm = KidMesh(config, PgLedger(own), http=http, alert=delivery.alert)
         watch = ModelWatch(config, http, llm, delivery.alert)
-        service = Service(config, game, Store(own), llm, delivery, http, rules=rules, watch=watch)
+        store = Store(own)
+        if problem := await store.check_schema():
+            raise ConfigError(problem)
+        live = LiveApi(config, http)
+        pipeline = Pipeline(
+            config, game, llm, rules=rules, notes=read_notes(), playbooks=read_playbooks(), source_dir=source_dir(config),
+            live=live,
+        )
+        service = Service(config, game, store, llm, delivery, http, rules=rules, watch=watch, pipeline=pipeline)
+        desk = None
+        if config.mcp_port:
+            from .mcp import Desk, run_beside
+
+            desk = Desk(config, game, own, llm, http, source=source_dir(config), live=live, rules=rules)
+            desk.server_id = await game.server_id(config.server_name) if config.server_name else None
+            desk.scope = await record_scope(game, config)
+            mcp = asyncio.ensure_future(run_beside(desk, config.mcp_port))
+        knowledge = asyncio.ensure_future(build_knowledge(config, rules, service, desk))
+        if config.http_token:
+            api = HttpApi(llm, config.http_token)
+            try:
+                await api.start(config.http_port)
+            except OSError as e:
+                log.warning("http: cannot listen on port %s, proofreading is off: %s", config.http_port, e)
 
         running = asyncio.ensure_future(service.run())
         loop = asyncio.get_running_loop()
@@ -101,6 +172,13 @@ async def main(argv: list[str] | None = None) -> None:
         except asyncio.CancelledError:
             log.info("stopping")
     finally:
+        if knowledge is not None:
+            knowledge.cancel()
+        if mcp is not None:
+            mcp.cancel()
+            await asyncio.gather(mcp, return_exceptions=True)
+        if api is not None:
+            await api.close()
         await http.aclose()
         await own.close()
         await game.close()

@@ -115380,12 +115380,6 @@ entities:
       parent: 2
       pos: 17.5,31.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SciFlash
   entities:
   - uid: 17346
@@ -115505,12 +115499,6 @@ entities:
       parent: 2
       pos: 67.5,-26.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 17368
@@ -115531,12 +115519,6 @@ entities:
       parent: 2
       pos: 39.5,8.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlass
   entities:
   - uid: 17371
@@ -125467,12 +125449,6 @@ entities:
       parent: 2
       pos: 12.5,-29.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniqueLockerNanorepFilled
   entities:
   - uid: 18852

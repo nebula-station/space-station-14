@@ -150,7 +150,7 @@ async def test_owner_role_cannot_touch_game_tables(seeded, own):
 async def test_pg_ledger(admin_conn, own):
     ledger = PgLedger(own)
     assert await ledger.month_spend() == 0.0
-    await ledger.record(LedgerEntry("ahelp_summary", "deepseek-v4.1-flash-1017", Usage(1000, 400, 200), 0.004350, False))
+    await ledger.record(LedgerEntry("ahelp_complaint", "deepseek-v4.1-flash-1017", Usage(1000, 400, 200), 0.004350, False))
     await ledger.record(LedgerEntry("appeal", "glm-5.3", Usage(10, 0, 5), 1.25, True))
     assert await ledger.month_spend() == pytest.approx(1.25435)
 

@@ -1,0 +1,10 @@
+- type: entity
+  parent: BaseComputerCircuitboard
+  id: ContrabandSellComputerCircuitboard
+  name: contraband sale console board
+  description: A computer printed circuit board for a contraband sale console.
+  components:
+  - type: Sprite
+    state: cpu_security
+  - type: ComputerBoard
+    prototype: ComputerContrabandSell

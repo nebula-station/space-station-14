@@ -16,9 +16,12 @@ public sealed class AdminAssistBriefingRow
     [Column("owner_user_id")] public Guid OwnerUserId { get; set; }
     [Column("created_at")] public DateTime CreatedAt { get; set; }
 
-    [Column("opened_at")] public DateTime OpenedAt { get; set; }
-    [Column("last_message_at")] public DateTime LastMessageAt { get; set; }
-    [Column("text")] public string Text { get; set; } = default!;
+    [Column("window_from")] public DateTime WindowFrom { get; set; }
+    [Column("window_to")] public DateTime WindowTo { get; set; }
+    [Column("input_until")] public DateTime InputUntil { get; set; }
+    [Column("logs_round_id")] public int? LogsRoundId { get; set; }
+    [Column("logs_round_number")] public int? LogsRoundNumber { get; set; }
+    [Column("fields")] public string Fields { get; set; } = default!;
     [Column("priority")] public string? Priority { get; set; }
     [Column("unreliable")] public bool Unreliable { get; set; }
 
@@ -27,11 +30,53 @@ public sealed class AdminAssistBriefingRow
     [Column("participants")] public Guid[] Participants { get; set; } = [];
 }
 
-public sealed class AdminAssistBriefingStartRow
+public sealed class AdminAssistJobRow
 {
+    [Column("job_id")] public long JobId { get; set; }
+    [Column("request_id")] public int? RequestId { get; set; }
     [Column("owner_user_id")] public Guid OwnerUserId { get; set; }
-    [Column("briefing_started_at")] public DateTime StartedAt { get; set; }
-    [Column("briefing_trigger")] public string? Trigger { get; set; }
+    [Column("round_id")] public int? RoundId { get; set; }
+    [Column("trigger")] public string Trigger { get; set; } = default!;
+    [Column("state")] public string State { get; set; } = default!;
+    [Column("detail")] public string Detail { get; set; } = default!;
+    [Column("kind")] public string? Kind { get; set; }
+    [Column("updated_at")] public DateTime UpdatedAt { get; set; }
+}
+
+public sealed class AdminAssistAskRow
+{
+    [Column("ask_id")] public long AskId { get; set; }
+    [Column("owner_user_id")] public Guid? OwnerUserId { get; set; }
+    [Column("summary_id")] public long? SummaryId { get; set; }
+    [Column("admin_user_id")] public Guid AdminUserId { get; set; }
+    [Column("question")] public string Question { get; set; } = default!;
+    [Column("state")] public string State { get; set; } = default!;
+    [Column("detail")] public string Detail { get; set; } = default!;
+    [Column("answer")] public string Answer { get; set; } = default!;
+    [Column("sources")] public string Sources { get; set; } = default!;
+    [Column("steps")] public string Steps { get; set; } = default!;
+    [Column("updated_at")] public DateTime UpdatedAt { get; set; }
+}
+
+public sealed class AdminAssistProposalRow
+{
+    [Column("proposal_id")] public long ProposalId { get; set; }
+    [Column("owner_user_id")] public Guid OwnerUserId { get; set; }
+    [Column("admin_user_id")] public Guid? AdminUserId { get; set; }
+    [Column("kind")] public string Kind { get; set; } = default!;
+    [Column("question")] public string Question { get; set; } = default!;
+    [Column("answer")] public string Answer { get; set; } = default!;
+    [Column("unsure")] public bool Unsure { get; set; }
+    [Column("updates")] public long? Updates { get; set; }
+}
+
+public sealed class AdminAssistQueueRow
+{
+    [Column("item")] public string Item { get; set; } = default!;
+    [Column("id")] public long Id { get; set; }
+    [Column("title")] public string Title { get; set; } = default!;
+    [Column("body")] public string Body { get; set; } = default!;
+    [Column("unsure")] public bool Unsure { get; set; }
 }
 
 public sealed record AdminLogLine(string Message, DateTime Date);
@@ -45,9 +90,24 @@ public abstract partial class ServerDbBase
         return Task.FromResult(new List<AdminAssistBriefingRow>());
     }
 
-    public virtual Task<List<AdminAssistBriefingStartRow>> GetAdminAssistBriefingStarts(int roundId, DateTime after, int limit)
+    public virtual Task<List<AdminAssistJobRow>> GetAdminAssistJobs(int serverId, DateTime after, int limit)
     {
-        return Task.FromResult(new List<AdminAssistBriefingStartRow>());
+        return Task.FromResult(new List<AdminAssistJobRow>());
+    }
+
+    public virtual Task<List<AdminAssistAskRow>> GetAdminAssistAsks(int serverId, DateTime after, int limit)
+    {
+        return Task.FromResult(new List<AdminAssistAskRow>());
+    }
+
+    public virtual Task<List<AdminAssistProposalRow>> GetAdminAssistProposals(int serverId, long afterId, DateTime since, int limit)
+    {
+        return Task.FromResult(new List<AdminAssistProposalRow>());
+    }
+
+    public virtual Task<List<AdminAssistQueueRow>> GetAdminAssistQueue(int limit)
+    {
+        return Task.FromResult(new List<AdminAssistQueueRow>());
     }
 
     public async Task<Dictionary<int, AdminLogLine>> GetAdminLogLines(int roundId, List<int> logIds)
@@ -158,28 +218,72 @@ public sealed partial class ServerDbPostgres
         await using var db = await GetDbImpl();
 
         return await db.PgDbContext.Database.SqlQuery<AdminAssistBriefingRow>($"""
-SELECT s.summary_id, t.owner_user_id, s.created_at, t.opened_at, t.last_message_at, s.text, s.priority, s.unreliable, s.citations::text AS citations, s.participants
+SELECT s.summary_id, s.owner_user_id, s.created_at, s.window_from, s.window_to, s.input_until, s.logs_round_id,
+       r.number AS logs_round_number, s.fields::text AS fields, s.priority, s.unreliable, s.citations::text AS citations, s.participants
 FROM admin_assist.ahelp_summary AS s
-JOIN admin_assist.ahelp_ticket AS t ON t.ticket_id = s.ticket_id
-WHERE t.round_id = {roundId} AND s.summary_id > {afterSummaryId}
+LEFT JOIN round AS r ON r.round_id = s.logs_round_id
+WHERE s.round_id = {roundId} AND s.summary_id > {afterSummaryId} AND s.owner_user_id IS NOT NULL AND s.input_until IS NOT NULL
 ORDER BY s.summary_id
 LIMIT {limit}
 """).ToListAsync();
     }
 
-    public override async Task<List<AdminAssistBriefingStartRow>> GetAdminAssistBriefingStarts(
-        int roundId,
-        DateTime after,
+    public override async Task<List<AdminAssistJobRow>> GetAdminAssistJobs(int serverId, DateTime after, int limit)
+    {
+        await using var db = await GetDbImpl();
+
+        return await db.PgDbContext.Database.SqlQuery<AdminAssistJobRow>($"""
+SELECT job_id, request_id, owner_user_id, round_id, trigger, state, detail, kind, updated_at
+FROM admin_assist.ahelp_briefing_job
+WHERE server_id = {serverId} AND updated_at > {after}
+ORDER BY updated_at
+LIMIT {limit}
+""").ToListAsync();
+    }
+
+    public override async Task<List<AdminAssistAskRow>> GetAdminAssistAsks(int serverId, DateTime after, int limit)
+    {
+        await using var db = await GetDbImpl();
+
+        return await db.PgDbContext.Database.SqlQuery<AdminAssistAskRow>($"""
+SELECT ask_id, owner_user_id, summary_id, admin_user_id, question, state, detail, answer, sources::text AS sources, steps::text AS steps, updated_at
+FROM admin_assist.ahelp_ask
+WHERE server_id = {serverId} AND updated_at > {after}
+ORDER BY updated_at
+LIMIT {limit}
+""").ToListAsync();
+    }
+
+    public override async Task<List<AdminAssistProposalRow>> GetAdminAssistProposals(
+        int serverId,
+        long afterId,
+        DateTime since,
         int limit)
     {
         await using var db = await GetDbImpl();
 
-        return await db.PgDbContext.Database.SqlQuery<AdminAssistBriefingStartRow>($"""
-SELECT owner_user_id, briefing_started_at, briefing_trigger
-FROM admin_assist.ahelp_ticket
-WHERE round_id = {roundId} AND briefing_started_at > {after}
-ORDER BY briefing_started_at
+        return await db.PgDbContext.Database.SqlQuery<AdminAssistProposalRow>($"""
+SELECT proposal_id, owner_user_id, admin_user_id, kind, question, answer, unsure, updates
+FROM admin_assist.proposal
+WHERE server_id = {serverId} AND proposal_id > {afterId} AND created_at > {since} AND state = 'new' AND kind IN ('faq', 'issue')
+ORDER BY proposal_id
 LIMIT {limit}
+""").ToListAsync();
+    }
+
+    public override async Task<List<AdminAssistQueueRow>> GetAdminAssistQueue(int limit)
+    {
+        await using var db = await GetDbImpl();
+
+        return await db.PgDbContext.Database.SqlQuery<AdminAssistQueueRow>($"""
+(SELECT CASE kind WHEN 'testcase' THEN 'testcase' ELSE 'proposal' END AS item, proposal_id AS id, question AS title, answer AS body, unsure
+ FROM admin_assist.proposal WHERE state IN ('new', 'queued') AND kind <> 'none' ORDER BY proposal_id DESC LIMIT {limit})
+UNION ALL
+(SELECT 'entry', entry_id, question, answer, unsure
+ FROM admin_assist.knowledge_entry WHERE NOT checked AND NOT deleted ORDER BY entry_id DESC LIMIT {limit})
+UNION ALL
+(SELECT 'report', report_id, title, body, false
+ FROM admin_assist.bug_report WHERE state = 'new' ORDER BY report_id DESC LIMIT {limit})
 """).ToListAsync();
     }
 }

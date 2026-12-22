@@ -30,7 +30,7 @@ public sealed partial class CoveredPartSystem : EntitySystem
     private void OnBodyEquip(Entity<BodyComponent> ent, ref DidEquipEvent args)
     {
         var item = args.Equipment;
-        if (!_armorQuery.TryComp(item, out var armor))
+        if ((args.SlotFlags & SlotFlags.POCKET) != 0 || !_armorQuery.TryComp(item, out var armor)) // Nebula edit
             return;
 
         foreach (var partType in armor.ArmorCoverage)
@@ -52,7 +52,7 @@ public sealed partial class CoveredPartSystem : EntitySystem
             return; // don't care about part coverage if the body is being deleted...
 
         var item = args.Equipment;
-        if (!_armorQuery.TryComp(item, out var armor))
+        if ((args.SlotFlags & SlotFlags.POCKET) != 0 || !_armorQuery.TryComp(item, out var armor)) // Nebula edit
             return;
 
         foreach (var partType in armor.ArmorCoverage)

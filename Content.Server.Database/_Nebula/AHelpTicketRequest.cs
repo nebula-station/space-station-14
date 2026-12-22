@@ -29,6 +29,12 @@ public sealed class AHelpTicketRequest
     public AHelpTicketRequestKind Kind { get; set; }
 
     public DateTime RequestedAt { get; set; }
+
+    public bool PlayerTyping { get; set; }
+
+    public long? SummaryId { get; set; }
+
+    public string? Text { get; set; }
 }
 
 public enum AHelpTicketRequestKind : short
@@ -36,4 +42,36 @@ public enum AHelpTicketRequestKind : short
     Close = 1,
 
     Briefing = 2,
+
+    Claim = 3,
+
+    Release = 4,
+
+    DraftInserted = 5,
+
+    Hint = 6,
+
+    Stop = 7,
+
+    EventBrief = 8,
+
+    ProposalSave = 9,
+
+    ProposalSkip = 10,
+
+    EntryCheck = 11,
+
+    EntryDelete = 12,
+
+    ReportDone = 13,
+
+    Ask = 14,
+
+    Assist = 15,
+
+    ProposalDrop = 16,
+
+    TestCaseSave = 17,
+
+    TestCaseDrop = 18,
 }

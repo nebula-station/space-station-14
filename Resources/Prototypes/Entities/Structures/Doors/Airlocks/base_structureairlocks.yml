@@ -179,6 +179,14 @@
   - type: Fixtures
     fixtures:
       fix1:
+        # Nebula start
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.49,-0.49,0.49,0.49"
+        density: 100
+        mask:
+        - FullTileMask
+        # Nebula end
         layer:
         - AirlockLayer
   - type: DoorSignalControl

@@ -26,16 +26,19 @@ public sealed partial class AdminAssistBriefingSystem
     {
         var session = args.SenderSession;
         if (!_enabled
+            || !_ticketsUi
             || _admin.GetAdminData(session) is not { } data
             || !data.HasFlag(AdminFlags.Adminhelp)
             || !_latest.TryGetValue(msg.Channel, out var summaryId)
-            || _closed.ContainsKey(msg.Channel)
+            || msg.Take && _closed.ContainsKey(msg.Channel)
             || !TakeClick(session))
             return;
 
+        var roundId = _briefings[summaryId].RoundId;
         if (msg.Take)
         {
-            _claims[msg.Channel] = new Claim(session.UserId, session.Name, _briefings[summaryId].RoundId);
+            _claims[msg.Channel] = new Claim(session.UserId, session.Name, roundId);
+            SendRequest(AHelpTicketRequestKind.Claim, msg.Channel, session, roundId);
         }
         else
         {
@@ -43,6 +46,7 @@ public sealed partial class AdminAssistBriefingSystem
                 return;
 
             _claims.Remove(msg.Channel);
+            SendRequest(AHelpTicketRequestKind.Release, msg.Channel, session, roundId);
         }
 
         SendClaims();
@@ -52,6 +56,7 @@ public sealed partial class AdminAssistBriefingSystem
     {
         var session = args.SenderSession;
         if (!_enabled
+            || !_ticketsUi
             || _admin.GetAdminData(session) is not { } data
             || !data.HasFlag(AdminFlags.Adminhelp)
             || !_latest.TryGetValue(msg.Channel, out var summaryId)
@@ -60,7 +65,6 @@ public sealed partial class AdminAssistBriefingSystem
             return;
 
         _closed[msg.Channel] = summaryId;
-        _requested.Remove(msg.Channel);
         SendRequest(AHelpTicketRequestKind.Close, msg.Channel, session, _briefings[summaryId].RoundId);
         var closed = new AdminAssistTicketClosedEvent(msg.Channel, summaryId, session.Name);
         foreach (var admin in AHelpAdmins())

@@ -157,7 +157,7 @@
     runningState: building
     unlitIdleState: unlit
     unlitRunningState: unlit-building
-    staticPacks:
+    dynamicPacks: # Nebula edit
     # <Trauma>
     - NailsStatic
     - LatheMiscStatic
@@ -246,6 +246,7 @@
     #- ChemistryStatic
     #- SurgeryStatic
     dynamicPacks:
+    - BodyBagsDynamic # Nebula edit
     - AdvancedTools
     #- ScienceEquipment - Goobstation - Moved to Scifab
     #- ScienceExplosives - Goobstation - Moved to Scifab
@@ -258,6 +259,7 @@
     #- Chemistry - Goobstation
     - Janitor
     - Instruments
+    - ArcaneService # Nebula edit
     - Equipment # Goobstation note: handheld mass scanner is removed
     # Goobstation Packs
     # - ServiceWeapons
@@ -273,6 +275,10 @@
     - TraumaScienceClothing
     # </Trauma>
   - type: EmagLatheRecipes
+    # Nebula start
+    emagStaticPacks:
+    - BodyBagsSyndicateStatic
+    # Nebula end
     emagDynamicPacks:
     - SecurityAmmo
     - SecurityExplosives
@@ -318,17 +324,17 @@
     producingSound: /Audio/Machines/circuitprinter.ogg
     idleState: icon
     runningState: building
-    staticPacks:
+    # staticPacks: # Nebula edit
     # <Trauma>
-    - SharedBoardsStatic
-    - MedicalBoardsStaticGoob
-    - SecurityBoardsStaticGoob
+    # - SharedBoardsStatic # Nebula edit
+    # - MedicalBoardsStaticGoob # Nebula edit
+    # - SecurityBoardsStaticGoob # Nebula edit
     # </Trauma>
     #- ScienceBoardsStatic - Goobstation - Moved to Scifab
-    - ServiceBoardsStatic
-    - CargoBoardsStatic
+    # - ServiceBoardsStatic # Nebula edit
+    # - CargoBoardsStatic # Nebula edit
     #- MedicalBoardsStatic - Goobstation - Moved to Scifab and Medfab
-    - EngineeringBoardsStatic
+    # - EngineeringBoardsStatic # Nebula edit
     dynamicPacks:
     # <Trauma>
     - SharedBoards
@@ -342,6 +348,15 @@
     - CameraBoards
     #- MechBoards - Goobstation - split between departmental lathes
     - ShuttleBoards
+    - AILawboards # Nebula edit
+    # Nebula start
+    - SharedBoardsStatic
+    - MedicalBoardsStaticGoob
+    - SecurityBoardsStaticGoob
+    - ServiceBoardsStatic
+    - CargoBoardsStatic
+    - EngineeringBoardsStatic
+    # Nebula end
   - type: MaterialStorage
     whitelist: *StandardMaterialWhitelist
   - type: OreSiloClient
@@ -378,19 +393,19 @@
   - type: Lathe
     idleState: fab-idle
     runningState: fab-active
-    staticPacks:
-    - RoboticsStatic
-    - BorgModulesStatic
-    - BorgLimbsStatic
+    # staticPacks: # Nebula edit
+    # - RoboticsStatic # Nebula edit
+    # - BorgModulesStatic # Nebula edit
+    # - BorgLimbsStatic # Nebula edit
     # Goobstation Packs
-    - MechPartsStatic
+    # - MechPartsStatic # Nebula edit
     # - BorgModulesStaticGoob #Removes surgery module, medical cyborgs start with them
-    - IPCPartsStatic
-    - PowerCagesStatic
-    - PartsStatic
-    - CablesStatic
-    - PowerCellsStatic
-    - TraumaCyberneticsStatic # Trauma
+    # - IPCPartsStatic # Nebula edit
+    # - PowerCagesStatic # Nebula edit
+    # - PartsStatic # Nebula edit
+    # - CablesStatic # Nebula edit
+    # - PowerCellsStatic # Nebula edit
+    # - TraumaCyberneticsStatic # Nebula edit
     dynamicPacks:
     - Robotics
     - BorgModules
@@ -405,7 +420,7 @@
     - MedicalCybernetics
     - AdvancedCybernetics
     - PowerAugments
-    # - ToolAugments # Nebula edit
+    - ToolAugments
     - PowerCells
     # <Trauma>
     - TraumaCybernetics
@@ -413,6 +428,18 @@
     - MechBoardsCargo
     - MechBoardsSecurity
     # </Trauma>
+    # Nebula start
+    - RoboticsStatic
+    - BorgModulesStatic
+    - BorgLimbsStatic
+    - MechPartsStatic
+    - IPCPartsStatic
+    - PowerCagesStatic
+    - PartsStatic
+    - CablesStatic
+    - PowerCellsStatic
+    - TraumaCyberneticsStatic
+    # Nebula end
   - type: EmagLatheRecipes # Goobstation
     emagStaticPacks:
     - MechWeaponsSecurityStatic
@@ -494,21 +521,21 @@
     unlitIdleState: unlit
     unlitRunningState: unlit-building
     staticPacks:
-    - SecurityEquipmentStatic
-    - SecurityPracticeStatic
-    - SecurityAmmoStatic
+    # - SecurityEquipmentStatic # Nebula edit
+    # - SecurityPracticeStatic # Nebula edit
+    # - SecurityAmmoStatic # Nebula edit
     - SecurityAmmoHighCaliberStatic # Nebula edit
     - SecurityPulseAmmoStatic # Nebula edit
-    - SecurityWeaponsStatic
+    # - SecurityWeaponsStatic # Nebula edit
     # Goobstation
-    - SecurityEquipmentStaticGoob
-    - SecurityHypoStatic
-    - MechWeaponsSecurityStatic
-    - SecurityBoardsStaticGoob
-    - SecurityBoardsStaticGoob
-    - PowerCellsStatic
-    - ScienceExplosives
-    - GrenadeTriggersStatic
+    # - SecurityEquipmentStaticGoob # Nebula edit
+    # - SecurityHypoStatic # Nebula edit
+    # - MechWeaponsSecurityStatic # Nebula edit
+    # - SecurityBoardsStaticGoob # Nebula edit
+    # - SecurityBoardsStaticGoob # Nebula edit
+    # - PowerCellsStatic # Nebula edit
+    # - ScienceExplosives # Nebula edit
+    # - GrenadeTriggersStatic # Nebula edit
     dynamicPacks:
     - SalvageSecurityBoards
     - SalvageSecurityWeapons
@@ -531,6 +558,20 @@
     - SpecOpsGoogles
     - PowerCells
     # </Goob>
+    # Nebula start
+    - SecurityEquipmentStatic
+    - SecurityPracticeStatic
+    - SecurityAmmoStatic
+    - SecurityWeaponsStatic
+    - SecurityEquipmentStaticGoob
+    - SecurityHypoStatic
+    - MechWeaponsSecurityStatic
+    - SecurityBoardsStaticGoob
+    - SecurityBoardsStaticGoob
+    - PowerCellsStatic
+    - ScienceExplosives
+    - GrenadeTriggersStatic
+    # Nebula end
   # - type: EmagLatheRecipes
   #   emagStaticPacks:
   #   # - SyndicateAmmoStatic # Trauma
@@ -567,8 +608,12 @@
       unlitIdleState: unlit
       unlitRunningState: unlit-building
       staticPacks:
-      - SecurityAmmoStatic
+      # - SecurityAmmoStatic # Nebula edit
       - SecurityAmmoHighCaliberStatic # Nebula edit
+      # Nebula start
+      dynamicPacks:
+      - SecurityAmmoStatic
+      # Nebula end
     # - type: EmagLatheRecipes
     #   emagStaticPacks:
       # - SyndicateAmmoStatic # Trauma
@@ -606,26 +651,26 @@
     runningState: icon
     unlitIdleState: unlit
     unlitRunningState: unlit-building
-    staticPacks:
+    # staticPacks: # Nebula edit
     # <Trauma>
-    - ParamedHypoStatic
-    - MedicalPatchesStatic
-    - SurgeryStaticGoob
-    - MedicalVehiclesStatic
-    - MedicalBoardsStatic
-    - MedicalBoardsStaticGoob
-    - PowerCellsStatic
-    - GrenadeTriggersStatic
-    - SyringeCase
-    - TraumaMedicalStatic
+    # - ParamedHypoStatic # Nebula edit
+    # - MedicalPatchesStatic # Nebula edit
+    # - SurgeryStaticGoob # Nebula edit
+    # - MedicalVehiclesStatic # Nebula edit
+    # - MedicalBoardsStatic # Nebula edit
+    # - MedicalBoardsStaticGoob # Nebula edit
+    # - PowerCellsStatic # Nebula edit
+    # - GrenadeTriggersStatic # Nebula edit
+    # - SyringeCase # Nebula edit
+    # - TraumaMedicalStatic # Nebula edit
     # </Trauma>
-    - TopicalsStatic
-    - ChemistryStatic
-    - MedicalStatic
-    - RollerBedsStatic
-    - MedicalClothingStatic
-    - EmptyMedkitsStatic
-    - SurgeryStatic
+    # - TopicalsStatic # Nebula edit
+    # - ChemistryStatic # Nebula edit
+    # - MedicalStatic # Nebula edit
+    # - RollerBedsStatic # Nebula edit
+    # - MedicalClothingStatic # Nebula edit
+    # - EmptyMedkitsStatic # Nebula edit
+    # - SurgeryStatic # Nebula edit
     dynamicPacks:
     # <Trauma>
     - Surgery
@@ -645,6 +690,26 @@
     # Nebula start
     - CyberwareMedical
     - CyberwareCommon
+    # Nebula end
+    - AbductorMedical # Nebula edit
+    # Nebula start
+    - ParamedHypoStatic
+    - MedicalPatchesStatic
+    - SurgeryStaticGoob
+    - MedicalVehiclesStatic
+    - MedicalBoardsStatic
+    - MedicalBoardsStaticGoob
+    - PowerCellsStatic
+    - GrenadeTriggersStatic
+    - SyringeCase
+    - TraumaMedicalStatic
+    - TopicalsStatic
+    - ChemistryStatic
+    - MedicalStatic
+    - RollerBedsStatic
+    - MedicalClothingStatic
+    - EmptyMedkitsStatic
+    - SurgeryStatic
     # Nebula end
   - type: Machine
     board: MedicalTechFabCircuitboard

@@ -4,11 +4,19 @@
 
 using System.Text.Json;
 using Content.Shared.Preferences;
+using Content.Shared.Humanoid;
 
 namespace Content.Server.Database;
 
 public abstract partial class ServerDbBase
 {
+    private string? SerializeMarkingLayerOrder(HumanoidCharacterAppearance appearance)
+    {
+        return appearance.MarkingLayerOrder.Length == 0
+            ? null
+            : _serialization.WriteValue(appearance.MarkingLayerOrder, notNullableOverride: true).ToJsonNode()!.ToJsonString();
+    }
+
     /// <summary>
     /// Stores the alternate job titles as a JSON object of job id to title id.
     /// </summary>

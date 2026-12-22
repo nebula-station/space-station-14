@@ -24,6 +24,7 @@
   # - ExosuitFabricatorMachineCircuitboard
   # - BorgChargerCircuitboard
   # Nebula end
+  - PlumbingPumpCircuitboard
 
 ## Dynamic
 
@@ -37,5 +38,4 @@
 - type: latheRecipePack
   id: EngineeringBoards
   recipes:
-  - PlumbingPumpCircuitboard
   - TelecomTransmitterCircuitboard

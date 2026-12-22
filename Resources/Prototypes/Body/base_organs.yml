@@ -10,7 +10,7 @@
       limit: 6
       required: false
     # Nebula end
-    # Nebula start - WolfGate
+    # Nebula start - WolfGate, genitals are opt-in and never rolled for random profiles
     enum.HumanoidVisualLayers.Breasts:
       limit: 1
       required: false
@@ -180,6 +180,7 @@
   name: left hand
   abstract: true
   components:
+  - type: ParentOrgan # Nebula edit
   - type: Organ
     category: HandLeft
   - type: HandOrgan
@@ -205,6 +206,7 @@
   name: right hand
   abstract: true
   components:
+  - type: ParentOrgan # Nebula edit
   - type: Organ
     category: HandRight
   - type: HandOrgan

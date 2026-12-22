@@ -36,9 +36,12 @@ async def admin_conn():
     await conn.execute(
         """
         TRUNCATE admin_log_player, admin_log, round, player, server, ban, play_time RESTART IDENTITY CASCADE;
-        TRUNCATE ahelp_message, ahelp_briefing_vote, ahelp_ticket_request, connection_log, preference RESTART IDENTITY CASCADE;
+        TRUNCATE ahelp_message, ahelp_briefing_vote, ahelp_ticket_request, connection_log, preference, admin, admin_rank RESTART IDENTITY CASCADE;
         TRUNCATE admin_assist.llm_ledger, admin_assist.budget_alert, admin_assist.ingest_cursor,
-                 admin_assist.ahelp_ticket, admin_assist.ahelp_summary, admin_assist.summary_feedback RESTART IDENTITY CASCADE;
+                 admin_assist.ahelp_ticket, admin_assist.ahelp_summary, admin_assist.summary_feedback,
+                 admin_assist.ahelp_briefing_job, admin_assist.ahelp_run, admin_assist.draft_use,
+                 admin_assist.knowledge_entry, admin_assist.proposal, admin_assist.bug_report, admin_assist.replay_case,
+                 admin_assist.ahelp_ask, admin_assist.mcp_token, admin_assist.mcp_call RESTART IDENTITY CASCADE;
         """
     )
     try:

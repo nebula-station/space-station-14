@@ -6,6 +6,8 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -30,7 +32,7 @@ public sealed partial class AdminAssistSidecarSystem : EntitySystem
     private static readonly TimeSpan StableRun = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(10);
 
-    private static readonly string[] ExtraCVars = ["adminlogs.server_name", "nebula.isolate_records"];
+    private static readonly string[] ExtraCVars = ["adminlogs.server_name", "nebula.isolate_records", "build.version"];
 
     private ISawmill _sawmill = default!;
     private bool _wanted;
@@ -252,7 +254,7 @@ public sealed partial class AdminAssistSidecarSystem : EntitySystem
         };
     }
 
-    private string SidecarDir()
+    public string SidecarDir()
     {
         var dir = _config.GetCVar(NCCVars.AdminAssistSidecarDir);
         return Path.GetFullPath(dir == string.Empty ? Path.Combine(AppContext.BaseDirectory, PackagedDir) : dir);
@@ -262,6 +264,12 @@ public sealed partial class AdminAssistSidecarSystem : EntitySystem
     {
         if (_config.GetCVar(NCCVars.AdminAssistRoundStateToken) == string.Empty)
             _config.SetCVar(NCCVars.AdminAssistRoundStateToken, Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant());
+
+        if (_config.GetCVar(NCCVars.AdminAssistHttpToken) == string.Empty)
+            _config.SetCVar(NCCVars.AdminAssistHttpToken, Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant());
+
+        if (_config.GetCVar(NCCVars.AdminAssistHttpPort) == 0)
+            _config.SetCVar(NCCVars.AdminAssistHttpPort, FreePort());
 
         var cvars = _config.GetRegisteredCVars()
             .Where(name => name.StartsWith("admin_assist.", StringComparison.Ordinal) || ExtraCVars.Contains(name))
@@ -275,6 +283,13 @@ public sealed partial class AdminAssistSidecarSystem : EntitySystem
         }
 
         return cvars;
+    }
+
+    private static int FreePort()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        return ((IPEndPoint) listener.LocalEndpoint).Port;
     }
 
     public static string RoundStateUrl(string bind, int netPort)

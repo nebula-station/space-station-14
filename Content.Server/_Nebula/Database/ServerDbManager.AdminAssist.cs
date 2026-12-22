@@ -10,7 +10,13 @@ public partial interface IServerDbManager
 {
     Task<List<AdminAssistBriefingRow>> GetAdminAssistBriefings(int roundId, long afterSummaryId, int limit);
 
-    Task<List<AdminAssistBriefingStartRow>> GetAdminAssistBriefingStarts(int roundId, DateTime after, int limit);
+    Task<List<AdminAssistJobRow>> GetAdminAssistJobs(int serverId, DateTime after, int limit);
+
+    Task<List<AdminAssistAskRow>> GetAdminAssistAsks(int serverId, DateTime after, int limit);
+
+    Task<List<AdminAssistProposalRow>> GetAdminAssistProposals(int serverId, long afterId, DateTime since, int limit);
+
+    Task<List<AdminAssistQueueRow>> GetAdminAssistQueue(int limit);
 
     Task<Dictionary<int, AdminLogLine>> GetAdminLogLines(int roundId, List<int> logIds);
 
@@ -36,10 +42,28 @@ public sealed partial class ServerDbManager
         return RunDbCommand(() => _db.GetAdminAssistBriefings(roundId, afterSummaryId, limit));
     }
 
-    public Task<List<AdminAssistBriefingStartRow>> GetAdminAssistBriefingStarts(int roundId, DateTime after, int limit)
+    public Task<List<AdminAssistJobRow>> GetAdminAssistJobs(int serverId, DateTime after, int limit)
     {
         DbReadOpsMetric.Inc();
-        return RunDbCommand(() => _db.GetAdminAssistBriefingStarts(roundId, after, limit));
+        return RunDbCommand(() => _db.GetAdminAssistJobs(serverId, after, limit));
+    }
+
+    public Task<List<AdminAssistAskRow>> GetAdminAssistAsks(int serverId, DateTime after, int limit)
+    {
+        DbReadOpsMetric.Inc();
+        return RunDbCommand(() => _db.GetAdminAssistAsks(serverId, after, limit));
+    }
+
+    public Task<List<AdminAssistProposalRow>> GetAdminAssistProposals(int serverId, long afterId, DateTime since, int limit)
+    {
+        DbReadOpsMetric.Inc();
+        return RunDbCommand(() => _db.GetAdminAssistProposals(serverId, afterId, since, limit));
+    }
+
+    public Task<List<AdminAssistQueueRow>> GetAdminAssistQueue(int limit)
+    {
+        DbReadOpsMetric.Inc();
+        return RunDbCommand(() => _db.GetAdminAssistQueue(limit));
     }
 
     public Task<Dictionary<int, AdminLogLine>> GetAdminLogLines(int roundId, List<int> logIds)

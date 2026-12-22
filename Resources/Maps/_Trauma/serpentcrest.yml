@@ -145091,12 +145091,6 @@ entities:
       parent: 2
       pos: 50.5,10.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ScrapAirlock1
   entities:
   - uid: 22330
@@ -145608,12 +145602,6 @@ entities:
       parent: 2
       pos: 5.5,17.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: SeedExtractor
   entities:
   - uid: 22402
@@ -145634,12 +145622,6 @@ entities:
       parent: 2
       pos: 11.5,-15.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: ShardGlassPlasma
   entities:
   - uid: 22405
@@ -160280,12 +160262,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: 22.5,47.5
     - type: TechnologyDatabase
-      supportedDisciplines:
-      - Industrial
-      - Arsenal
-      - Experimental
-      - Robotics
-      - CivilianServices
 - proto: UniformShortsRed
   entities:
   - uid: 24500

@@ -70,6 +70,10 @@
   - UpgradedCyberneticLungs
   - JawsOfLifeLeftArm
   - JawsOfLifeRightArm
+  # Nebula start
+  - SpeedLeftLeg
+  - SpeedRightLeg
+  # Nebula end
   - DexLeftHand
   - DexRightHand
   - DiagnosticCyberneticEyes

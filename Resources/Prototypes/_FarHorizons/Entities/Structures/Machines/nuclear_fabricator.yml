@@ -36,8 +36,8 @@
     - GasTurbineBlades
     - GasTurbineStators
     dynamicPacks:
+    - ReactorPartsAdvanced # Nebula edit
     - ReactorFuelRods
-    - ReactorReflectors
     - ReactorGasChannels
     - ReactorHeatExchangers
   - type: ContainerContainer

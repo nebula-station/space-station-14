@@ -6,7 +6,7 @@
   components:
   - type: Sprite
     sprite: _Orion/Clothing/Back/Modsuits/suspicious.rsi
-  - type: ToggleableClothing
+  - type: MultiToggleableClothing
     clothingPrototypes:
       head: ClothingModsuitHelmetSuspicious
       gloves: ClothingModsuitGauntletsSuspicious
