@@ -26,9 +26,15 @@ public sealed partial class HumanoidProfileEditor
     /// </summary>
     private void RandomizeProfile()
     {
-        Profile = Profile == null
+        // LuaM Start
+        var previous = Profile;
+        var random = previous == null
             ? HumanoidCharacterProfile.Random()
-            : HumanoidCharacterProfile.Random(RandomizeLockButton.RandomizeCfg, Profile!);
+            : HumanoidCharacterProfile.Random(RandomizeLockButton.RandomizeCfg, previous);
+        Profile = previous == null || random.Sex != previous.Sex
+            ? random.WithDefaultOrganMarkings()
+            : random.WithCharacterAppearance(PreserveOrganMarkings(random.Appearance, previous.Appearance));
+        // LuaM End
         SetProfile(Profile, CharacterSlot);
         SetDirty();
     }

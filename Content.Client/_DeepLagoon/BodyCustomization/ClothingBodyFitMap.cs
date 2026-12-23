@@ -27,8 +27,17 @@ public static class ClothingBodyFitMap
         for (var y = 0; y < height; y++)
         for (var x = 0; x < width; x++)
         {
-            var d = displacement == null ? new Rgba32(128, 128, 0, 255) :
-                displacementPixels[y * displacement.Height / height * displacement.Width + x * displacement.Width / width];
+            // LuaM Start
+            // Match Nebula's displacement.swsl: one map texel per pixel, centered on the garment.
+            var d = new Rgba32(128, 128, 0, 255);
+            if (displacement != null)
+            {
+                var mx = x + (displacement.Width - width) / 2;
+                var my = y + (displacement.Height - height) / 2;
+                if (mx >= 0 && mx < displacement.Width && my >= 0 && my < displacement.Height)
+                    d = displacementPixels[my * displacement.Width + mx];
+            }
+            // LuaM End
             var sx = x + d.R - 128;
             var sy = y + d.G - 128;
             if (sx < 0 || sy < 0 || sx >= width || sy >= height) continue;

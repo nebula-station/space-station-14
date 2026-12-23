@@ -10,9 +10,8 @@
   messages: ErpButtNearCockMessages
   icon: _Nebula/Interface/ErpPanel/cock_near_ass.png
   userRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
+  - !type:MarkingLayerRequirement
+    layer: Penis
   - !type:ExposedBodyPartRequirement
     part: Groin
   - !type:ArousalRequirement
@@ -104,9 +103,8 @@
   messages: ErpCockNearAssTailMessages
   icon: _Nebula/Interface/ErpPanel/cock_near_ass_tail.png
   userRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
+  - !type:MarkingLayerRequirement
+    layer: Penis
   - !type:ExposedBodyPartRequirement
     part: Groin
   - !type:MarkingLayerRequirement

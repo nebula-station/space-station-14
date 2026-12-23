@@ -8,6 +8,8 @@
 
 - type: panelInteractionCategory
   id: Chest
+  eroticTargetRequirement: !type:MarkingLayerRequirement
+    layer: Breasts
   icon: _Nebula/Interface/ErpPanel/boobs_massage.png
 
 - type: panelInteractionCategory
@@ -48,6 +50,8 @@
 
 - type: panelInteractionCategory
   id: Penis
+  eroticTargetRequirement: !type:MarkingLayerRequirement
+    layer: Penis
   icon: _Nebula/Interface/ErpPanel/cock_fap.png
 
 - type: panelInteractionCategory
@@ -56,10 +60,14 @@
 
 - type: panelInteractionCategory
   id: Pussy
+  eroticTargetRequirement: !type:MarkingLayerRequirement
+    layer: Vagina
   icon: _Nebula/Interface/ErpPanel/pussy_touch.png
 
 - type: panelInteractionCategory
   id: Scrotum
+  eroticTargetRequirement: !type:MarkingLayerRequirement
+    layer: Penis
   icon: _Nebula/Interface/ErpPanel/touch_balls.png
 
 - type: panelInteractionCategory

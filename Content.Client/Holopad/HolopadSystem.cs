@@ -122,7 +122,10 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
         var layerCount = hologramSprite.AllLayers.Count(); // Nebula edit
         for (var i = 0; i < layerCount; i++) // Nebula edit
         {
-            if (_sprite.TryGetLayer((hologram, hologramSprite), i, out var layer, false) && layer.ShaderPrototype != "DisplacedDraw")
+            // LuaM - the copied garment quad includes padding that only its fit shader removes.
+            if (_sprite.TryGetLayer((hologram, hologramSprite), i, out var layer, false) &&
+                layer.ShaderPrototype?.Id is not ("DisplacedDraw" or "DisplacedStencilDraw" or "DisplacedDrawUnshaded"
+                    or "DeepLagoonClothingBodyFit" or "DeepLagoonClothingBodyFitUnshaded"))
                 hologramSprite.LayerSetShader(i, "unshaded");
         }
 

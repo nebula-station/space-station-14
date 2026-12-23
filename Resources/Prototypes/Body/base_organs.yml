@@ -10,8 +10,12 @@
       limit: 6
       required: false
     # Nebula end
-    # Nebula start - WolfGate, genitals are opt-in and never rolled for random profiles
+    # Nebula start - WolfGate. The profile editor handles defaults. Random cosmetics never roll these layers. LuaM
     enum.HumanoidVisualLayers.Breasts:
+      limit: 1
+      required: false
+      weight: 0
+    enum.HumanoidVisualLayers.Buttocks: # LuaM
       limit: 1
       required: false
       weight: 0
@@ -91,6 +95,7 @@
       - Special
       # Nebula start - WolfGate
       - Breasts
+      - Buttocks # LuaM
       - Vagina
       - Penis
       # Nebula end

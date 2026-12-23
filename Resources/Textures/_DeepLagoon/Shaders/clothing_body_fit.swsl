@@ -2,9 +2,8 @@
 uniform sampler2D fitMap;
 uniform highp vec4 sourceUV;
 uniform highp vec2 frameSize;
-uniform highp int frameCount;
 uniform highp int directionCount;
-uniform highp vec4[64] directionBounds;
+uniform highp vec4[8] directionBounds;
 varying highp vec2 fitUV;
 varying highp vec2 frameOrigin;
 
@@ -15,14 +14,16 @@ void vertex() {
     frameOrigin = mix(modifyUV.xy, modifyUV.zw, tCoord) - tCoord2 * frameExtent;
     highp vec2 center = frameOrigin + frameExtent * 0.5;
     int direction = 0;
-    for (int i = 0; i < 64; i++) {
-        if (i >= frameCount * directionCount) break;
-        if (center.x >= directionBounds[i].x && center.y >= directionBounds[i].y &&
-            center.x <= directionBounds[i].z && center.y <= directionBounds[i].w) {
-            direction = i / frameCount;
-            break;
-        }
+    // LuaM Start
+    // RSI packs each direction in row-major order. Find the last direction
+    // whose first frame precedes this frame, including across atlas rows.
+    for (int i = 1; i < 8; i++) {
+        if (i >= directionCount) break;
+        if (center.y > directionBounds[i].w ||
+            (center.y >= directionBounds[i].y && center.x < directionBounds[i].x)) break;
+        direction = i;
     }
+    // LuaM End
     fitUV = vec2(tCoord2.x, (tCoord2.y + float(directionCount - 1 - direction)) / float(directionCount));
 }
 

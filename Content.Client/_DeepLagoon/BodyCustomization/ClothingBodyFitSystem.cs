@@ -30,9 +30,11 @@ namespace Content.Client._DeepLagoon.BodyCustomization;
 public sealed partial class ClothingBodyFitSystem : EntitySystem
 {
     private const string ShaderId = "DeepLagoonClothingBodyFit";
+    private const string UnshadedShaderId = "DeepLagoonClothingBodyFitUnshaded"; // LuaM
     private const int IdleCacheLimit = 128;
 
     private static readonly string[] FitSlots = ["jumpsuit", "outerClothing", "neck", "underwearb", "underweart"];
+    internal static bool FitsSlot(string slot) => FitSlots.Contains(slot); // LuaM
 
     private static bool IsUnderwear(string slot) => slot is "underwearb" or "underweart";
 
@@ -61,21 +63,28 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
         SpriteComponent.Layer? Displacement, bool DisplacementVisible, string Helper,
         HashSet<string> Revealed, ShaderInstance Shader, Map Map);
 
-    private sealed record Part(string Kind, List<SpriteComponent.Layer> Layers, List<RSI.State> Shapes,
-        List<RSI.State> Anchors);
+    // LuaM Start
+    private sealed record Part(HumanoidVisualLayers Kind, List<(RSI.State Shape, RSI.State Anchor)> Sides, Vector2i HipOffset);
+
+    private readonly record struct BodyLayer(SpriteComponent.Layer Layer, SpriteComponent.Layer? Displacement);
+    // LuaM End
 
     public override void Initialize()
     {
         base.Initialize();
 
-        SubscribeLocalEvent<HumanoidProfileComponent, EquipmentVisualsUpdatedEvent>(OnEquipmentVisualsUpdated);
+        SubscribeLocalEvent<ClothingComponent, EquipmentVisualsUpdatedEvent>(OnEquipmentVisualsUpdated); // LuaM
         EntityManager.ComponentRemoved += OnComponentRemoved;
     }
 
-    private void OnEquipmentVisualsUpdated(EntityUid uid, HumanoidProfileComponent component, EquipmentVisualsUpdatedEvent args)
+    // LuaM Start
+    // ClientClothingSystem raises this event on the item, including when a suit changes state.
+    private void OnEquipmentVisualsUpdated(EntityUid uid, ClothingComponent component, EquipmentVisualsUpdatedEvent args)
     {
-        Queue(uid);
+        if (FitsSlot(args.Slot) && HasComp<HumanoidProfileComponent>(args.Equipee))
+            Queue(args.Equipee);
     }
+    // LuaM End
 
     private void OnComponentRemoved(RemovedComponentEventArgs args)
     {
@@ -122,17 +131,16 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
             return;
 
         var body = BodyLayers(sprite, HumanoidVisualLayers.Chest, HumanoidVisualLayers.LLeg, HumanoidVisualLayers.RLeg);
-        if (body.Count == 0)
-            return;
         var hands = BodyLayers(sprite, HumanoidVisualLayers.LHand, HumanoidVisualLayers.RHand);
 
+        using var frames = new TattooSpriteFrames(_resources); // LuaM
         var items = _inventory.GetSlotEnumerator((uid, inventory));
         while (items.NextItem(out var item, out var slot))
         {
-            if (FitSlots.Contains(slot.Name) &&
+            if (FitsSlot(slot.Name) &&
                 HasComp<ClothingComponent>(item) &&
                 slots.VisualLayerKeys.TryGetValue(slot.Name, out var keys))
-                ApplyParts(uid, slot.Name, sprite, keys, body, parts, hands);
+                ApplyParts(uid, slot.Name, sprite, keys, body, parts, hands, frames);
         }
     }
 
@@ -141,7 +149,7 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
         var parts = new List<Part>();
         if (!_containers.TryGetContainer(uid, BodyComponent.ContainerID, out var organs) ||
             !sprite.LayerMapTryGet(HumanoidVisualLayers.Chest, out var chestIndex) ||
-            sprite[chestIndex] is not SpriteComponent.Layer chest)
+            sprite[chestIndex] is not SpriteComponent.Layer { ActualState: not null })
             return parts;
 
         foreach (var organ in organs.ContainedEntities)
@@ -157,22 +165,21 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
 
                 foreach (var marking in markings)
                 {
-                    if (!_markings.TryGetMarking(marking, out var proto) || proto.SizedStates == null)
+                    // LuaM - the parent's shape already includes its child sprites.
+                    if (marking.IsChildMarking || !_markings.TryGetMarking(marking, out var proto) || proto.SizedStates == null)
                         continue;
 
-                    var layers = new List<SpriteComponent.Layer>();
-                    var shapes = new List<RSI.State>();
-                    var anchors = new List<RSI.State>();
+                    var sides = new List<(RSI.State Shape, RSI.State Anchor)>();
                     var size = proto.SizedStates.StepIndex(marking.Size);
-                    AddSides(proto, size, tone, chest, layers, shapes, anchors);
+                    AddSides(proto, size, tone, sides);
                     foreach (var suffix in proto.ChildMarkingsSuffix)
                     {
                         if (_prototypes.Resolve<MarkingPrototype>($"{proto.ID}{suffix}", out var child))
-                            AddSides(child, size, tone, chest, layers, shapes, anchors);
+                            AddSides(child, size, tone, sides);
                     }
 
-                    if (layers.Count > 0)
-                        parts.Add(new Part(proto.BodyPart == HumanoidVisualLayers.Breasts ? "breasts" : "groin", layers, shapes, anchors));
+                    if (sides.Count > 0)
+                        parts.Add(new Part(proto.BodyPart, sides, group?.HipFitOffset ?? default)); // LuaM
                 }
             }
         }
@@ -180,8 +187,7 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
         return parts;
     }
 
-    private void AddSides(MarkingPrototype proto, int? size, string tone, SpriteComponent.Layer chest,
-        List<SpriteComponent.Layer> layers, List<RSI.State> shapes, List<RSI.State> anchors)
+    private void AddSides(MarkingPrototype proto, int? size, string tone, List<(RSI.State Shape, RSI.State Anchor)> sides)
     {
         if (proto.SizedStates is not { } sized)
             return;
@@ -199,9 +205,7 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
             for (var step = 0; step < sized.Steps.Count && anchor == null; step++)
                 anchor = FindState(rsi, sized, i, step, tone);
 
-            layers.Add(chest);
-            shapes.Add(shape);
-            anchors.Add(anchor ?? shape);
+            sides.Add((shape, anchor ?? shape));
         }
     }
 
@@ -217,7 +221,7 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
     }
 
     private void ApplyParts(EntityUid uid, string slot, SpriteComponent sprite, HashSet<string> keys,
-        List<SpriteComponent.Layer> body, List<Part> parts, List<SpriteComponent.Layer> hands)
+        List<BodyLayer> body, List<Part> parts, List<BodyLayer> hands, TattooSpriteFrames frames)
     {
         var equipment = new List<(string Key, SpriteComponent.Layer Layer, SpriteComponent.Layer? Displacement)>();
         foreach (var key in keys.ToArray())
@@ -226,10 +230,13 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
                 sprite[index] is not SpriteComponent.Layer { ActualState: { } state } layer ||
                 layer.CopyToShaderParameters != null ||
                 state.RsiDirections is not (RsiDirectionType.Dir4 or RsiDirectionType.Dir8) ||
-                state.Size.X > 64 || state.Size.Y > 64 || state.DelayCount * state.Icons.Length > 64)
+                state.Size.X > 64 || state.Size.Y > 64)
                 continue;
             var shaderName = layer.ShaderPrototype?.Id;
-            if (shaderName is not (null or "StencilDraw" or "DisplacedStencilDraw")) continue;
+            // LuaM - keep custom effects that cannot be composed with a fit shader.
+            if (shaderName is not (null or "shaded" or "unshaded" or "StencilDraw" or "DisplacedDraw"
+                or "DisplacedDrawUnshaded" or "DisplacedStencilDraw") || shaderName == null && layer.Shader != null)
+                continue;
             SpriteComponent.Layer? displacement = null;
             if (sprite.LayerMapTryGet(key + "-displacement", out var displacementIndex))
                 displacement = sprite[displacementIndex] as SpriteComponent.Layer;
@@ -242,7 +249,7 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
         {
             try
             {
-                FitLayer(uid, slot, key, sprite, layer, displacement, body, parts, fabric, hands, keys, IsUnderwear(slot));
+                FitLayer(uid, slot, key, sprite, layer, displacement, body, parts, fabric, hands, keys, IsUnderwear(slot), frames);
             }
             catch (Exception exception)
             {
@@ -254,22 +261,28 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
         TrimCache();
     }
 
-    private static List<SpriteComponent.Layer> BodyLayers(SpriteComponent sprite, params HumanoidVisualLayers[] parts)
+    // LuaM Start
+    private static List<BodyLayer> BodyLayers(SpriteComponent sprite, params HumanoidVisualLayers[] parts)
     {
-        var result = new List<SpriteComponent.Layer>();
+        var result = new List<BodyLayer>(parts.Length);
         foreach (var part in parts)
         {
-            if (sprite.LayerMapTryGet(part, out var index) &&
-                sprite[index] is SpriteComponent.Layer { ActualState: not null } native)
-                result.Add(native);
+            if (!sprite.LayerMapTryGet(part, out var index) ||
+                sprite[index] is not SpriteComponent.Layer { ActualState: not null } native)
+                continue;
+            var map = sprite.LayerMapTryGet($"{part}-displacement", out var mapIndex)
+                ? sprite[mapIndex] as SpriteComponent.Layer
+                : null;
+            result.Add(new BodyLayer(native, map));
         }
-        return result.Distinct().ToList();
+        return result;
     }
+    // LuaM End
 
     private void FitLayer(EntityUid uid, string slot, string key, SpriteComponent sprite,
-        SpriteComponent.Layer layer, SpriteComponent.Layer? displacement, List<SpriteComponent.Layer> body,
-        List<Part> parts, List<SpriteComponent.Layer> fabric, List<SpriteComponent.Layer> hands, HashSet<string> keys,
-        bool partialCoverage)
+        SpriteComponent.Layer layer, SpriteComponent.Layer? displacement, List<BodyLayer> body,
+        List<Part> parts, List<SpriteComponent.Layer> fabric, List<BodyLayer> hands, HashSet<string> keys,
+        bool partialCoverage, TattooSpriteFrames frames)
     {
         var signature = new StringBuilder().Append(sprite.NoRotation).Append(partialCoverage);
         AppendKey(signature, layer);
@@ -277,22 +290,22 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
         signature.Append("|fabric|");
         foreach (var f in fabric) AppendKey(signature, f);
         signature.Append("|body|");
-        foreach (var b in body) AppendKey(signature, b);
+        foreach (var b in body) AppendBodyKey(signature, b);
         signature.Append("|hands|");
-        foreach (var h in hands) AppendKey(signature, h);
+        foreach (var h in hands) AppendBodyKey(signature, h);
         foreach (var part in parts)
         {
-            signature.Append("|part|").Append(part.Kind);
-            for (var i = 0; i < part.Layers.Count; i++)
+            signature.Append("|part|").Append(part.Kind).Append(part.HipOffset);
+            foreach (var (shape, anchor) in part.Sides)
             {
-                AppendKey(signature, part.Layers[i], part.Shapes[i]);
-                AppendKey(signature, part.Layers[i], part.Anchors[i]);
+                AppendKey(signature, body[0].Layer, shape);
+                AppendKey(signature, body[0].Layer, anchor);
             }
         }
         var mapKey = signature.ToString();
         if (!_maps.TryGetValue(mapKey, out var map))
         {
-            map = BuildMap(layer, displacement, body, parts, fabric, hands, partialCoverage);
+            map = BuildMap(layer, displacement, body, parts, fabric, hands, partialCoverage, frames);
             _maps.Add(mapKey, map);
         }
         map.LastUse = ++_lastUse;
@@ -304,7 +317,9 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
         SpriteComponent.Layer layer, SpriteComponent.Layer? displacement, HashSet<string> keys, Map map)
     {
         if (map.Texture == null) return;
-        var shader = _prototypes.Index<ShaderPrototype>(ShaderId).InstanceUnique();
+        // LuaM - emissive details must follow the garment without losing their lighting mode.
+        var shaderId = layer.ShaderPrototype?.Id is "unshaded" or "DisplacedDrawUnshaded" ? UnshadedShaderId : ShaderId;
+        var shader = _prototypes.Index<ShaderPrototype>(shaderId).InstanceUnique();
         var helperKey = key + "-body-fit-source";
         var fit = new Fit(slot, key, layer, layer.Scale, layer.Shader, layer.ShaderPrototype,
             displacement, displacement?.Visible ?? false, helperKey, keys, shader, map);
@@ -315,21 +330,20 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
         shader.SetParameter("fitMap", map.Texture);
         var state = layer.ActualState!;
         shader.SetParameter("frameSize", (Vector2) state.Size);
-        shader.SetParameter("frameCount", state.DelayCount);
+        // LuaM Start
         shader.SetParameter("directionCount", state.Icons.Length);
-        var bounds = new Color[64];
+        var bounds = new Color[8];
         for (var direction = 0; direction < state.Icons.Length; direction++)
-        for (var frame = 0; frame < state.DelayCount; frame++)
         {
-            var texture = state.GetFrame((RsiDirection) direction, frame);
+            var texture = state.GetFrame((RsiDirection) direction, 0);
             var region = texture is AtlasTexture atlas ? atlas.SubRegion : new UIBox2(0, 0, texture.Width, texture.Height);
             var backing = texture is AtlasTexture a ? a.SourceTexture : texture;
-            var i = direction * state.DelayCount + frame;
-            bounds[i] = Color.ToSrgb(new Color(
+            bounds[direction] = Color.ToSrgb(new Color(
                 region.Left / backing.Width, 1 - region.Bottom / backing.Height,
                 region.Right / backing.Width, 1 - region.Top / backing.Height));
         }
         shader.SetParameter("directionBounds", bounds);
+        // LuaM End
         var helper = new SpriteComponent.Layer(layer, sprite)
         {
             CopyToShaderParameters = new SpriteComponent.CopyToShaderParameters(key) { ParameterUV = "sourceUV" },
@@ -340,7 +354,7 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
         keys.Add(helperKey);
         if (displacement != null) displacement.Visible = false;
         sprite.LayerMapTryGet(key, out index);
-        sprite.LayerSetShader(index, shader, ShaderId);
+        sprite.LayerSetShader(index, shader, shaderId);
         sprite.LayerSetScale(index, fit.Scale * map.Scale);
     }
 
@@ -352,9 +366,17 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
             .Append(':').Append(layer.DirOffset);
     }
 
+    // LuaM Start
+    private static void AppendBodyKey(StringBuilder key, BodyLayer part)
+    {
+        AppendKey(key, part.Layer);
+        if (part.Displacement != null)
+            AppendKey(key.Append("|body-map|"), part.Displacement);
+    }
+
     private static Map BuildMap(SpriteComponent.Layer garment, SpriteComponent.Layer? displacement,
-        List<SpriteComponent.Layer> body, List<Part> parts, List<SpriteComponent.Layer> fabric,
-        List<SpriteComponent.Layer> hands, bool partialCoverage)
+        List<BodyLayer> body, List<Part> parts, List<SpriteComponent.Layer> fabric,
+        List<BodyLayer> hands, bool partialCoverage, TattooSpriteFrames frames)
     {
         var state = garment.ActualState!;
         var width = state.Size.X;
@@ -362,100 +384,119 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
         var padding = Math.Max(width, height) / 2;
         var directions = state.Icons.Length;
         using var atlas = new Image<Rgba32>(width + padding * 2, (height + padding * 2) * directions);
-        var frames = new Dictionary<(RSI.State, int, int), Image<Rgba32>>();
         var changed = false;
-        try
+        for (var direction = 0; direction < directions; direction++)
         {
-            for (var direction = 0; direction < directions; direction++)
+            var worldDirection = direction;
+            for (var d = 0; d < directions; d++)
+                if ((int) ((RsiDirection) d).OffsetRsiDir(garment.DirOffset) == direction) worldDirection = d;
+            garment.GetLayerDrawMatrix((RsiDirection) worldDirection, out var garmentMatrix);
+            using var skin = new Image<Rgba32>(width, height);
+            foreach (var (layer, mapLayer) in body)
+                Composite(skin, layer, layer.ActualState!, worldDirection, garmentMatrix, mapLayer: mapLayer);
+            using var handMask = new Image<Rgba32>(width, height);
+            foreach (var (layer, mapLayer) in hands)
+                Composite(handMask, layer, layer.ActualState!, worldDirection, garmentMatrix, mapLayer: mapLayer);
+            // LuaM End
+            using var coverage = new Image<Rgba32>(width, height);
+            foreach (var layer in fabric)
             {
-                var worldDirection = direction;
-                for (var d = 0; d < directions; d++)
-                    if ((int) ((RsiDirection) d).OffsetRsiDir(garment.DirOffset) == direction) worldDirection = d;
-                garment.GetLayerDrawMatrix((RsiDirection) worldDirection, out var garmentMatrix);
-                using var skin = new Image<Rgba32>(width, height);
-                foreach (var layer in body)
-                    Composite(skin, layer, layer.ActualState!, worldDirection, garmentMatrix);
-                using var handMask = new Image<Rgba32>(width, height);
-                foreach (var layer in hands) Composite(handMask, layer, layer.ActualState!, worldDirection, garmentMatrix);
-                using var coverage = new Image<Rgba32>(width, height);
-                foreach (var layer in fabric)
-                {
-                    var rsi = layer.ActualState!;
-                    for (var frame = 0; frame < rsi.DelayCount; frame++)
-                        Composite(coverage, layer, rsi, worldDirection, garmentMatrix, frame);
-                }
-                var shapes = new List<ClothingBodyFitMap.Anatomy>();
-                var contours = new List<ClothingBodyFitMap.Contour>();
-                try
-                {
-                    foreach (var part in parts)
-                    {
-                        var shape = new Image<Rgba32>(width, height);
-                        var anchor = new Image<Rgba32>(width, height);
-                        shapes.Add(new(shape, anchor, PartialCoverage: partialCoverage));
-                        if (part.Kind == "breasts" && worldDirection == (int) RsiDirection.South)
-                            contours.Add(new ClothingBodyFitMap.Contour(shape));
-                        for (var i = 0; i < part.Layers.Count; i++)
-                        {
-                            Composite(shape, part.Layers[i], part.Shapes[i], worldDirection, garmentMatrix);
-                            Composite(anchor, part.Layers[i], part.Anchors[i], worldDirection, garmentMatrix);
-                        }
-                    }
-                    var displaced = displacement?.ActualState is { } displacementState
-                        ? Read(displacementState, DirectionFor(displacement!, displacementState, worldDirection), 0) : null;
-                    using var fitted = ClothingBodyFitMap.Build(skin, shapes, coverage, displaced, padding, hands: handMask, contours: contours);
-                    changed |= fitted != null;
-                    using var identity = fitted == null ? ClothingBodyFitMap.Build(skin, [], coverage, displaced, padding, true) : null;
-                    var map = fitted ?? identity;
-                    if (map == null) continue;
-                    var pixels = map.GetPixelSpan();
-                    var atlasPixels = atlas.GetPixelSpan();
-                    for (var y = 0; y < map.Height; y++)
-                    for (var x = 0; x < map.Width; x++)
-                        atlasPixels[(direction * map.Height + y) * atlas.Width + x] = pixels[y * map.Width + x];
-                }
-                finally
-                {
-                    foreach (var anatomy in shapes) { anatomy.Shape.Dispose(); anatomy.Anchor.Dispose(); }
-                }
+                var rsi = layer.ActualState!;
+                for (var frame = 0; frame < rsi.DelayCount; frame++)
+                    Composite(coverage, layer, rsi, worldDirection, garmentMatrix, frame);
             }
-            if (!changed) return new Map(null, Vector2.One);
-            var texture = (OwnedTexture) Texture.LoadFromImage(atlas, "clothing-body-fit", new TextureLoadParameters
-            { Srgb = false, SampleParameters = new TextureSampleParameters { Filter = false } });
-            return new Map(texture, new Vector2((width + padding * 2f) / width, (height + padding * 2f) / height));
+            var shapes = new List<ClothingBodyFitMap.Anatomy>();
+            var contours = new List<ClothingBodyFitMap.Contour>();
+            try
+            {
+                foreach (var part in parts)
+                {
+                    var shape = new Image<Rgba32>(width, height);
+                    var anchor = new Image<Rgba32>(width, height);
+                    // LuaM Start
+                    var rear = part.Kind == HumanoidVisualLayers.Buttocks;
+                    shapes.Add(new(shape, anchor, StretchVertically: !rear, PartialCoverage: partialCoverage));
+                    if (part.Kind == HumanoidVisualLayers.Breasts && worldDirection == (int) RsiDirection.South)
+                        contours.Add(new ClothingBodyFitMap.Contour(shape));
+                    if (rear && worldDirection == (int) RsiDirection.North)
+                        contours.Add(new ClothingBodyFitMap.Contour(shape, BelowWaist: true));
+                    var offset = Vector2i.Zero;
+                    if (rear && part.HipOffset != Vector2i.Zero &&
+                        worldDirection is (int) RsiDirection.East or (int) RsiDirection.West)
+                    {
+                        offset = part.HipOffset;
+                        if (worldDirection == (int) RsiDirection.West)
+                            offset.X = -offset.X;
+                        contours.Add(new ClothingBodyFitMap.Contour(shape));
+                    }
+                    // The first body layer is the torso. Its displacement also positions the attached markings.
+                    foreach (var side in part.Sides)
+                    {
+                        Composite(shape, body[0].Layer, side.Shape, worldDirection, garmentMatrix, mapLayer: body[0].Displacement, offset: offset);
+                        Composite(anchor, body[0].Layer, side.Anchor, worldDirection, garmentMatrix, mapLayer: body[0].Displacement, offset: offset);
+                    }
+                    // LuaM End
+                }
+                var displaced = displacement?.ActualState is { } displacementState
+                    ? frames.Read(displacementState, DirectionFor(displacement!, displacementState, worldDirection), 0) : null;
+                using var fitted = ClothingBodyFitMap.Build(skin, shapes, coverage, displaced, padding, hands: handMask, contours: contours);
+                changed |= fitted != null;
+                using var identity = fitted == null ? ClothingBodyFitMap.Build(skin, [], coverage, displaced, padding, true) : null;
+                var map = fitted ?? identity;
+                if (map == null) continue;
+                var pixels = map.GetPixelSpan();
+                var atlasPixels = atlas.GetPixelSpan();
+                for (var y = 0; y < map.Height; y++)
+                for (var x = 0; x < map.Width; x++)
+                    atlasPixels[(direction * map.Height + y) * atlas.Width + x] = pixels[y * map.Width + x];
+            }
+            finally
+            {
+                foreach (var anatomy in shapes) { anatomy.Shape.Dispose(); anatomy.Anchor.Dispose(); }
+            }
         }
-        finally
-        {
-            foreach (var image in frames.Values) image.Dispose();
-        }
-
-        Image<Rgba32> Read(RSI.State rsi, int direction, int frame)
-        {
-            if (frames.TryGetValue((rsi, direction, frame), out var image)) return image;
-            image = TattooSpriteFrames.Read(rsi, direction, frame);
-            frames.Add((rsi, direction, frame), image);
-            return image;
-        }
+        if (!changed) return new Map(null, Vector2.One);
+        var texture = (OwnedTexture) Texture.LoadFromImage(atlas, "clothing-body-fit", new TextureLoadParameters
+        { Srgb = false, SampleParameters = new TextureSampleParameters { Filter = false } });
+        return new Map(texture, new Vector2((width + padding * 2f) / width, (height + padding * 2f) / height));
 
         void Composite(Image<Rgba32> output, SpriteComponent.Layer layer, RSI.State rsi, int worldDirection, Matrix3x2 targetMatrix,
-            int frame = 0)
+            int frame = 0, SpriteComponent.Layer? mapLayer = null, Vector2i offset = default)
         {
             var direction = DirectionFor(layer, rsi, worldDirection);
-            var image = Read(rsi, direction, frame);
+            var image = frames.Read(rsi, direction, frame);
             var matrixDirection = rsi.RsiDirections == RsiDirectionType.Dir1 ? RsiDirection.South :
                 rsi.RsiDirections == RsiDirectionType.Dir4 ? ((RsiDirection) worldDirection).RoundToCardinal() : (RsiDirection) worldDirection;
             layer.GetLayerDrawMatrix(matrixDirection, out var matrix);
             if (!Matrix3x2.Invert(matrix, out var inverse)) return;
             var relative = targetMatrix * inverse;
             var pixels = image.GetPixelSpan();
+            // LuaM Start
+            var map = mapLayer?.ActualState is { } mapState
+                ? frames.Read(mapState, DirectionFor(mapLayer, mapState, worldDirection), 0)
+                : null;
+            var mapPixels = map != null ? map.GetPixelSpan() : default;
             var outputPixels = output.GetPixelSpan();
             for (var y = 0; y < height; y++)
             for (var x = 0; x < width; x++)
             {
                 var p = Vector2.Transform(new Vector2((x + .5f - width / 2f) / EyeManager.PixelsPerMeter,
                     (height / 2f - y - .5f) / EyeManager.PixelsPerMeter), relative);
-                var sx = (int) MathF.Floor(p.X * EyeManager.PixelsPerMeter + image.Width / 2f);
-                var sy = (int) MathF.Floor(image.Height / 2f - p.Y * EyeManager.PixelsPerMeter);
+                var sx = (int) MathF.Floor(p.X * EyeManager.PixelsPerMeter + image.Width / 2f) - offset.X;
+                var sy = (int) MathF.Floor(image.Height / 2f - p.Y * EyeManager.PixelsPerMeter) - offset.Y;
+                if (map != null)
+                {
+                    var mx = sx + (map.Width - image.Width) / 2;
+                    var my = sy + (map.Height - image.Height) / 2;
+                    if (mx >= 0 && mx < map.Width && my >= 0 && my < map.Height)
+                    {
+                        var sample = mapPixels[my * map.Width + mx];
+                        if (sample.A < 128) continue;
+                        sx += sample.R - 128;
+                        sy += sample.G - 128;
+                    }
+                }
+                // LuaM End
                 if (sx >= 0 && sy >= 0 && sx < image.Width && sy < image.Height && pixels[sy * image.Width + sx].A >= 128)
                     outputPixels[y * output.Width + x] = new Rgba32(255, 255, 255, 255);
             }
@@ -484,8 +525,11 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
                 if (sprite.LayerMapTryGet(fit.Key, out var index) && ReferenceEquals(sprite[index], fit.Layer))
                 {
                     sprite.LayerSetScale(index, fit.Scale);
-                    fit.Layer.Shader = fit.OriginalShader;
-                    fit.Layer.ShaderPrototype = fit.OriginalShaderId;
+                    // LuaM - unshaded is a special sprite flag and has no shader instance.
+                    if (fit.OriginalShaderId?.Id == "unshaded")
+                        sprite.LayerSetShader(index, "unshaded");
+                    else
+                        sprite.LayerSetShader(index, fit.OriginalShader, fit.OriginalShaderId?.Id);
                     if (fit.Displacement != null) fit.Displacement.Visible = fit.DisplacementVisible;
                 }
             }
@@ -509,12 +553,14 @@ public sealed partial class ClothingBodyFitSystem : EntitySystem
     private void TrimCache()
     {
         if (_maps.Count <= IdleCacheLimit) return;
-        foreach (var pair in _maps.Where(p => p.Value.Users == 0).OrderBy(p => p.Value.LastUse)
-                     .Take(_maps.Count - IdleCacheLimit).ToArray())
-        {
-            pair.Value.Texture?.Dispose();
+        // LuaM Start
+        // Copied sprites (e.g. drag previews) can still hold the texture through a duplicate
+        // shader. Let OwnedTexture release it when the last reference is gone.
+        var idle = _maps.Where(p => p.Value.Users == 0).ToArray();
+        if (idle.Length <= IdleCacheLimit) return;
+        foreach (var pair in idle.OrderBy(p => p.Value.LastUse).Take(idle.Length - IdleCacheLimit))
             _maps.Remove(pair.Key);
-        }
+        // LuaM End
     }
 
     public override void Shutdown()

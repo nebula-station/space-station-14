@@ -143,6 +143,7 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
     public void OnStateExited(LobbyState state)
     {
         PreviewPanel?.SetLoaded(false);
+        _savePanel?.Close(); // LuaM
         _profileEditor?.Dispose();
         _characterSetup?.Dispose();
 
@@ -222,30 +223,34 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         }
     }
 
-    private void OpenSavePanel()
+    private void OpenSavePanel(Action proceed) // LuaM
     {
         if (_savePanel is { IsOpen: true })
             return;
 
-        _savePanel = new NebulaSavePanel(); // Nebula edit
+        // LuaM Start
+        var panel = new NebulaSavePanel();
+        _savePanel = panel;
 
-        _savePanel.SaveButton.OnPressed += _ =>
+        panel.SaveButton.OnPressed += _ =>
         {
             SaveProfile();
 
-            _savePanel.Close();
+            panel.Close();
 
-            CloseProfileEditor();
+            proceed();
         };
 
-        _savePanel.NoSaveButton.OnPressed += _ =>
+        panel.NoSaveButton.OnPressed += _ =>
         {
-            _savePanel.Close();
+            panel.Close();
 
-            CloseProfileEditor();
+            proceed();
         };
 
-        _savePanel.OpenCentered();
+        panel.OnClose += () => _savePanel = null;
+        panel.OpenCentered();
+        // LuaM End
     }
 
     private (NebulaCharacterSetup, HumanoidProfileEditor) EnsureGui() // Nebula edit
@@ -279,7 +284,7 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
             // Open the save panel if we have unsaved changes.
             if (_profileEditor.Profile != null && _profileEditor.IsDirty)
             {
-                OpenSavePanel();
+                OpenSavePanel(CloseProfileEditor); // LuaM
 
                 return;
             }
@@ -289,12 +294,34 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         };
 
         _profileEditor.Save += SaveProfile;
+        _profileEditor.ConfirmImport += OpenSavePanel; // LuaM
 
-        _characterSetup.SelectCharacter += args =>
+        // LuaM Start
+        _characterSetup.SelectCharacter += slot =>
         {
-            _preferencesManager.SelectCharacter(args);
-            ReloadCharacterSetup();
+            if (_profileEditor.CharacterSlot == slot)
+                return;
+
+            void SelectSlot()
+            {
+                // The destination may be deleted while the save prompt is open.
+                if (_preferencesManager.Preferences?.Characters.ContainsKey(slot) != true)
+                    return;
+
+                _preferencesManager.SelectCharacter(slot);
+                ReloadCharacterSetup();
+            }
+
+            if (_profileEditor.IsDirty)
+            {
+                _characterSetup.ReloadCharacterPickers();
+                OpenSavePanel(SelectSlot);
+                return;
+            }
+
+            SelectSlot();
         };
+        // LuaM End
 
         _characterSetup.DeleteCharacter += args =>
         {

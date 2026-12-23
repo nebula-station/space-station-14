@@ -46,6 +46,7 @@ namespace Content.Shared.Humanoid
         BreastsBehind,
         Vagina,
         Penis,
+        Buttocks, // LuaM
         // Nebula end
 
     }

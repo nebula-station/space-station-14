@@ -10,6 +10,7 @@ using Content.Shared.CCVar;
 using Content.Shared.DisplacementMap;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Prototypes; // LuaM
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Configuration;
@@ -100,6 +101,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         {
             _displacement.EnsureDisplacementIsNotOnSprite((target, Comp<SpriteComponent>(target)), ent.Comp.Layer);
         }
+
+        QueueFitForLimb(ent.Comp.Layer, target); // LuaM
     }
 
     private void RemoveVisual(Entity<VisualOrganComponent> ent, EntityUid target)
@@ -114,7 +117,17 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         _sprite.LayerSetRsiState(target, index, RSI.StateId.Invalid);
 
         _displacement.EnsureDisplacementIsNotOnSprite((target, Comp<SpriteComponent>(target)), ent.Comp.Layer);
+        QueueFitForLimb(ent.Comp.Layer, target); // LuaM
     }
+
+    // LuaM Start
+    private void QueueFitForLimb(Enum layer, EntityUid target)
+    {
+        if (layer is HumanoidVisualLayers.Chest or HumanoidVisualLayers.LLeg or HumanoidVisualLayers.RLeg
+            or HumanoidVisualLayers.LHand or HumanoidVisualLayers.RHand)
+            _bodyFit.Queue(target);
+    }
+    // LuaM End
 
     private void OnMarkingsGotInserted(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotInsertedEvent args)
     {
@@ -124,6 +137,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     private void OnMarkingsGotRemoved(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotRemovedEvent args)
     {
         RemoveMarkings(ent, args.Target.Owner); // Trauma - .Owner
+        QueueBodyFit(ent, args.Target.Owner); // LuaM
     }
 
     private void OnMarkingsState(Entity<VisualOrganMarkingsComponent> ent, ref AfterAutoHandleStateEvent args)
@@ -167,10 +181,11 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         ApplyVisual(ent, body);
     }
 
-    private IEnumerable<Marking> AllMarkings(Entity<VisualOrganMarkingsComponent> ent)
+    private IEnumerable<Marking> AllMarkings(Entity<VisualOrganMarkingsComponent> ent, EntityUid body)
     {
         var censorNudity = _cfg.GetCVar(CCVars.AccessibilityClientCensorNudity) || _cfg.GetCVar(CCVars.AccessibilityServerCensorNudity); // Nebula - WolfGate, moved up
-        var hideGenitals = censorNudity || GenitalsCovered(ent); // Nebula - WolfGate
+        // LuaM - OrganGotInsertedEvent runs before OrganComponent.Body is updated.
+        var hideGenitals = censorNudity || GenitalsCovered(body);
         foreach (var (layer, markings) in ent.Comp.Markings) // Nebula - WolfGate
         {
             // Nebula - WolfGate, genitals are not drawn under the nudity censor or under clothing
@@ -217,7 +232,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
         var markingAnchors = GetMarkingLayerAnchors(target); // Nebula edit
         var applied = new List<Marking>();
-        foreach (var marking in AllMarkings(ent))
+        foreach (var marking in AllMarkings(ent, target.Owner))
         {
             if (!_marking.TryGetMarking(marking, out var proto))
                 continue;
@@ -302,12 +317,19 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
         var speciesPrototype = ProtoMan.Index(humanoidProfile.Species);
 
-        var height = Math.Clamp(humanoidProfile.Height, speciesPrototype.MinHeight, speciesPrototype.MaxHeight);
-        var width = Math.Clamp(humanoidProfile.Width, speciesPrototype.MinWidth, speciesPrototype.MaxWidth);
-
-        _sprite.SetScale((target, humanoidSprite), new Vector2(width, height));
+        _sprite.SetScale((target, humanoidSprite), ProfileScale(speciesPrototype, humanoidProfile.Width, humanoidProfile.Height)); // LuaM
     }
     // Nebula end
+
+    // LuaM Start
+    // A new dummy or a legacy profile may not have dimensions yet.
+    internal static Vector2 ProfileScale(SpeciesPrototype species, float width, float height)
+    {
+        return new Vector2(
+            Math.Clamp(width > 0 ? width : species.DefaultWidth, species.MinWidth, species.MaxWidth),
+            Math.Clamp(height > 0 ? height : species.DefaultHeight, species.MinHeight, species.MaxHeight));
+    }
+    // LuaM End
 
     private void RemoveMarkings(Entity<VisualOrganMarkingsComponent> ent, Entity<SpriteComponent?> target)
     {

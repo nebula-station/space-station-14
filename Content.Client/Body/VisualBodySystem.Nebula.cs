@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Linq; // LuaM
 using Content.Client._DeepLagoon.BodyCustomization;
 using Content.Shared._Nebula.Humanoid.Markings;
 using Content.Shared.Body;
@@ -33,7 +34,7 @@ public sealed partial class VisualBodySystem
     {
         if ((args.SlotFlags & GenitalCoveringSlots) != 0)
             RefreshGenitals(uid);
-        else
+        else if (ClothingBodyFitSystem.FitsSlot(args.Slot)) // LuaM
             _bodyFit.Queue(uid);
     }
 
@@ -41,7 +42,7 @@ public sealed partial class VisualBodySystem
     {
         if ((args.SlotFlags & GenitalCoveringSlots) != 0)
             RefreshGenitals(uid);
-        else
+        else if (ClothingBodyFitSystem.FitsSlot(args.Slot)) // LuaM
             _bodyFit.Queue(uid);
     }
 
@@ -54,7 +55,7 @@ public sealed partial class VisualBodySystem
         foreach (var organ in organs.ContainedEntities)
         {
             if (!TryComp<VisualOrganMarkingsComponent>(organ, out var markings)
-                || !markings.MarkingData.Layers.Contains(HumanoidVisualLayers.Breasts))
+                || !markings.MarkingData.Layers.Any(GenitalLayers.IsGenital)) // LuaM
                 continue;
 
             RemoveMarkings((organ, markings), body);
@@ -64,14 +65,13 @@ public sealed partial class VisualBodySystem
 
     private void QueueBodyFit(Entity<VisualOrganMarkingsComponent> organ, EntityUid body)
     {
-        if (organ.Comp.MarkingData.Layers.Contains(HumanoidVisualLayers.Breasts))
+        if (organ.Comp.MarkingData.Layers.Any(GenitalLayers.IsGenital)) // LuaM
             _bodyFit.Queue(body);
     }
 
-    private bool GenitalsCovered(Entity<VisualOrganMarkingsComponent> organ)
+    private bool GenitalsCovered(EntityUid body) // LuaM
     {
-        if (Comp<OrganComponent>(organ).Body is not { } body
-            || !_inventory.TryGetContainerSlotEnumerator(body, out var slots, GenitalCoveringSlots))
+        if (!_inventory.TryGetContainerSlotEnumerator(body, out var slots, GenitalCoveringSlots))
             return false;
 
         return slots.NextItem(out _);

@@ -3,3 +3,9 @@
   id: DeepLagoonClothingBodyFit
   kind: source
   path: /Textures/_DeepLagoon/Shaders/clothing_body_fit.swsl
+
+# LuaM
+- type: shader
+  id: DeepLagoonClothingBodyFitUnshaded
+  kind: source
+  path: /Textures/_DeepLagoon/Shaders/clothing_body_fit_unshaded.swsl

@@ -29,4 +29,10 @@ public sealed partial class MarkingsGroupPrototype
     /// </summary>
     [DataField]
     public string ArtTone = string.Empty;
+
+    // LuaM Start
+    // Side-view offset of the garment's hip seam, in sprite pixels (forward, down).
+    [DataField]
+    public Vector2i HipFitOffset;
+    // LuaM End
 }

@@ -9,9 +9,6 @@
   selfMessages: ErpFondleScrotumSelfMessages
   icon: _Nebula/Interface/ErpPanel/touch_balls.png
   userRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
   - !type:ExposedBodyPartRequirement
     part: Groin
 
@@ -26,9 +23,6 @@
   messages: ErpMassageScrotumMessages
   icon: _Nebula/Interface/ErpPanel/grab_balls.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-      - Male
   - !type:ExposedBodyPartRequirement
     part: Groin   
 
@@ -43,9 +37,6 @@
   messages: ErpSuckScrotumMessages
   icon: _Nebula/Interface/ErpPanel/lick_balls.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
   - !type:ExposedBodyPartRequirement
     part: Groin
 
@@ -60,9 +51,6 @@
   messages: ErpRubbingFaceScrotumMessages
   icon: _Nebula/Interface/ErpPanel/head-balls.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
   - !type:ExposedBodyPartRequirement
     part: Groin
 
@@ -77,8 +65,5 @@
   messages: ErpKissScrotumMessages
   icon: _Nebula/Interface/ErpPanel/kiss_balls.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
   - !type:ExposedBodyPartRequirement
     part: Groin

@@ -86,9 +86,8 @@
   targetRequirements:
   - !type:TargetOnFloorRequirement
   userRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Female
+  - !type:MarkingLayerRequirement
+    layer: Vagina
   - !type:ExposedBodyPartRequirement
     part: Groin
 
@@ -119,9 +118,8 @@
   messages: ErpFaceDickSlapMessages
   icon: _Nebula/Interface/ErpPanel/face_dick_slap.png
   userRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
+  - !type:MarkingLayerRequirement
+    layer: Penis
   - !type:ExposedBodyPartRequirement
     part: Groin
   - !type:ArousalRequirement

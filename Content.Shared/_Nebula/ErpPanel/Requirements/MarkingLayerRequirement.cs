@@ -4,6 +4,7 @@
 
 using Content.Shared.Body;
 using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Markings; // LuaM
 using Robust.Shared.Containers;
 using Robust.Shared.Serialization;
 
@@ -28,6 +29,27 @@ public sealed partial class MarkingLayerRequirement : InvertableErpRequirement
     // markings live on the organs, the same container SharedVisualBodySystem reads
     private bool HasMarking(EntityUid uid, IEntityManager entityManager)
     {
+        // LuaM Start
+        // The panel evaluates many actions per refresh. These layers live on the cached torso.
+        if (Layer is HumanoidVisualLayers.Breasts or HumanoidVisualLayers.Penis or HumanoidVisualLayers.Vagina)
+        {
+            if (!entityManager.HasComponent<BodyComponent>(uid) ||
+                entityManager.System<BodySystem>().GetOrgan(uid, HumanoidProfileSystem.TorsoCategory) is not { } torso ||
+                !entityManager.TryGetComponent<VisualOrganMarkingsComponent>(torso, out var component) ||
+                !component.Markings.TryGetValue(Layer, out var selected))
+                return false;
+
+            var manager = IoCManager.Resolve<MarkingManager>();
+            foreach (var marking in selected)
+            {
+                if (!marking.IsChildMarking && manager.TryGetMarking(marking, out var proto) && proto.BodyPart == Layer)
+                    return true;
+            }
+
+            return false;
+        }
+        // LuaM End
+
         if (!entityManager.System<SharedContainerSystem>().TryGetContainer(uid, BodyComponent.ContainerID, out var organs))
             return false;
 

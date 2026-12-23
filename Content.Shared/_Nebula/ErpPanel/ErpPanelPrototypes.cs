@@ -58,6 +58,31 @@ public sealed partial class PanelInteractionPrototype : IPrototype
     public List<ErpRequirement>? TargetRequirements;
 
     public bool IsErotic => Kind is PanelInteractionKind.Erotic or PanelInteractionKind.HarmfulErotic;
+
+    // LuaM Start
+    // Both the catalogue and the server evaluate the current bodies, including self interactions.
+    public bool MeetsRequirements(EntityUid user, EntityUid target, IEntityManager entities, IPrototypeManager prototypes)
+    {
+        if (!prototypes.TryIndex(Category, out var category) || !category.CanTarget(target, IsErotic, entities))
+            return false;
+
+        return Meets(user, UserRequirements, entities) && Meets(target, TargetRequirements, entities);
+    }
+
+    private static bool Meets(EntityUid uid, List<ErpRequirement>? requirements, IEntityManager entities)
+    {
+        if (requirements == null)
+            return true;
+
+        foreach (var requirement in requirements)
+        {
+            if (!requirement.IsAvailable(uid, entities))
+                return false;
+        }
+
+        return true;
+    }
+    // LuaM End
 }
 
 [Prototype]
@@ -68,6 +93,15 @@ public sealed partial class PanelInteractionCategoryPrototype : IPrototype
 
     [DataField]
     public SpriteSpecifier Icon = SpriteSpecifier.Invalid;
+
+    // LuaM Start
+    // This also covers custom emotes. Neutral actions such as poses can share the Chest tab.
+    [DataField]
+    public ErpRequirement? EroticTargetRequirement;
+
+    public bool CanTarget(EntityUid target, bool erotic, IEntityManager entities)
+        => !erotic || EroticTargetRequirement == null || EroticTargetRequirement.IsAvailable(target, entities);
+    // LuaM End
 }
 
 /// <summary>

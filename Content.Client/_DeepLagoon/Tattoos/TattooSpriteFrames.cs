@@ -10,37 +10,63 @@ using SixLabors.ImageSharp.Processing;
 
 namespace Content.Client._DeepLagoon.Tattoos;
 
-public static class TattooSpriteFrames
+// LuaM Start
+/// <summary>Decode each source sheet once per fitting pass, even for long animations.</summary>
+internal sealed class TattooSpriteFrames(IResourceCache resources) : IDisposable
 {
-    public static Image<Rgba32> Read(RSI.State state, int direction, int frame = 0)
+    private readonly Dictionary<RSI.State, Sheet> _sheets = new();
+    private readonly Dictionary<AtlasTexture, Image<Rgba32>> _frames = new();
+
+    private sealed class Sheet(RSI.State state, Image<Rgba32> image, bool packed, int left, int top, int columns)
     {
-        var resources = IoCManager.Resolve<IResourceCache>();
-        var root = state.RSI.Path;
-        var packed = !resources.TryContentFileRead(root / (state.StateId.Name + ".png"), out var stream);
-        stream ??= resources.ContentFileRead(root.WithExtension("rsic"));
-        using var input = stream;
-        using var image = Image.Load<Rgba32>(input);
-        Rectangle region;
-        if (packed)
+        public readonly Image<Rgba32> Image = image;
+
+        public Rectangle Region(UIBox2 selected)
         {
-            var regions = state.RSI.Select(s => ((AtlasTexture) s.Frame0).SubRegion).ToArray();
-            var selected = ((AtlasTexture) state.GetFrame(unchecked((RsiDirection) direction), frame)).SubRegion;
-            region = new Rectangle((int) (selected.Left - regions.Min(r => r.Left)),
-                (int) (selected.Top - regions.Min(r => r.Top)), state.Size.X, state.Size.Y);
+            var size = state.Size;
+            if (packed)
+                return new Rectangle((int) selected.Left - left, (int) selected.Top - top, size.X, size.Y);
+
+            // Robust folds directional delays. Physical atlas offsets retain the original PNG index.
+            int Index(UIBox2 box) => ((int) box.Top - top) / size.Y * columns + ((int) box.Left - left) / size.X;
+            var index = Index(selected) - Index(((AtlasTexture) state.Frame0).SubRegion);
+            var stride = Image.Width / size.X;
+            return new Rectangle(index % stride * size.X, index / stride * size.Y, size.X, size.Y);
         }
-        else
+    }
+
+    public Image<Rgba32> Read(RSI.State state, int direction, int frame)
+    {
+        var texture = (AtlasTexture) state.GetFrame((RsiDirection) direction, frame);
+        if (_frames.TryGetValue(texture, out var result))
+            return result;
+
+        if (!_sheets.TryGetValue(state, out var sheet))
         {
-            var all = state.RSI.SelectMany(s => s.Icons).SelectMany(d => d).Cast<AtlasTexture>().Select(t => t.SubRegion).ToArray();
-            var originX = all.Min(r => r.Left);
-            var originY = all.Min(r => r.Top);
-            var atlasColumns = (int) (all.Max(r => r.Right) - originX) / state.Size.X;
-            int Index(Robust.Shared.Maths.UIBox2 box) => (int) (box.Top - originY) / state.Size.Y * atlasColumns
-                + (int) (box.Left - originX) / state.Size.X;
-            var index = Index(((AtlasTexture) state.GetFrame(unchecked((RsiDirection) direction), frame)).SubRegion)
-                - Index(((AtlasTexture) state.Frame0).SubRegion);
-            var columns = image.Width / state.Size.X;
-            region = new Rectangle(index % columns * state.Size.X, index / columns * state.Size.Y, state.Size.X, state.Size.Y);
+            var regions = state.RSI.SelectMany(s => s.Icons).SelectMany(d => d)
+                .Cast<AtlasTexture>().Select(t => t.SubRegion).ToArray();
+            var left = (int) regions.Min(r => r.Left);
+            var top = (int) regions.Min(r => r.Top);
+            var columns = ((int) regions.Max(r => r.Right) - left) / state.Size.X;
+            var root = state.RSI.Path;
+            var packed = !resources.TryContentFileRead(root / (state.StateId.Name + ".png"), out var stream);
+            using var input = stream ?? resources.ContentFileRead(root.WithExtension("rsic"));
+            sheet = new Sheet(state, Image.Load<Rgba32>(input), packed, left, top, columns);
+            _sheets.Add(state, sheet);
         }
-        return image.Clone(context => context.Crop(region));
+
+        var region = sheet.Region(texture.SubRegion);
+        result = sheet.Image.Clone(context => context.Crop(region));
+        _frames.Add(texture, result);
+        return result;
+    }
+
+    public void Dispose()
+    {
+        foreach (var frame in _frames.Values)
+            frame.Dispose();
+        foreach (var sheet in _sheets.Values)
+            sheet.Image.Dispose();
     }
 }
+// LuaM End

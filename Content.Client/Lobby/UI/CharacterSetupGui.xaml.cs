@@ -54,7 +54,7 @@ namespace Content.Client.Lobby.UI
 
             _createNewCharacterButton.OnPressed += args =>
             {
-                _preferencesManager.CreateCharacter(HumanoidCharacterProfile.Random().WithJobFromCvar(_cfg));
+                _preferencesManager.CreateCharacter(HumanoidCharacterProfile.Random().WithDefaultOrganMarkings().WithJobFromCvar(_cfg)); // LuaM
                 ReloadCharacterPickers();
                 args.Event.Handle();
             };
