@@ -190,7 +190,7 @@ public sealed partial class ErpPanelSystem : EntitySystem
         if (!_prototype.TryIndex<PanelInteractionPrototype>(interactionId, out var interaction))
             return;
 
-        if (!CheckRequirements(user, target, interaction))
+        if (!interaction.MeetsRequirements(user, target, EntityManager, _prototype)) // LuaM
             return;
 
         var messagesId = user == target ? interaction.SelfMessages : interaction.Messages;
@@ -205,8 +205,12 @@ public sealed partial class ErpPanelSystem : EntitySystem
 
     public void ProcessCustomInteraction(EntityUid user, EntityUid target, ErpCustomEmote emote, bool privateMode)
     {
-        if (emote.Self != (user == target) || !Enum.IsDefined(emote.Kind) || !_prototype.HasIndex(emote.Category))
+        // LuaM Start
+        if (emote.Self != (user == target) || !Enum.IsDefined(emote.Kind) ||
+            !_prototype.TryIndex(emote.Category, out var category) ||
+            !category.CanTarget(target, emote.IsErotic, EntityManager))
             return;
+        // LuaM End
 
         var message = ErpCustomEmote.Sanitize(emote.Message, ErpCustomEmote.MaxMessageLength);
         if (message.Length == 0)
@@ -569,28 +573,5 @@ public sealed partial class ErpPanelSystem : EntitySystem
 
         return TryComp<ERPManagerComponent>(target, out var targetErp)
                && targetErp.Status != ERPStatus.Never;
-    }
-
-    private bool CheckRequirements(EntityUid user, EntityUid target, PanelInteractionPrototype interaction)
-    {
-        if (interaction.UserRequirements != null)
-        {
-            foreach (var requirement in interaction.UserRequirements)
-            {
-                if (!requirement.IsAvailable(user, EntityManager))
-                    return false;
-            }
-        }
-
-        if (interaction.TargetRequirements != null)
-        {
-            foreach (var requirement in interaction.TargetRequirements)
-            {
-                if (!requirement.IsAvailable(target, EntityManager))
-                    return false;
-            }
-        }
-
-        return true;
     }
 }

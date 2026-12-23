@@ -9,9 +9,6 @@
   messages: ErpBoobsSlapMessages
   icon: _Nebula/Interface/ErpPanel/boobs_slap.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Female
   - !type:ExposedBodyPartRequirement
     part: Chest
 
@@ -26,9 +23,6 @@
   messages: ErpBoobsPawMessages
   icon: _Nebula/Interface/ErpPanel/boobs_paw.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Female
   - !type:ExposedBodyPartRequirement
     part: Chest
 
@@ -44,15 +38,11 @@
   messages: ErpBoobsFuckMessages
   icon: _Nebula/Interface/ErpPanel/boobs_fuck.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Female
   - !type:ExposedBodyPartRequirement
     part: Chest
   userRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
+  - !type:MarkingLayerRequirement
+    layer: Penis
   - !type:ExposedBodyPartRequirement
     part: Groin
   - !type:ArousalRequirement
@@ -68,9 +58,6 @@
   messages: ErpBoobsSqueezeMessages
   icon: _Nebula/Interface/ErpPanel/boobs_squeeze.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Female
   - !type:ExposedBodyPartRequirement
     part: Chest
 
@@ -86,9 +73,6 @@
   messages: ErpBoobsKissesMessages
   icon: _Nebula/Interface/ErpPanel/boobs_many_kisses.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Female
   - !type:ExposedBodyPartRequirement
     part: Chest
 
@@ -103,9 +87,6 @@
   messages: ErpBoobsTailMessages
   icon: _Nebula/Interface/ErpPanel/boobs_tail.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Female
   - !type:ExposedBodyPartRequirement
     part: Chest
   userRequirements:
@@ -124,9 +105,6 @@
   messages: ErpBoobsMassageMessages
   icon: _Nebula/Interface/ErpPanel/boobs_massage.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Female
   - !type:ExposedBodyPartRequirement
     part: Chest
 
@@ -142,9 +120,6 @@
   messages: ErpBoobsSuckMessages
   icon: _Nebula/Interface/ErpPanel/boobs_suck.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Female
   - !type:ExposedBodyPartRequirement
     part: Chest
 

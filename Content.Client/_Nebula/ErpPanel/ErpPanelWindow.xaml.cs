@@ -410,6 +410,12 @@ public sealed partial class ErpPanelWindow : NebulaWindow
             if (emote.Self != (user == target) || emote.Message.Length == 0)
                 continue;
 
+            // LuaM Start
+            if (!_prototypeManager.TryIndex(emote.Category, out var category) ||
+                !category.CanTarget(target, emote.IsErotic, _entManager))
+                continue;
+            // LuaM End
+
             if (emote.IsErotic && !CanUseErp(user, target) || !IsInRange(user, target, ErpCustomEmote.Range))
                 continue;
 
@@ -866,25 +872,7 @@ public sealed partial class ErpPanelWindow : NebulaWindow
         if (!IsInRange(user, target, interaction.Range))
             return false;
 
-        if (interaction.UserRequirements != null)
-        {
-            foreach (var requirement in interaction.UserRequirements)
-            {
-                if (!requirement.IsAvailable(user, _entManager))
-                    return false;
-            }
-        }
-
-        if (interaction.TargetRequirements != null)
-        {
-            foreach (var requirement in interaction.TargetRequirements)
-            {
-                if (!requirement.IsAvailable(target, _entManager))
-                    return false;
-            }
-        }
-
-        return true;
+        return interaction.MeetsRequirements(user, target, _entManager, _prototypeManager); // LuaM
     }
 
     // same check as the server, one raycast per distinct range

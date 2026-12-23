@@ -1,8 +1,10 @@
 using System.Linq;
-using System.Numerics;
+using Content.Client.Body; // LuaM
+using Content.Client.Clothing; // LuaM
 using Content.Shared.Body;
 using Content.Shared.Clothing;
 using Content.Shared.GameTicking;
+using Content.Shared.Humanoid; // LuaM
 using Content.Shared.Inventory;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
@@ -26,8 +28,28 @@ public sealed partial class ProfilePreviewSpriteView
             !EntMan.HasComponent<VisualBodyComponent>(PreviewDummy))
             return;
 
+        // LuaM Start
+        var species = _prototypeManager.Index(humanoid.Species);
+        var scale = VisualBodySystem.ProfileScale(species, humanoid.Width, humanoid.Height);
+
+        // Equipping clothing reapplies markings and reads the scale from the dummy's profile.
+        if (EntMan.TryGetComponent<HumanoidProfileComponent>(PreviewDummy, out var profile))
+        {
+            profile.Species = humanoid.Species;
+            profile.Width = scale.X;
+            profile.Height = scale.Y;
+
+            if (profile.Sex != humanoid.Sex)
+            {
+                EntMan.System<HumanoidProfileSystem>().SetSex((PreviewDummy, profile), humanoid.Sex);
+                if (EntMan.TryGetComponent<InventoryComponent>(PreviewDummy, out var inventory))
+                    EntMan.System<ClientClothingSystem>().InitClothing(PreviewDummy, inventory);
+            }
+        }
+
         EntMan.System<SharedVisualBodySystem>().ApplyProfileTo(PreviewDummy, humanoid);
-        EntMan.System<SpriteSystem>().SetScale(PreviewDummy, new Vector2(humanoid.Width, humanoid.Height)); // Nebula edit
+        EntMan.System<SpriteSystem>().SetScale(PreviewDummy, scale);
+        // LuaM End
     }
 
     /// <summary>
@@ -52,8 +74,7 @@ public sealed partial class ProfilePreviewSpriteView
         {
             var dummy = _prototypeManager.Index(humanoid.Species).DollPrototype;
             PreviewDummy = EntMan.SpawnEntity(dummy, MapCoordinates.Nullspace);
-            EntMan.System<SharedVisualBodySystem>().ApplyProfileTo(PreviewDummy, humanoid);
-            EntMan.System<SpriteSystem>().SetScale(PreviewDummy, new Vector2(humanoid.Width, humanoid.Height)); // Nebula edit
+            ReloadHumanoidEntity(humanoid); // LuaM
         }
         else
         {

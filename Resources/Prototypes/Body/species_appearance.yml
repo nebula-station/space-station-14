@@ -27,6 +27,7 @@
     - map: [ "enum.HumanoidVisualLayers.Vagina" ]
     - map: [ "enum.HumanoidVisualLayers.Penis" ]
     - map: [ "enum.HumanoidVisualLayers.Breasts" ]
+    - map: [ "enum.HumanoidVisualLayers.Buttocks" ] # LuaM
     # Nebula end
 
     # Lua start

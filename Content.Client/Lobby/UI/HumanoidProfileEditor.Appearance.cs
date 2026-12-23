@@ -232,6 +232,16 @@ public sealed partial class HumanoidProfileEditor
     private void SetSpecies(string newSpecies)
     {
         Profile = Profile?.WithSpecies(newSpecies);
+        // LuaM Start
+        // Some species only support one sex. Keep the profile in sync with the dropdown
+        // without treating the automatic fallback as a request to replace manual markings.
+        if (Profile != null && _prototypeManager.TryIndex(Profile.Species, out var species) &&
+            species.Sexes.Count > 0 && !species.Sexes.Contains(Profile.Sex))
+        {
+            Profile = Profile.WithSex(species.Sexes[0]);
+            _markingsModel.SetOrganSexes(Profile.Sex);
+        }
+        // LuaM End
         OnSkinColorOnValueChanged(); // Species may have special color prefs, make sure to update it.
         _markingsModel.OrganData = _markingManager.GetMarkingData(newSpecies);
         _markingsModel.ValidateMarkings();
@@ -257,7 +267,12 @@ public sealed partial class HumanoidProfileEditor
 
     private void SetSex(Sex newSex)
     {
-        Profile = Profile?.WithSex(newSex);
+        // LuaM Start
+        if (Profile == null || Profile.Sex == newSex)
+            return;
+
+        Profile = Profile.WithSex(newSex).WithDefaultOrganMarkings();
+        // LuaM End
         // for convenience, default to most common gender when new sex is selected
         switch (newSex)
         {
@@ -280,7 +295,7 @@ public sealed partial class HumanoidProfileEditor
         UpdateGenderControls();
         UpdateAltTitleGender(); // Nebula edit
         UpdateVoiceControls();
-        _markingsModel.SetOrganSexes(newSex);
+        UpdateMarkings(); // LuaM
         RefreshTraits(); // Nebula edit
         ReloadPreview();
     }

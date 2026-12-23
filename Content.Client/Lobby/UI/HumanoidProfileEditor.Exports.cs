@@ -7,6 +7,8 @@ namespace Content.Client.Lobby.UI;
 
 public sealed partial class HumanoidProfileEditor
 {
+    public event Action<Action>? ConfirmImport; // LuaM
+
     private bool _exporting;
     private bool _imaging;
 
@@ -28,6 +30,7 @@ public sealed partial class HumanoidProfileEditor
         if (_exporting || CharacterSlot == null || Profile == null)
             return;
 
+        var slot = CharacterSlot; // LuaM
         StartExport();
         await using var file = await _dialogManager.OpenFile(new FileDialogFilters(new FileDialogFilters.Group("yml")), FileAccess.Read);
 
@@ -39,11 +42,28 @@ public sealed partial class HumanoidProfileEditor
 
         try
         {
-            var profile = HumanoidCharacterProfile.FromStream(file, _playerManager.LocalSession!);
-            var oldProfile = Profile;
-            SetProfile(profile, CharacterSlot);
+            // LuaM Start
+            if (Disposed || CharacterSlot != slot || Profile == null)
+                return;
 
-            IsDirty = !profile.MemberwiseEquals(oldProfile);
+            var profile = HumanoidCharacterProfile.FromStream(file, _playerManager.LocalSession!);
+            if (profile.MemberwiseEquals(Profile))
+                return;
+
+            void ApplyImport()
+            {
+                if (Disposed || CharacterSlot != slot)
+                    return;
+
+                SetProfile(profile, slot);
+                SetDirty();
+            }
+
+            if (IsDirty)
+                ConfirmImport?.Invoke(ApplyImport);
+            else
+                ApplyImport();
+            // LuaM End
         }
         catch (Exception exc)
         {

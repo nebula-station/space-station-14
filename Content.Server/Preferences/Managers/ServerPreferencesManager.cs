@@ -422,7 +422,7 @@ namespace Content.Server.Preferences.Managers
                 {
                     PrefsLoaded = true,
                     Prefs = new PlayerPreferences(
-                        new[] { new KeyValuePair<int, HumanoidCharacterProfile>(0, HumanoidCharacterProfile.Random()) },
+                        new[] { new KeyValuePair<int, HumanoidCharacterProfile>(0, HumanoidCharacterProfile.Random().WithDefaultOrganMarkings()) }, // LuaM
                         0, Color.Transparent, [])
                 };
 
@@ -532,7 +532,7 @@ namespace Content.Server.Preferences.Managers
                     new HashSet<string>(_cfg.GetCVar(CCVars.ICNewAccountSpeciesBlacklist).Split(","));
 
                 //Randomize species and set job priorities from cvar
-                var profile = HumanoidCharacterProfile.Random(speciesToBlacklist);
+                var profile = HumanoidCharacterProfile.Random(speciesToBlacklist).WithDefaultOrganMarkings(); // LuaM
                 profile = profile.WithJobFromCvar(_cfg);
 
                 return await _db.InitPrefsAsync(userId, profile, cancel);

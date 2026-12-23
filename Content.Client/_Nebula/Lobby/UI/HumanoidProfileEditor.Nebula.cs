@@ -6,10 +6,12 @@
 using Content.Client._Nebula.Lobby.UI;
 using Content.Client.Lobby.UI.Roles;
 using Content.Shared._Nebula.ERP;
+using Content.Shared._Nebula.Humanoid.Markings; // LuaM
 using Content.Shared._Nebula.Roles;
 using Content.Shared.Humanoid;
 using Content.Shared.Roles;
 using Robust.Shared.Enums;
+using Robust.Shared.Utility; // LuaM
 
 namespace Content.Client.Lobby.UI;
 
@@ -40,11 +42,33 @@ public sealed partial class HumanoidProfileEditor
         if (Profile == null)
             return;
 
-        var cleared = Profile.Appearance.WithMarkings([]);
+        var cleared = PreserveOrganMarkings(Profile.Appearance.WithMarkings([]), Profile.Appearance); // LuaM
         Profile = Profile.WithCharacterAppearance(HumanoidCharacterAppearance.EnsureValid(cleared, Profile.Species, Profile.Sex));
         UpdateMarkings();
         ReloadPreview();
     }
+
+    // LuaM Start
+    // Species changes reset cosmetic markings. Keep the player's organ choices,
+    // including an intentionally empty set, and let the new species validate them.
+    private static HumanoidCharacterAppearance PreserveOrganMarkings(
+        HumanoidCharacterAppearance appearance,
+        HumanoidCharacterAppearance previous)
+    {
+        if (!previous.Markings.TryGetValue("Torso", out var source))
+            return appearance;
+
+        var result = appearance.Clone();
+        var torso = result.Markings.TryGetValue("Torso", out var current) ? current.ShallowClone() : [];
+        foreach (var (layer, values) in source)
+        {
+            if (GenitalLayers.IsGenital(layer))
+                torso[layer] = new(values);
+        }
+        result.Markings["Torso"] = torso;
+        return result;
+    }
+    // LuaM End
 
     private void CopySkinColorToMarkings()
     {

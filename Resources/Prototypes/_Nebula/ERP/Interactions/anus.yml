@@ -13,9 +13,8 @@
   - !type:ExposedBodyPartRequirement
     part: Groin
   userRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
+  - !type:MarkingLayerRequirement
+    layer: Penis
   - !type:ExposedBodyPartRequirement
     part: Groin
   - !type:ArousalRequirement
@@ -136,6 +135,9 @@
     collection: ErpAsscrap
   messages: ErpWallAnusFuckMessages
   icon: _Nebula/Interface/ErpPanel/kabedon.png
+  userRequirements:
+  - !type:MarkingLayerRequirement
+    layer: Penis
   targetRequirements:
   - !type:NearbyStaticEntityRequirement
     whitelist:

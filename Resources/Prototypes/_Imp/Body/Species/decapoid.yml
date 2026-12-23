@@ -2,6 +2,7 @@
 
 - type: markingsGroup
   id: Decapoid
+  hipFitOffset: 2,-3 # LuaM - align both sides with the seam above the walking legs
   limits:
     enum.HumanoidVisualLayers.Hair:
       limit: 1

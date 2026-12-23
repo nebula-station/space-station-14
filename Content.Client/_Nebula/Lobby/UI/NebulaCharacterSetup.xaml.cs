@@ -58,7 +58,7 @@ public sealed partial class NebulaCharacterSetup : Control
 
         NewCharacter.OnPressed += args =>
         {
-            _preferences.CreateCharacter(HumanoidCharacterProfile.Random().WithJobFromCvar(_cfg));
+            _preferences.CreateCharacter(HumanoidCharacterProfile.Random().WithDefaultOrganMarkings().WithJobFromCvar(_cfg)); // LuaM
             ReloadCharacterPickers();
             args.Event.Handle();
         };

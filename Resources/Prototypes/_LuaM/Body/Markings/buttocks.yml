@@ -1,0 +1,15 @@
+- type: marking
+  id: GenitalButtocks
+  bodyPart: Buttocks
+  forcedColoring: true
+  coloring:
+    default:
+      type:
+        !type:SkinColoring
+  sizedStates:
+    steps: [ a, b, c, d, e, f, g ]
+    default: 2
+    states: [ "hips_{size}{tone}" ]
+  sprites:
+  - sprite: _LuaM/Mobs/Customization/hips.rsi
+    state: hips_c

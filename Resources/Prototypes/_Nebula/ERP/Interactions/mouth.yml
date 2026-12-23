@@ -10,9 +10,8 @@
   messages: ErpHairFaceFuckMessages
   icon: _Nebula/Interface/ErpPanel/hair_face_fuck.png
   userRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
+  - !type:MarkingLayerRequirement
+    layer: Penis
   - !type:ExposedBodyPartRequirement
     part: Groin
 

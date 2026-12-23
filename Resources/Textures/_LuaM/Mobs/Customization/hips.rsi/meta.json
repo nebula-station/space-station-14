@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original pixel art for Nebula Station",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "hips_a",
+      "directions": 4
+    },
+    {
+      "name": "hips_a_s",
+      "directions": 4
+    },
+    {
+      "name": "hips_b",
+      "directions": 4
+    },
+    {
+      "name": "hips_b_s",
+      "directions": 4
+    },
+    {
+      "name": "hips_c",
+      "directions": 4
+    },
+    {
+      "name": "hips_c_s",
+      "directions": 4
+    },
+    {
+      "name": "hips_d",
+      "directions": 4
+    },
+    {
+      "name": "hips_d_s",
+      "directions": 4
+    },
+    {
+      "name": "hips_e",
+      "directions": 4
+    },
+    {
+      "name": "hips_e_s",
+      "directions": 4
+    },
+    {
+      "name": "hips_f",
+      "directions": 4
+    },
+    {
+      "name": "hips_f_s",
+      "directions": 4
+    },
+    {
+      "name": "hips_g",
+      "directions": 4
+    },
+    {
+      "name": "hips_g_s",
+      "directions": 4
+    }
+  ]
+}

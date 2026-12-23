@@ -15,6 +15,7 @@ public static class GenitalLayers
     {
         return layer is HumanoidVisualLayers.Breasts
             or HumanoidVisualLayers.BreastsBehind
+            or HumanoidVisualLayers.Buttocks // LuaM
             or HumanoidVisualLayers.Vagina
             or HumanoidVisualLayers.Penis;
     }

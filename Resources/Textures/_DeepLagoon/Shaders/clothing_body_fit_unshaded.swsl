@@ -1,0 +1,3 @@
+// LuaM
+light_mode unshaded;
+#include "/Textures/_DeepLagoon/Shaders/clothing_body_fit.swsl"

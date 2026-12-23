@@ -1,8 +1,5 @@
 # Ported from WolfGate by Nebula.
-# Genital shapes from the WolfGate anatomy creator as torso markings. The art is picked per size step and,
-# for groups with an artTone, from the skin-toned "_s" variant that matches the human body sprites.
 
-# Breasts always follow the skin colour: the front on the Breasts layer, the part behind the body on BreastsBehind.
 - type: marking
   id: GenitalBreastsPair
   bodyPart: Breasts
@@ -13,7 +10,7 @@
       type:
         !type:SkinColoring
   sizedStates:
-    steps: [ a, b, c, d, e, f, g, h, i ]
+    steps: [ a, b, c, d, e, f, g ]
     default: 2
     states: [ "breasts_pair_{size}{tone}_0_FRONT" ]
   sprites:
@@ -29,7 +26,7 @@
       type:
         !type:SkinColoring
   sizedStates:
-    steps: [ a, b, c, d, e, f, g, h, i ]
+    steps: [ a, b, c, d, e, f, g ]
     default: 2
     states: [ "breasts_pair_{size}{tone}_0_BEHIND" ]
   sprites:
@@ -46,7 +43,7 @@
       type:
         !type:SkinColoring
   sizedStates:
-    steps: [ a, b, c, d, e, f, g, h, i ]
+    steps: [ a, b, c, d, e, f, g ]
     default: 2
     states: [ "breasts_pairround_{size}{tone}_0_FRONT" ]
   sprites:
@@ -62,7 +59,7 @@
       type:
         !type:SkinColoring
   sizedStates:
-    steps: [ a, b, c, d, e, f, g, h, i ]
+    steps: [ a, b, c, d, e, f, g ]
     default: 2
     states: [ "breasts_pairround_{size}{tone}_0_BEHIND" ]
   sprites:
@@ -135,7 +132,6 @@
   - sprite: _WolfGate/Mobs/Customization/Genitals/breasts.rsi
     state: breasts_sextuple_d_0_BEHIND
 
-# Penises take the skin colour by default and can be recoloured.
 - type: marking
   id: GenitalPenisHuman
   bodyPart: Penis
@@ -256,7 +252,6 @@
   - sprite: _WolfGate/Mobs/Customization/Genitals/penis.rsi
     state: penis_tentacle_2_0_FRONT
 
-# Vaginas have one size; the single step only fills in the state name.
 - type: marking
   id: GenitalVaginaHuman
   bodyPart: Vagina

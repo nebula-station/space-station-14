@@ -230,7 +230,7 @@ namespace Content.Client.Chat.UI
             if (revealWeight <= 0f)
                 return;
 
-            _textReveals.Add(new SpeechTextReveal(label, message, revealWeight));
+            _textReveals.Add(new SpeechTextReveal(label, message, revealWeight, CountVisibleRunes(message, revealWeight)));
         }
 
         private float GetMaxRevealWeight()
@@ -268,12 +268,94 @@ namespace Content.Client.Chat.UI
             foreach (var reveal in _textReveals)
             {
                 var visibleRunes = CountVisibleRunes(reveal.Message, Math.Min(visibleWeight, reveal.RevealWeight));
-                if (visibleRunes == reveal.LastVisibleRunes)
+                var layoutChanged = UpdateRevealLayout(reveal);
+                if (visibleRunes == reveal.LastVisibleRunes && !layoutChanged)
                     continue;
 
                 reveal.LastVisibleRunes = visibleRunes;
-                reveal.Label.SetMessage(CreateRevealedMessage(reveal.Message, visibleRunes), AllowedTags);
+                var message = visibleRunes >= reveal.TotalRunes
+                    ? reveal.Message
+                    : CreateRevealedMessage(reveal.Message, visibleRunes, reveal.LineBreaks);
+                reveal.Label.SetMessage(message, AllowedTags);
             }
+        }
+
+        private bool UpdateRevealLayout(SpeechTextReveal reveal)
+        {
+            var label = reveal.Label;
+            var scale = label.UIScale;
+            if (reveal.LayoutScale == scale)
+                return false;
+
+            label.MinWidth = 0f;
+            label.MinHeight = 0f;
+            reveal.LineBreaks.Clear();
+
+            var noBreaks = new HashSet<int>();
+            var previousHeight = -1f;
+            foreach (var (start, end, afterNewline) in GetRevealWords(reveal.Message))
+            {
+                var height = MeasureRevealLabel(label, CreateRevealedMessage(reveal.Message, end, noBreaks)).Y;
+                if (previousHeight >= 0f && height > previousHeight && !afterNewline)
+                    reveal.LineBreaks.Add(start);
+
+                previousHeight = height;
+            }
+
+            var fullSize = MeasureRevealLabel(label, reveal.Message);
+            label.MinWidth = fullSize.X - label.Margin.SumHorizontal;
+            label.MinHeight = fullSize.Y - label.Margin.SumVertical;
+            reveal.LayoutScale = scale;
+            return true;
+        }
+
+        private static Vector2 MeasureRevealLabel(RichTextLabel label, FormattedMessage message)
+        {
+            label.SetMessage(message, AllowedTags);
+            label.InvalidateMeasure();
+            label.Measure(Vector2Helpers.Infinity);
+            return label.DesiredSize;
+        }
+
+        private static List<(int Start, int End, bool AfterNewline)> GetRevealWords(FormattedMessage message)
+        {
+            var words = new List<(int Start, int End, bool AfterNewline)>();
+            var index = 0;
+            var wordStart = -1;
+            var afterNewline = false;
+
+            foreach (var node in message.Nodes)
+            {
+                if (node.Name != null || node.Value.StringValue == null)
+                    continue;
+
+                foreach (var rune in node.Value.StringValue.EnumerateRunes())
+                {
+                    if (Rune.IsWhiteSpace(rune))
+                    {
+                        if (wordStart >= 0)
+                        {
+                            words.Add((wordStart, index, afterNewline));
+                            wordStart = -1;
+                            afterNewline = false;
+                        }
+
+                        if (rune.Value == '\n')
+                            afterNewline = true;
+                    }
+                    else if (wordStart < 0)
+                    {
+                        wordStart = index;
+                    }
+
+                    index++;
+                }
+            }
+
+            if (wordStart >= 0)
+                words.Add((wordStart, index, afterNewline));
+
+            return words;
         }
 
         private static float CountRevealWeight(FormattedMessage message)
@@ -321,61 +403,47 @@ namespace Content.Client.Chat.UI
             return count;
         }
 
-        /// <summary>
-        /// Copies the message with the text after the first <paramref name="visibleRunes"/> letters made transparent,
-        /// so the bubble keeps its final layout while the text appears.
-        /// </summary>
-        private static FormattedMessage CreateRevealedMessage(FormattedMessage message, int visibleRunes)
+        private static FormattedMessage CreateRevealedMessage(FormattedMessage message, int visibleRunes, HashSet<int> lineBreaks)
         {
             var result = new FormattedMessage(message.Count);
-            var remaining = visibleRunes;
+            var text = new StringBuilder();
+            var index = 0;
 
             foreach (var node in message.Nodes)
             {
+                if (index >= visibleRunes)
+                    break;
+
                 if (node.Name != null)
                 {
-                    // Permissive: this runs every frame while the text appears, a tag that doesn't survive
-                    // the round trip through markup must not throw in the UI update.
+                    FlushRevealedText(result, text);
                     result.AddMarkupPermissive(node.ToString());
                     continue;
                 }
 
-                var text = node.Value.StringValue;
-                if (text == null)
-                    continue;
+                foreach (var rune in (node.Value.StringValue ?? string.Empty).EnumerateRunes())
+                {
+                    if (index >= visibleRunes)
+                        break;
 
-                AddRevealedText(result, text, ref remaining);
+                    if (lineBreaks.Contains(index++))
+                        text.Append('\n');
+
+                    text.Append(rune);
+                }
             }
 
+            FlushRevealedText(result, text);
             return result;
         }
 
-        private static void AddRevealedText(FormattedMessage result, string text, ref int remainingVisibleRunes)
+        private static void FlushRevealedText(FormattedMessage result, StringBuilder text)
         {
-            var visible = new StringBuilder();
-            var hidden = new StringBuilder();
-
-            foreach (var rune in text.EnumerateRunes())
-            {
-                if (remainingVisibleRunes > 0)
-                {
-                    visible.Append(rune);
-                    remainingVisibleRunes--;
-                    continue;
-                }
-
-                hidden.Append(rune);
-            }
-
-            if (visible.Length > 0)
-                result.AddText(visible.ToString());
-
-            if (hidden.Length == 0)
+            if (text.Length == 0)
                 return;
 
-            result.PushColor(Color.Transparent);
-            result.AddText(hidden.ToString());
-            result.Pop();
+            result.AddText(text.ToString());
+            text.Clear();
         }
 
         private static float GetRevealWeight(Rune rune)
@@ -385,11 +453,14 @@ namespace Content.Client.Chat.UI
                 : 1f;
         }
 
-        private sealed class SpeechTextReveal(RichTextLabel label, FormattedMessage message, float revealWeight)
+        private sealed class SpeechTextReveal(RichTextLabel label, FormattedMessage message, float revealWeight, int totalRunes)
         {
             public readonly RichTextLabel Label = label;
             public readonly FormattedMessage Message = message;
             public readonly float RevealWeight = revealWeight;
+            public readonly int TotalRunes = totalRunes;
+            public readonly HashSet<int> LineBreaks = new();
+            public float LayoutScale;
             public int LastVisibleRunes = -1;
         }
         // Nebula end

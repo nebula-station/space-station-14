@@ -67,25 +67,47 @@ public sealed partial class NebulaCharacterWindowUIController : UIController, IO
             editor.OnOpenGuidebook += _guide.OpenHelp;
 
         editor.Save += SaveProfile;
+        editor.ConfirmImport += OpenSavePanel; // LuaM
 
         var setup = new NebulaCharacterSetup(editor);
 
-        setup.CloseButton.OnPressed += _ =>
+        // LuaM Start
+        bool CanClose()
         {
-            if (editor.Profile != null && editor.IsDirty)
-            {
-                OpenSavePanel();
-                return;
-            }
+            if (!editor.IsDirty)
+                return true;
 
-            CloseWindow();
-        };
+            OpenSavePanel(CloseWindow);
+            return false;
+        }
+
+        setup.CloseButton.OnPressed += _ => _window?.Close();
 
         setup.SelectCharacter += slot =>
         {
-            _preferences.SelectCharacter(slot);
-            ReloadSetup();
+            if (editor.CharacterSlot == slot)
+                return;
+
+            void SelectSlot()
+            {
+                // The destination may be deleted while the save prompt is open.
+                if (_preferences.Preferences?.Characters.ContainsKey(slot) != true)
+                    return;
+
+                _preferences.SelectCharacter(slot);
+                ReloadSetup();
+            }
+
+            if (editor.IsDirty)
+            {
+                setup.ReloadCharacterPickers();
+                OpenSavePanel(SelectSlot);
+                return;
+            }
+
+            SelectSlot();
         };
+        // LuaM End
 
         setup.DeleteCharacter += slot =>
         {
@@ -99,7 +121,7 @@ public sealed partial class NebulaCharacterWindowUIController : UIController, IO
 
         _editor = editor;
         _setup = setup;
-        _window = new NebulaCharacterSetupWindow(setup);
+        _window = new NebulaCharacterSetupWindow(setup) { CanClose = CanClose }; // LuaM
         _window.OnClose += CloseWindow;
 
         if (_preferences.ServerDataLoaded)
@@ -137,7 +159,7 @@ public sealed partial class NebulaCharacterWindowUIController : UIController, IO
             _preferences.Preferences?.SelectedCharacterIndex);
     }
 
-    private void OpenSavePanel()
+    private void OpenSavePanel(Action proceed) // LuaM
     {
         if (_savePanel is { IsOpen: true })
             return;
@@ -149,13 +171,13 @@ public sealed partial class NebulaCharacterWindowUIController : UIController, IO
         {
             SaveProfile();
             panel.Close();
-            CloseWindow();
+            proceed(); // LuaM
         };
 
         panel.NoSaveButton.OnPressed += _ =>
         {
             panel.Close();
-            CloseWindow();
+            proceed(); // LuaM
         };
 
         panel.OnClose += () => _savePanel = null;

@@ -10,9 +10,6 @@
   messages: ErpSuckCockMessages
   icon: _Nebula/Interface/ErpPanel/cock_tongue_fap.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
   - !type:ExposedBodyPartRequirement
     part: Groin
 
@@ -32,9 +29,6 @@
     species:
     - SlimePerson
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
   - !type:ExposedBodyPartRequirement
     part: Groin
 
@@ -50,9 +44,6 @@
   selfMessages: ErpCockFapSelfMessages
   icon: _Nebula/Interface/ErpPanel/cock_fap.png
   userRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
   - !type:ExposedBodyPartRequirement
     part: Groin
 
@@ -67,9 +58,6 @@
   messages: ErpCockFootjobMessages
   icon: _Nebula/Interface/ErpPanel/cock_footjob.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
   - !type:ExposedBodyPartRequirement
     part: Groin
 
@@ -85,15 +73,11 @@
   messages: ErpCockSwordmanshipMessages
   icon: _Nebula/Interface/ErpPanel/cock_swordmanship.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
   - !type:ExposedBodyPartRequirement
     part: Groin
   userRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
+  - !type:MarkingLayerRequirement
+    layer: Penis
   - !type:ExposedBodyPartRequirement
     part: Groin
 
@@ -108,9 +92,6 @@
   messages: ErpCockFapTailMessages
   icon: _Nebula/Interface/ErpPanel/cock_tail_fap.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
   - !type:ExposedBodyPartRequirement
     part: Groin
   userRequirements:
@@ -129,9 +110,6 @@
   messages: ErpCockFuckLegsMessages
   icon: _Nebula/Interface/ErpPanel/legs_cock_fuck.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
   - !type:ExposedBodyPartRequirement
     part: Groin
 
@@ -147,9 +125,6 @@
   messages: ErpCockBlowjobMessages
   icon: _Nebula/Interface/ErpPanel/cock_blowjob.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
   - !type:ExposedBodyPartRequirement
     part: Groin
 
@@ -165,9 +140,6 @@
   messages: ErpLegsCockFuckTailMessages
   icon: _Nebula/Interface/ErpPanel/legs_cock_fuckt_tail.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
   - !type:ExposedBodyPartRequirement
     part: Groin
   userRequirements:

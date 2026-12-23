@@ -7,6 +7,7 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Components; // Nebula - Monolith
+using Robust.Shared.Physics.Systems; // Nebula - Monolith
 using Robust.Shared.Random;
 using Robust.Shared.Serialization.TypeSerializers.Implementations;
 using Robust.Shared.Timing;
@@ -26,6 +27,7 @@ public sealed partial class ParticleSystem : EntitySystem
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private IResourceCache _resource = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!; // Nebula - Monolith
 
     private readonly List<ActiveEmitter> _emitters = new();
     private readonly List<(ProtoId<ParticleEffectPrototype> Id, MapCoordinates Coords)> _pendingSubEmitters = new();
@@ -153,13 +155,17 @@ public sealed partial class ParticleSystem : EntitySystem
 
         var emitter = CreateEmitter(proto, coords, attachedEntity);
         emitter.ColorOverride = colorOverride;
-        emitter.Overrides = overrides; // Nebula - Monolith
+        // Nebula start - Monolith
+        emitter.Overrides = overrides;
+        if (overrides?.EmitAngle is { } emitAngle)
+            emitter.EffectiveEmitAngle = (float) emitAngle.Theta;
+        // Nebula end
 
         if (proto.Burst)
         {
             // Nebula - Monolith: the emitter velocity is only measured in the tick loop, a burst needs the carrier's velocity now
             if (TryComp<PhysicsComponent>(attachedEntity, out var physics))
-                emitter.EmitterVelocity = physics.LinearVelocity;
+                emitter.EmitterVelocity = _physics.GetMapLinearVelocity(attachedEntity.Value, physics);
 
             BurstEmit(emitter);
         }

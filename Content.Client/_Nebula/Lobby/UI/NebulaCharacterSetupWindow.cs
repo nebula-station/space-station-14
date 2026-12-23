@@ -25,6 +25,17 @@ public sealed class NebulaCharacterSetupWindow : BaseWindow
         AddChild(setup);
     }
 
+    // LuaM Start
+    // Route the close-all hotkey through the same save prompt as the close button.
+    public Func<bool>? CanClose { get; init; }
+
+    public override void Close()
+    {
+        if (IsOpen && CanClose?.Invoke() != false)
+            base.Close();
+    }
+    // LuaM End
+
     protected override DragMode GetDragModeFor(Vector2 relativeMousePos)
     {
         var mode = DragMode.None;

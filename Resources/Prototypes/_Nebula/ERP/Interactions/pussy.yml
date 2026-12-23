@@ -10,9 +10,6 @@
   selfMessages: ErpPussyFingeringSelfMessages
   icon: _Nebula/Interface/ErpPanel/pussy_fingering.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Female
   - !type:ExposedBodyPartRequirement
     part: Groin
 
@@ -27,9 +24,6 @@
   messages: ErpPussyLickingMessages
   icon: _Nebula/Interface/ErpPanel/pussy_lick.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Female
   - !type:ExposedBodyPartRequirement
     part: Groin
 
@@ -44,15 +38,11 @@
   messages: ErpPussyScissorsMessages
   icon: _Nebula/Interface/ErpPanel/pussy_scissors.png
   userRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Female
+  - !type:MarkingLayerRequirement
+    layer: Vagina
   - !type:ExposedBodyPartRequirement
     part: Groin
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Female
   - !type:ExposedBodyPartRequirement
     part: Groin
 
@@ -67,9 +57,6 @@
   messages: ErpPussyTouchMessages
   icon: _Nebula/Interface/ErpPanel/pussy_touch.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Female
   - !type:ExposedBodyPartRequirement
     part: Groin
 
@@ -85,9 +72,6 @@
   messages: ErpPussyTailFuckMessages
   icon: _Nebula/Interface/ErpPanel/pussy_tail_fuck.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Female
   - !type:ExposedBodyPartRequirement
     part: Groin
   userRequirements:
@@ -106,15 +90,11 @@
   messages: ErpCockPussyFuckMessages
   icon: _Nebula/Interface/ErpPanel/fuck_pussy.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Female
   - !type:ExposedBodyPartRequirement
     part: Groin
   userRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Male
+  - !type:MarkingLayerRequirement
+    layer: Penis
   - !type:ExposedBodyPartRequirement
     part: Groin
   - !type:ArousalRequirement
@@ -130,13 +110,12 @@
   messages: ErpWallPussyFuckMessages
   icon: _Nebula/Interface/ErpPanel/kabedon.png
   targetRequirements:
-  - !type:SexRequirement
-    sexes:
-    - Female
   - !type:NearbyStaticEntityRequirement
     whitelist:
       components:
       - Wall
   userRequirements:
+  - !type:MarkingLayerRequirement
+    layer: Penis
   - !type:ArousalRequirement
 

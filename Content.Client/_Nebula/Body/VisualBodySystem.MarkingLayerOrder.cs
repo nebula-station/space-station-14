@@ -58,7 +58,7 @@ public sealed partial class VisualBodySystem
             if (!TryComp<VisualOrganMarkingsComponent>(organ, out var markings))
                 continue;
 
-            foreach (var marking in AllMarkings((organ, markings)))
+            foreach (var marking in AllMarkings((organ, markings), body.Owner)) // LuaM
             {
                 if (!_marking.TryGetMarking(marking, out var proto)
                     || !anchors.TryGetValue(proto.BodyPart, out var other)

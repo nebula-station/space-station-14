@@ -227,11 +227,18 @@
   # </Trauma>
   - type: VisualOrganMarkings
     markingsDisplacement:
-      Chest:
+      Chest: &dwarfTorsoDisplacement
         sizeMaps:
           32:
             sprite: Mobs/Species/Human/displacement.rsi
             state: dwarfism
+      # LuaM Start
+      Breasts: *dwarfTorsoDisplacement
+      BreastsBehind: *dwarfTorsoDisplacement
+      Buttocks: *dwarfTorsoDisplacement
+      Penis: *dwarfTorsoDisplacement
+      Vagina: *dwarfTorsoDisplacement
+      # LuaM End
       Tail:
         sizeMaps:
           32:
